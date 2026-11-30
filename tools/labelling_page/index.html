@@ -1,0 +1,660 @@
+<title>Expansion Labelling</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:wght@400;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* Layout: a blue band (name, views, annotator) over one white sheet on the desk;
+   the sheet holds the post being labelled, its three keys, and the tallies. */
+:root {
+  --desk: #dfe5ee; --page: #ffffff; --ink: #111111; --ink-2: #333a45; --ink-3: #5a6372;
+  --hair: #c6ccd6; --wash: #eef2f8;
+  --band: #1f4e9e; --on-band: #ffffff; --on-band-2: #d6e2f6; --band-rule: #3a66b0;
+  --accent: #1f4e9e; --on-accent: #ffffff;
+  --ext: #b8480f; --on-ext: #ffffff;
+  --skip: #5a6372; --on-skip: #ffffff;
+  --cited: #fff1a8; --ok: #17803d; --bad: #b3261e;
+  --serif: "STIX Two Text", "STIX Two", Cambria, Georgia, serif;
+  --sans: "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --desk: #0f131a; --page: #181e27; --ink: #eef1f6; --ink-2: #ccd3de; --ink-3: #98a3b5;
+    --hair: #364050; --wash: #212938;
+    --band: #1b3f7f; --on-band: #ffffff; --on-band-2: #c9d8f2; --band-rule: #3a66b0;
+    --accent: #8fb4f0; --on-accent: #0d1626;
+    --ext: #f0905f; --on-ext: #1f0e04;
+    --skip: #98a3b5; --on-skip: #10141b;
+    --cited: #5a4d10; --ok: #5cc98a; --bad: #f08a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --desk: #0f131a; --page: #181e27; --ink: #eef1f6; --ink-2: #ccd3de; --ink-3: #98a3b5;
+  --hair: #364050; --wash: #212938;
+  --band: #1b3f7f; --on-band: #ffffff; --on-band-2: #c9d8f2; --band-rule: #3a66b0;
+  --accent: #8fb4f0; --on-accent: #0d1626;
+  --ext: #f0905f; --on-ext: #1f0e04;
+  --skip: #98a3b5; --on-skip: #10141b;
+  --cited: #5a4d10; --ok: #5cc98a; --bad: #f08a80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--desk); color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.45; }
+button, select, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.band { background: var(--band); color: var(--on-band); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.band-in, .sheet { max-width: 62.5rem; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.band-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.4rem; padding-block: 0.7rem; }
+.brand { font-family: var(--serif); font-weight: 700; font-size: 1.4rem; line-height: 1.1; margin: 0; }
+.brand small { display: block; font-family: var(--sans); font-weight: 400; font-size: 0.82rem; color: var(--on-band-2); letter-spacing: 0.01em; }
+nav { display: flex; flex-wrap: wrap; gap: 0.15rem; }
+nav a { color: var(--on-band-2); text-decoration: none; font-weight: 600; font-size: 0.92rem; padding: 0.35rem 0.7rem; border-radius: 4px; border: 1px solid transparent; }
+nav a:hover { color: var(--on-band); border-color: var(--band-rule); }
+nav a[aria-current="page"] { color: var(--band); background: var(--on-band); }
+.who { margin-left: auto; display: flex; align-items: center; gap: 0.6rem; font-size: 0.86rem; color: var(--on-band-2); }
+.who button { background: transparent; border: 1px solid var(--band-rule); color: var(--on-band); border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer; font-weight: 600; }
+.who button:hover { background: var(--band-rule); }
+.sync::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--on-band-2); margin-right: 0.35rem; }
+.sync[data-state="saved"]::before { background: #7be0a4; }
+.sync[data-state="saving"]::before { background: #ffe07a; }
+.sync[data-state="local"]::before { background: #ffb08a; }
+
+.sheet { padding-block: 1.2rem 2.5rem; }
+.paper { background: var(--page); border: 1px solid var(--hair); border-top: 3px solid var(--ink); padding: 1.2rem clamp(1rem, 3vw, 1.9rem) 1.5rem; display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+.notice { background: var(--cited); color: var(--ink); border: 1px solid var(--hair); padding: 0.55rem 0.8rem; font-size: 0.92rem; border-radius: 3px; }
+h2 { font-family: var(--serif); font-size: 1.18rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.muted { color: var(--ink-3); font-size: 0.9rem; }
+
+.tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.9rem 1.6rem; border-bottom: 1px solid var(--hair); padding-bottom: 1rem; }
+.tally div { min-width: 0; }
+.tally dt { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.tally dd { margin: 0.1rem 0 0; font-family: var(--serif); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.tally dd small { font-family: var(--sans); font-size: 0.84rem; color: var(--ink-3); }
+.bar { height: 5px; background: var(--wash); margin-top: 0.35rem; border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); width: 0; }
+
+.post-head { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: center; font-size: 0.86rem; color: var(--ink-3); }
+.chip { display: inline-block; border: 1px solid var(--hair); border-radius: 2px; padding: 0.05rem 0.45rem; font-weight: 600; font-size: 0.8rem; color: var(--ink-2); background: var(--wash); }
+.chip.flag { background: var(--cited); }
+.chip.E { color: var(--ext); border-color: var(--ext); background: transparent; }
+.chip.N { color: var(--accent); border-color: var(--accent); background: transparent; }
+.chip.S { color: var(--skip); border-color: var(--skip); background: transparent; }
+.cid { font-family: var(--mono); font-size: 0.82em; }
+.post { font-family: var(--serif); font-size: clamp(1.2rem, 1rem + 1vw, 1.5rem); line-height: 1.45; max-width: 68ch; min-height: 7.5em; overflow-wrap: anywhere; margin: 0; }
+.post.flash { animation: flash 0.16s ease-out; }
+@keyframes flash { from { opacity: 0.25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .post.flash { animation: none; } }
+
+.keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+.key { display: flex; align-items: center; gap: 0.7rem; text-align: left; background: var(--page); border: 1.5px solid var(--k); color: var(--k); border-radius: 4px; padding: 0.7rem 0.85rem; cursor: pointer; font-weight: 600; font-size: 1rem; min-width: 0; }
+.key kbd { flex: none; }
+.key span { min-width: 0; overflow-wrap: anywhere; }
+.key:hover { background: var(--wash); }
+.key[aria-pressed="true"] { background: var(--k); color: var(--on-k); }
+.key[aria-pressed="true"] kbd { border-color: var(--on-k); color: var(--on-k); }
+.key.N { --k: var(--accent); --on-k: var(--on-accent); }
+.key.E { --k: var(--ext); --on-k: var(--on-ext); }
+.key.S { --k: var(--skip); --on-k: var(--on-skip); }
+kbd { font-family: var(--mono); font-size: 0.82rem; border: 1px solid currentColor; border-bottom-width: 2px; border-radius: 3px; padding: 0.05rem 0.4rem; min-width: 1.6em; text-align: center; display: inline-block; }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.btn { background: var(--page); border: 1px solid var(--hair); color: var(--accent); border-radius: 4px; padding: 0.45rem 0.8rem; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
+.btn:hover { background: var(--wash); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn[aria-pressed="true"] { background: var(--cited); color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.legend { border-top: 1px solid var(--hair); padding-top: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.3rem; font-size: 0.86rem; color: var(--ink-3); }
+.legend kbd { color: var(--ink-2); }
+
+.guide { border: 1px solid var(--hair); background: var(--wash); padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.guide pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--serif); font-size: 1rem; max-width: 68ch; }
+textarea, input[type="text"], select { background: var(--page); border: 1px solid var(--hair); border-radius: 4px; padding: 0.45rem 0.6rem; max-width: 100%; }
+textarea { width: 100%; min-height: 9rem; font-family: var(--serif); }
+label.field { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 600; font-size: 0.9rem; }
+.setup { display: flex; flex-direction: column; gap: 1rem; max-width: 34rem; }
+
+.list { display: flex; flex-direction: column; }
+.item { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) auto; gap: 0.3rem 0.9rem; align-items: start; border-top: 1px solid var(--hair); padding: 0.7rem 0; }
+.item .text { font-family: var(--serif); overflow-wrap: anywhere; }
+.item .votes { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; font-size: 0.84rem; color: var(--ink-3); }
+.item .acts { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; }
+.item button.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-align: left; font-family: var(--serif); font-size: 1rem; }
+.item button.link:hover { text-decoration: underline; }
+pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); padding: 0.6rem 0.8rem; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; }
+@media (max-width: 640px) {
+  .keys { grid-template-columns: 1fr; }
+  .item { grid-template-columns: minmax(0, 1fr); }
+  .item .acts { justify-content: flex-start; }
+  .who { margin-left: 0; }
+}
+</style>
+
+<header class="band">
+  <div class="band-in">
+    <h1 class="brand">Expansion Labelling<small id="poolLine">loading the pool</small></h1>
+    <nav aria-label="Views">
+      <a href="#label" data-view="label">Label</a>
+      <a href="#review" data-view="review">Review</a>
+      <a href="#disagreements" data-view="disagreements">Disagreements</a>
+      <a href="#export" data-view="export">Export</a>
+    </nav>
+    <div class="who">
+      <span class="sync" id="sync" data-state="idle">connecting</span>
+      <button type="button" id="whoBtn" hidden></button>
+    </div>
+  </div>
+</header>
+
+<main class="sheet">
+  <div class="paper">
+    <div class="notice" id="notice" hidden></div>
+
+    <dl class="tally" id="tally" hidden>
+      <div><dt>Your labels</dt><dd id="tMine">0</dd></div>
+      <div><dt>Pool covered</dt><dd id="tCover">0</dd><div class="bar"><i id="bCover"></i></div></div>
+      <div><dt>Toward the target</dt><dd id="tTarget">0</dd><div class="bar"><i id="bTarget"></i></div></div>
+      <div><dt>Agreement</dt><dd id="tAgree">none yet</dd></div>
+    </dl>
+
+    <!-- Who is labelling -->
+    <section class="setup" id="vSetup" hidden>
+      <h2>Who is labelling?</h2>
+      <p class="muted">Your labels are stored under this name, apart from your partner's. Neither of you sees the other's label for a post until you have both labelled it.</p>
+      <div class="row" id="known"></div>
+      <label class="field" for="nameIn">Name or initials
+        <input type="text" id="nameIn" maxlength="24" autocomplete="off" placeholder="e.g. al">
+      </label>
+      <label class="field" for="dirIn">Work through the pool from
+        <select id="dirIn"><option value="start">the front</option><option value="end">the back</option></select>
+      </label>
+      <p class="muted">Choose opposite ends, so the two of you meet in the middle. Everyone labels the first <span class="calN"></span> posts first; those measure your agreement.</p>
+      <div class="row"><button type="button" class="btn primary" id="startBtn">Start labelling</button><span class="muted" id="setupMsg"></span></div>
+    </section>
+
+    <!-- Label -->
+    <section id="vLabel" hidden>
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div class="guide" id="guide" hidden>
+          <div class="row"><h2>Labelling guidelines</h2><button type="button" class="btn" id="guideEdit">Edit</button></div>
+          <pre id="guideText"></pre>
+          <div id="guideForm" hidden>
+            <textarea id="guideIn" aria-label="Labelling guidelines"></textarea>
+            <div class="row" style="margin-top:0.5rem"><button type="button" class="btn primary" id="guideSave">Save for everyone</button><button type="button" class="btn" id="guideCancel">Cancel</button><span class="muted" id="guideMsg"></span></div>
+          </div>
+        </div>
+        <div class="post-head" id="postHead"></div>
+        <p class="post" id="post"></p>
+        <div class="keys">
+          <button type="button" class="key N" data-label="N" aria-pressed="false"><kbd>N</kbd><span>Non-extremist</span></button>
+          <button type="button" class="key E" data-label="E" aria-pressed="false"><kbd>E</kbd><span>Extremist</span></button>
+          <button type="button" class="key S" data-label="S" aria-pressed="false"><kbd>S</kbd><span>Unusable</span></button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn" id="backBtn"><kbd>←</kbd> Back</button>
+          <button type="button" class="btn" id="nextBtn">Later <kbd>→</kbd></button>
+          <button type="button" class="btn" id="flagBtn" aria-pressed="false"><kbd>F</kbd> Flag to discuss</button>
+          <button type="button" class="btn" id="clearBtn"><kbd>X</kbd> Clear label</button>
+          <button type="button" class="btn" id="guideBtn"><kbd>G</kbd> Guidelines</button>
+        </div>
+        <div class="legend">
+          <span><kbd>N</kbd> or <kbd>1</kbd> non-extremist</span>
+          <span><kbd>E</kbd> or <kbd>2</kbd> extremist</span>
+          <span><kbd>S</kbd> or <kbd>3</kbd> unusable: not English, unreadable, or a repeat</span>
+          <span><kbd>←</kbd> <kbd>U</kbd> back</span>
+          <span><kbd>→</kbd> decide later</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="vDone" hidden>
+      <h2>Nothing left in your queue</h2>
+      <p class="muted">You have labelled every post in the pool. Open Disagreements to settle the posts you and your partner labelled differently, then Export.</p>
+    </section>
+
+    <!-- Review -->
+    <section id="vReview" hidden>
+      <div class="row"><h2>Your labelled posts</h2>
+        <select id="revFilter" aria-label="Filter"><option value="all">All</option><option value="E">Extremist</option><option value="N">Non-extremist</option><option value="S">Unusable</option><option value="flag">Flagged</option></select>
+        <span class="muted" id="revCount"></span></div>
+      <div class="list" id="revList"></div>
+      <div class="row" style="margin-top:0.8rem"><button type="button" class="btn" id="revMore">Show more</button></div>
+    </section>
+
+    <!-- Disagreements -->
+    <section id="vDis" hidden>
+      <div class="row"><h2>Disagreements</h2>
+        <select id="disFilter" aria-label="Filter"><option value="open">Open</option><option value="settled">Settled</option></select>
+        <span class="muted" id="disCount"></span></div>
+      <p class="muted">Posts that two annotators labelled differently. Agree on a final label together; it replaces both labels when the results are ingested.</p>
+      <div class="list" id="disList"></div>
+    </section>
+
+    <!-- Export -->
+    <section id="vExport" hidden>
+      <div style="display:flex;flex-direction:column;gap:0.9rem">
+        <h2>Export the labels</h2>
+        <p id="expSummary" class="muted"></p>
+        <div class="row"><button type="button" class="btn primary" id="expAll">Download all labels (CSV)</button><button type="button" class="btn" id="expMine">Download only mine</button><span class="muted" id="expMsg"></span></div>
+        <p class="muted">The file holds candidate ids and labels, no post text. In the repository:</p>
+        <pre class="cmd">python3 tools/label_pool.py ingest --labels &lt;downloaded file&gt;.csv</pre>
+        <div id="expFallback" hidden>
+          <p class="muted">Saving a file is not available in this view. Copy the text below into a .csv file.</p>
+          <textarea id="expText" readonly aria-label="Labels as CSV"></textarea>
+          <div class="row" style="margin-top:0.5rem"><button type="button" class="btn" id="expCopy">Copy</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const CAL = 200;                 // posts everyone labels first
+  const ADJ = "ADJUDICATED";
+  const NAMES = { E: "Extremist", N: "Non-extremist", S: "Unusable" };
+  const $ = (id) => document.getElementById(id);
+  const local = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stay in memory */ } },
+  };
+
+  let ITEMS = [], META = null;
+  let db = null, col = null, downloads = null;
+  let remoteSeen = false, localOnly = false, docMade = false, writing = false, retries = 0, flushTimer = 0;
+  let me = null;                   // { key, direction }
+  let docs = {};                   // annotator key -> remote body
+  let mine = { labels: {}, flags: {} };
+  let pending = { labels: {}, flags: {} };
+  let hist = [], at = -1, phase = "", deferred = new Set();
+  let view = "label", revShown = 50, guideOpen = false, guideDoc = null;
+
+  const kMe = () => `lp:${META.pool_id}:me`;
+  const kMine = () => `lp:${META.pool_id}:${me.key}:labels`;
+  const kPend = () => `lp:${META.pool_id}:${me.key}:pending`;
+  const slug = (s) => String(s).toLowerCase().trim().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24);
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function notice(text) { const n = $("notice"); n.textContent = text || ""; n.hidden = !text; }
+  function setSync(state, text) { const s = $("sync"); s.dataset.state = state; s.textContent = text; }
+
+  // ---- labels across annotators ------------------------------------------
+  function votesFor(cid) {         // {annotator: label}, mine taken from this device
+    const out = {};
+    for (const key in docs) {
+      if (key === ADJ || (me && key === me.key)) continue;
+      const v = docs[key] && docs[key].labels && docs[key].labels[cid];
+      if (v) out[key] = v;
+    }
+    if (me && mine.labels[cid]) out[me.key] = mine.labels[cid];
+    return out;
+  }
+  const othersLabelled = (cid) => Object.keys(votesFor(cid)).some((k) => !me || k !== me.key);
+  const adjudicated = (cid) => (docs[ADJ] && docs[ADJ].labels && docs[ADJ].labels[cid]) || "";
+  function status(cid) {           // same rule as tools/label_pool.py
+    const adj = adjudicated(cid);
+    if (adj) return adj === "S" ? "unusable" : "resolved";
+    const given = Object.values(votesFor(cid));
+    if (!given.length) return "unlabelled";
+    if (given.includes("S")) return given.every((v) => v === "S") ? "unusable" : "disagreement";
+    return new Set(given).size > 1 ? "disagreement" : "resolved";
+  }
+  function kappa(a, b) {           // Cohen's kappa on the posts both labelled
+    let n = 0, same = 0; const ca = {}, cb = {};
+    for (const it of ITEMS) {
+      const x = a[it.id], y = b[it.id];
+      if (!x || !y) continue;
+      n++; if (x === y) same++;
+      ca[x] = (ca[x] || 0) + 1; cb[y] = (cb[y] || 0) + 1;
+    }
+    if (!n) return null;
+    let pe = 0; for (const c of ["E", "N", "S"]) pe += ((ca[c] || 0) / n) * ((cb[c] || 0) / n);
+    const po = same / n;
+    return { n, po, k: pe >= 1 ? null : (po - pe) / (1 - pe) };
+  }
+
+  // ---- queue ---------------------------------------------------------------
+  function pickNext() {
+    const free = (i) => !mine.labels[ITEMS[i].id] && !deferred.has(i);
+    const n = ITEMS.length, cal = Math.min(CAL, n);
+    for (let i = 0; i < cal; i++) if (free(i)) return { i, phase: "Agreement set" };
+    if (me.direction === "end") { for (let i = n - 1; i >= cal; i--) if (free(i) && !othersLabelled(ITEMS[i].id)) return { i, phase: "New post" }; }
+    else { for (let i = cal; i < n; i++) if (free(i) && !othersLabelled(ITEMS[i].id)) return { i, phase: "New post" }; }
+    for (let i = cal; i < n; i++) if (free(i)) return { i, phase: "Second opinion" };
+    if (deferred.size) { deferred.clear(); return pickNext(); }
+    return null;
+  }
+  function advance() {
+    if (at < hist.length - 1) { at++; return; }
+    const next = pickNext();
+    if (!next) { at = hist.length; return; }
+    hist.push(next.i); at = hist.length - 1; phase = next.phase;
+  }
+  const current = () => (at >= 0 && at < hist.length ? ITEMS[hist[at]] : null);
+  function jumpTo(i) { hist = hist.slice(0, at + 1); hist.push(i); at = hist.length - 1; phase = "Revisit"; location.hash = "#label"; view = "label"; render(); }
+
+  // ---- saving --------------------------------------------------------------
+  function persist() { local.set(kMine(), mine); local.set(kPend(), pending); }
+  function hasPending() { return Object.keys(pending.labels).length + Object.keys(pending.flags).length > 0; }
+  function queueFlush(ms) { clearTimeout(flushTimer); flushTimer = setTimeout(flush, ms == null ? 350 : ms); }
+  async function flush() {
+    if (!me) return;
+    if (!col || localOnly) { setSync("local", "on this device only"); return; }
+    if (writing) return;
+    const L = Object.assign({}, pending.labels), F = Object.assign({}, pending.flags);
+    const some = hasPending();
+    if (docMade && !some) { setSync("saved", "saved"); return; }
+    writing = true; setSync("saving", "saving");
+    let again = 0;
+    try {
+      const ref = col.doc(me.key);
+      if (!docMade) {
+        const snap = await ref.get();
+        if (!snap.exists) await ref.set({ direction: me.direction, labels: {}, flags: {}, created: new Date().toISOString() });
+        docMade = true;
+      }
+      if (some) await ref.update({ labels: L, flags: F, updated: new Date().toISOString() });
+      for (const k in L) if (pending.labels[k] === L[k]) delete pending.labels[k];
+      for (const k in F) if (pending.flags[k] === F[k]) delete pending.flags[k];
+      persist(); retries = 0;
+      if (hasPending()) again = 1; else setSync("saved", "saved");
+    } catch (e) {
+      const code = e && e.code;
+      if ((code === "unavailable" || code === "resource_exhausted") && retries < 6) { retries++; again = 2000 * retries; setSync("saving", "retrying"); }
+      else {
+        localOnly = true; setSync("local", "on this device only");
+        notice("Your labels could not be saved to the shared store from this account, so they are kept in this browser. Keep labelling, then use Export to hand the file over.");
+      }
+    } finally { writing = false; }
+    if (again) queueFlush(again);
+  }
+  function mergeRemoteMine() {     // remote is the record, except what is still unsent here
+    const r = me && docs[me.key];
+    if (!r) return;
+    docMade = true;
+    for (const k in (r.labels || {})) if (!(k in pending.labels)) { if (r.labels[k]) mine.labels[k] = r.labels[k]; else delete mine.labels[k]; }
+    for (const k in (r.flags || {})) if (!(k in pending.flags)) { if (r.flags[k]) mine.flags[k] = true; else delete mine.flags[k]; }
+    local.set(kMine(), mine);
+  }
+  let adjChain = Promise.resolve();
+  function setFinal(cid, value) {
+    if (!col || localOnly) { notice("Final labels need the shared store, which this view cannot write to."); return; }
+    adjChain = adjChain.then(async () => {
+      const ref = col.doc(ADJ);
+      const snap = await ref.get();
+      if (!snap.exists) await ref.set({ labels: {}, created: new Date().toISOString() });
+      await ref.update({ labels: { [cid]: value }, updated: new Date().toISOString() });
+    }).catch(() => notice("That final label was not saved. Check your access to this page and try again."));
+  }
+
+  // ---- actions -------------------------------------------------------------
+  function setLabel(value) {
+    const it = current(); if (!it) return;
+    if (mine.labels[it.id] !== value) {
+      mine.labels[it.id] = value; pending.labels[it.id] = value;
+      persist(); queueFlush();
+    }
+    advance(); render(true);
+  }
+  function clearLabel() {
+    const it = current(); if (!it || !mine.labels[it.id]) return;
+    delete mine.labels[it.id]; pending.labels[it.id] = "";
+    persist(); queueFlush(); render();
+  }
+  function toggleFlag() {
+    const it = current(); if (!it) return;
+    const on = !mine.flags[it.id];
+    if (on) mine.flags[it.id] = true; else delete mine.flags[it.id];
+    pending.flags[it.id] = on; persist(); queueFlush(); render();
+  }
+  function back() { if (at > 0) { at--; render(true); } }
+  function later() {
+    const it = current(); if (!it) return;
+    if (at === hist.length - 1 && !mine.labels[it.id]) deferred.add(hist[at]);
+    advance(); render(true);
+  }
+
+  // ---- render --------------------------------------------------------------
+  function renderTally() {
+    const n = ITEMS.length; let mineN = 0, covered = 0, resolved = 0; const c = { E: 0, N: 0, S: 0 };
+    for (const it of ITEMS) {
+      const m = mine.labels[it.id]; if (m) { mineN++; c[m]++; }
+      const st = status(it.id);
+      if (st !== "unlabelled") covered++;
+      if (st === "resolved") resolved++;
+    }
+    $("tMine").replaceChildren(document.createTextNode(mineN.toLocaleString() + " "), el("small", "", `E ${c.E} · N ${c.N} · unusable ${c.S}`));
+    $("tCover").replaceChildren(document.createTextNode(covered.toLocaleString() + " "), el("small", "", `of ${n.toLocaleString()}`));
+    $("bCover").style.width = (100 * covered / Math.max(1, n)) + "%";
+    $("tTarget").replaceChildren(document.createTextNode(resolved.toLocaleString() + " "), el("small", "", `of ${META.target.toLocaleString()} new rows`));
+    $("bTarget").style.width = Math.min(100, 100 * resolved / Math.max(1, META.target)) + "%";
+    let agree = null;
+    for (const key in docs) {
+      if (key === ADJ || key === me.key) continue;
+      const r = kappa(mine.labels, (docs[key] && docs[key].labels) || {});
+      if (r && (!agree || r.n > agree.n)) agree = r;
+    }
+    if (!agree) $("tAgree").textContent = "none yet";
+    else $("tAgree").replaceChildren(
+      document.createTextNode((agree.k == null ? "n/a" : "κ " + agree.k.toFixed(2)) + " "),
+      el("small", "", `${Math.round(100 * agree.po)}% same on ${agree.n} posts`));
+  }
+  function renderLabel(flash) {
+    const it = current();
+    $("vLabel").hidden = !it; $("vDone").hidden = !!it;
+    if (!it) return;
+    const lab = mine.labels[it.id] || "";
+    const head = $("postHead"); head.replaceChildren();
+    head.append(el("span", "chip", at < hist.length - 1 ? "Revisit" : phase), el("span", "cid", it.id));
+    if (lab) head.append(el("span", "chip " + lab, "You: " + NAMES[lab]));
+    if (mine.flags[it.id]) head.append(el("span", "chip flag", "Flagged"));
+    const p = $("post"); p.textContent = it.text;
+    if (flash) { p.classList.remove("flash"); void p.offsetWidth; p.classList.add("flash"); }
+    document.querySelectorAll(".key").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.label === lab)));
+    $("flagBtn").setAttribute("aria-pressed", String(!!mine.flags[it.id]));
+    $("backBtn").disabled = at <= 0; $("clearBtn").disabled = !lab;
+    $("guide").hidden = !guideOpen;
+  }
+  function renderGuide() {
+    const text = (guideDoc && guideDoc.text) || "";
+    $("guideText").textContent = text || "No guidelines written yet. Write the rule you both apply for EXTREMIST and NON-EXTREMIST here, with the hard cases you have settled. It is saved for everyone who opens this page.";
+  }
+  function renderReview() {
+    const f = $("revFilter").value, rows = [];
+    for (let i = 0; i < ITEMS.length; i++) {
+      const id = ITEMS[i].id, lab = mine.labels[id];
+      if (!lab) continue;
+      if (f === "flag" ? !mine.flags[id] : (f !== "all" && lab !== f)) continue;
+      rows.push(i);
+    }
+    $("revCount").textContent = `${rows.length.toLocaleString()} post${rows.length === 1 ? "" : "s"}`;
+    const list = $("revList"); list.replaceChildren();
+    for (const i of rows.slice(0, revShown)) {
+      const it = ITEMS[i], row = el("div", "item");
+      row.append(el("span", "cid", it.id));
+      const b = el("button", "link", it.text); b.type = "button"; b.addEventListener("click", () => jumpTo(i));
+      const acts = el("div", "acts"); acts.append(el("span", "chip " + mine.labels[it.id], NAMES[mine.labels[it.id]]));
+      if (mine.flags[it.id]) acts.append(el("span", "chip flag", "Flagged"));
+      row.append(b, acts); list.append(row);
+    }
+    if (!rows.length) list.append(el("p", "muted", "Nothing here yet. Posts you label appear in this list; select one to change its label."));
+    $("revMore").hidden = rows.length <= revShown;
+  }
+  function renderDis() {
+    const wantOpen = $("disFilter").value === "open", list = $("disList"); list.replaceChildren();
+    let shown = 0, open = 0, settled = 0;
+    for (const it of ITEMS) {
+      const votes = votesFor(it.id), keys = Object.keys(votes);
+      if (keys.length < 2 || new Set(Object.values(votes)).size < 2) continue;
+      const adj = adjudicated(it.id);
+      if (adj) settled++; else open++;
+      if (!!adj === wantOpen || shown >= 200) continue;
+      shown++;
+      const row = el("div", "item");
+      row.append(el("span", "cid", it.id));
+      const mid = el("div"); mid.append(el("div", "text", it.text));
+      const v = el("div", "votes");
+      for (const k of keys.sort()) { v.append(el("span", "", k === me.key ? "you" : k), el("span", "chip " + votes[k], NAMES[votes[k]])); }
+      if (adj) v.append(el("span", "", "final"), el("span", "chip " + adj, NAMES[adj]));
+      mid.append(v);
+      const acts = el("div", "acts");
+      for (const lab of ["N", "E", "S"]) {
+        const b = el("button", "btn", "Final: " + NAMES[lab]); b.type = "button";
+        b.setAttribute("aria-pressed", String(adj === lab));
+        b.addEventListener("click", () => setFinal(it.id, lab));
+        acts.append(b);
+      }
+      row.append(mid, acts); list.append(row);
+    }
+    $("disCount").textContent = `${open} open · ${settled} settled`;
+    if (!shown) list.append(el("p", "muted", wantOpen ? "No open disagreements. They appear once you and your partner have both labelled a post and chose differently." : "No settled disagreements yet."));
+  }
+  function csv(onlyMine) {
+    const rows = [["candidate_id", "annotator", "label", "flag", "pool_id"]];
+    const add = (who, labels, flags) => {
+      for (const it of ITEMS) { const v = labels[it.id]; if (v) rows.push([it.id, who, v, flags && flags[it.id] ? "1" : "", META.pool_id]); }
+    };
+    if (me) add(me.key, mine.labels, mine.flags);
+    if (!onlyMine) for (const key of Object.keys(docs).sort()) {
+      if (me && key === me.key) continue;
+      add(key, (docs[key] && docs[key].labels) || {}, (docs[key] && docs[key].flags) || {});
+    }
+    return rows.map((r) => r.join(",")).join("\n") + "\n";
+  }
+  function renderExport() {
+    const lines = csv(false).split("\n").length - 2;
+    $("expSummary").textContent = `${lines.toLocaleString()} label${lines === 1 ? "" : "s"} from ${new Set(Object.keys(docs).filter((k) => k !== ADJ).concat(me ? [me.key] : [])).size} annotator(s) on pool ${META.pool_id}` + (localOnly || !col ? ". This view only knows the labels made in this browser." : ".");
+  }
+  function render(flash) {
+    if (!META) return;
+    document.querySelectorAll("nav a").forEach((a) => { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    const setup = !me;
+    $("vSetup").hidden = !setup; $("tally").hidden = setup;
+    $("whoBtn").hidden = setup; if (me) $("whoBtn").textContent = me.key + " · switch";
+    for (const id of ["vLabel", "vDone", "vReview", "vDis", "vExport"]) $(id).hidden = true;
+    if (setup) { renderSetup(); return; }
+    renderTally();
+    if (view === "label") renderLabel(flash);
+    else if (view === "review") { $("vReview").hidden = false; renderReview(); }
+    else if (view === "disagreements") { $("vDis").hidden = false; renderDis(); }
+    else { $("vExport").hidden = false; renderExport(); }
+  }
+  function renderSetup() {
+    const known = $("known"); known.replaceChildren();
+    const keys = Object.keys(docs).filter((k) => k !== ADJ).sort();
+    for (const k of keys) {
+      const b = el("button", "btn", "Continue as " + k); b.type = "button";
+      b.addEventListener("click", () => begin(k, (docs[k] && docs[k].direction) || "start"));
+      known.append(b);
+    }
+    if (!$("dirIn").dataset.touched) $("dirIn").value = keys.length % 2 ? "end" : "start";
+  }
+  function begin(key, direction) {
+    me = { key, direction }; local.set(kMe(), me);
+    mine = local.get(kMine()) || { labels: {}, flags: {} };
+    pending = local.get(kPend()) || { labels: {}, flags: {} };
+    docMade = !!docs[key]; hist = []; at = -1; deferred.clear();
+    mergeRemoteMine(); advance(); render();
+    queueFlush(0);
+  }
+
+  // ---- wiring --------------------------------------------------------------
+  function route() {
+    const h = location.hash.replace("#", "");
+    view = ["label", "review", "disagreements", "export"].includes(h) ? h : "label";
+    render();
+  }
+  window.addEventListener("hashchange", route);
+  document.querySelectorAll(".key").forEach((b) => b.addEventListener("click", () => setLabel(b.dataset.label)));
+  $("backBtn").addEventListener("click", back);
+  $("nextBtn").addEventListener("click", later);
+  $("flagBtn").addEventListener("click", toggleFlag);
+  $("clearBtn").addEventListener("click", clearLabel);
+  $("guideBtn").addEventListener("click", () => { guideOpen = !guideOpen; render(); });
+  $("guideEdit").addEventListener("click", () => { $("guideIn").value = (guideDoc && guideDoc.text) || ""; $("guideForm").hidden = false; $("guideText").hidden = true; $("guideIn").focus(); });
+  $("guideCancel").addEventListener("click", () => { $("guideForm").hidden = true; $("guideText").hidden = false; });
+  $("guideSave").addEventListener("click", async () => {
+    if (!db || localOnly) { $("guideMsg").textContent = "The shared store is not writable from this view."; return; }
+    try {
+      await db.doc("shared/guidelines").set({ text: $("guideIn").value, updated: new Date().toISOString() });
+      $("guideForm").hidden = true; $("guideText").hidden = false; $("guideMsg").textContent = "";
+    } catch (e) { $("guideMsg").textContent = "Not saved. Check your access to this page."; }
+  });
+  $("dirIn").addEventListener("change", () => { $("dirIn").dataset.touched = "1"; });
+  $("startBtn").addEventListener("click", () => {
+    const key = slug($("nameIn").value);
+    if (!key || key === ADJ.toLowerCase()) { $("setupMsg").textContent = "Enter a name or initials (letters and digits)."; return; }
+    begin(key, (docs[key] && docs[key].direction) || $("dirIn").value);
+  });
+  $("nameIn").addEventListener("keydown", (e) => { if (e.key === "Enter") $("startBtn").click(); });
+  $("whoBtn").addEventListener("click", () => {
+    if (writing || (hasPending() && col && !localOnly)) { queueFlush(0); notice("Still saving your last labels. Try again in a moment."); return; }
+    notice(""); me = null; local.set(kMe(), null); render();
+  });
+  $("revFilter").addEventListener("change", () => { revShown = 50; render(); });
+  $("revMore").addEventListener("click", () => { revShown += 100; render(); });
+  $("disFilter").addEventListener("change", () => render());
+  async function save(onlyMine) {
+    const text = csv(onlyMine), stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+    const filename = `labels_${META.pool_id}_${onlyMine && me ? me.key + "_" : ""}${stamp}.csv`;
+    if (downloads) {
+      try { await downloads.save({ filename, data: text }); $("expMsg").textContent = "Saved " + filename; return; }
+      catch (e) { if (e && e.code === "declined") { $("expMsg").textContent = "Download cancelled."; return; } }
+    }
+    $("expFallback").hidden = false; $("expText").value = text; $("expMsg").textContent = "";
+  }
+  $("expAll").addEventListener("click", () => save(false));
+  $("expMine").addEventListener("click", () => save(true));
+  $("expCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("expText").value); $("expMsg").textContent = "Copied."; }
+    catch (e) { $("expText").focus(); $("expText").select(); }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || !me || view !== "label") return;
+    const t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    const k = e.key.toLowerCase();
+    const map = { n: () => setLabel("N"), "1": () => setLabel("N"), e: () => setLabel("E"), "2": () => setLabel("E"),
+      s: () => setLabel("S"), "3": () => setLabel("S"), f: toggleFlag, x: clearLabel, u: back, arrowleft: back,
+      backspace: back, arrowright: later, g: () => { guideOpen = !guideOpen; render(); } };
+    if (map[k]) { e.preventDefault(); map[k](); }
+  });
+
+  // ---- start ---------------------------------------------------------------
+  async function start() {
+    document.querySelectorAll(".calN").forEach((n) => { n.textContent = CAL; });
+    try {
+      const [m, c] = await Promise.all([fetch("pool_meta.json").then((r) => r.json()), fetch("candidates.json").then((r) => r.json())]);
+      META = m; ITEMS = c;
+    } catch (e) { notice("The pool of posts did not load. Reload the page; if it keeps failing, the pool files were not published with it."); setSync("idle", "no pool"); return; }
+    $("poolLine").textContent = `pool ${META.pool_id} · ${ITEMS.length.toLocaleString()} posts · ${META.target.toLocaleString()} wanted`;
+    const saved = local.get(kMe());
+    if (saved && saved.key) { me = saved; mine = local.get(kMine()) || mine; pending = local.get(kPend()) || pending; advance(); }
+    route(); renderGuide();
+
+    const claude = window.claude;
+    const use = (name) => (claude && claude.use ? claude.use(name).catch(() => null) : Promise.resolve(null));
+    use("downloads").then((d) => { downloads = d; });
+    db = await use("db");
+    if (!db) { localOnly = true; setSync("local", "on this device only"); notice("The shared store is not available in this view, so labels are kept in this browser. Use Export to hand them over."); return; }
+    col = db.collection(`pools/${META.pool_id}/annotators`);
+    const slow = setTimeout(() => { if (!remoteSeen) setSync("saving", "shared store not reached yet"); }, 10000);
+    col.onSnapshot((snap) => {
+      const next = {}; snap.docs.forEach((d) => { next[d.id] = d.data() || {}; }); docs = next;
+      if (!snap.metadata.fromCache || !remoteSeen) { clearTimeout(slow); }
+      const first = !remoteSeen; remoteSeen = true;
+      if (me) { mergeRemoteMine(); if (first) { if (hist.length <= 1) { hist = []; at = -1; advance(); } queueFlush(0); } }
+      render();
+    }, () => { clearTimeout(slow); localOnly = true; setSync("local", "on this device only"); });
+    db.doc("shared/guidelines").onSnapshot((snap) => { guideDoc = snap.exists ? snap.data() : null; renderGuide(); }, () => {});
+  }
+  start();
+})();
+</script>
