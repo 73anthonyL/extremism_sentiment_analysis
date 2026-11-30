@@ -52,10 +52,13 @@ pool; its `pool_id` must equal the manifest's.
 
 **Labelling.** `tools/labelling_page/index.html` is the page the annotators
 use, published with the pool's `candidates.json` and `pool_meta.json` beside
-it. The source's own hate label is not shown. Everyone labels the first 200
-posts (the agreement set), then each annotator works from one end of the
-shuffled pool; an annotator sees another's label for a post only after
-labelling it. Labels are E (extremist), N (non-extremist) or S (unusable).
+it. The source's own hate label is not shown. Each post is labelled once:
+the annotators work from opposite ends of the shuffled pool, and a post one
+of them has labelled leaves the other's queue, so the new rows carry no
+inter-annotator agreement figure. The page can be switched to double
+annotation (an agreement set every annotator labels, then second opinions)
+with the two constants at the top of its script. Labels are E (extremist),
+N (non-extremist) or S (unusable).
 
 **Ingest.** The page exports `candidate_id, annotator, label, flag, pool_id`,
 with no text.

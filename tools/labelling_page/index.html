@@ -155,13 +155,13 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
       <div><dt>Your labels</dt><dd id="tMine">0</dd></div>
       <div><dt>Pool covered</dt><dd id="tCover">0</dd><div class="bar"><i id="bCover"></i></div></div>
       <div><dt>Toward the target</dt><dd id="tTarget">0</dd><div class="bar"><i id="bTarget"></i></div></div>
-      <div><dt>Agreement</dt><dd id="tAgree">none yet</dd></div>
+      <div><dt id="tAgreeName">Agreement</dt><dd id="tAgree">none yet</dd></div>
     </dl>
 
     <!-- Who is labelling -->
     <section class="setup" id="vSetup" hidden>
       <h2>Who is labelling?</h2>
-      <p class="muted">Your labels are stored under this name, apart from your partner's. Neither of you sees the other's label for a post until you have both labelled it.</p>
+      <p class="muted">Your labels are stored under this name, apart from your partner's. Each post goes to one of you: once either of you has labelled it, it leaves the other's queue.</p>
       <div class="row" id="known"></div>
       <label class="field" for="nameIn">Name or initials
         <input type="text" id="nameIn" maxlength="24" autocomplete="off" placeholder="e.g. al">
@@ -169,7 +169,7 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
       <label class="field" for="dirIn">Work through the pool from
         <select id="dirIn"><option value="start">the front</option><option value="end">the back</option></select>
       </label>
-      <p class="muted">Choose opposite ends, so the two of you meet in the middle. Everyone labels the first <span class="calN"></span> posts first; those measure your agreement.</p>
+      <p class="muted">Choose opposite ends, so the two of you meet in the middle.<span id="calNote" hidden> Everyone labels the first <span class="calN"></span> posts first; those measure your agreement.</span></p>
       <div class="row"><button type="button" class="btn primary" id="startBtn">Start labelling</button><span class="muted" id="setupMsg"></span></div>
     </section>
 
@@ -210,7 +210,7 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
 
     <section id="vDone" hidden>
       <h2>Nothing left in your queue</h2>
-      <p class="muted">You have labelled every post in the pool. Open Disagreements to settle the posts you and your partner labelled differently, then Export.</p>
+      <p class="muted">There are no posts left for you to label. Check Disagreements for any post that ended up with two different labels, then Export.</p>
     </section>
 
     <!-- Review -->
@@ -252,7 +252,12 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
 <script>
 (() => {
   "use strict";
-  const CAL = 200;                 // posts everyone labels first
+  // One label per post: CAL = 0 and SECOND = false. For double annotation set
+  // CAL to the size of an agreement set every annotator labels first, and
+  // SECOND to true to offer posts someone else has already labelled.
+  const CAL = 0;
+  const SECOND = false;
+  const ONCE = !CAL && !SECOND;
   const ADJ = "ADJUDICATED";
   const NAMES = { E: "Extremist", N: "Non-extremist", S: "Unusable" };
   const $ = (id) => document.getElementById(id);
@@ -269,7 +274,7 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
   let mine = { labels: {}, flags: {} };
   let pending = { labels: {}, flags: {} };
   let hist = [], at = -1, phase = "", deferred = new Set();
-  let view = "label", revShown = 50, guideOpen = false, guideDoc = null;
+  let view = "label", revShown = 50, guideOpen = false, guideDoc = null, dirWarned = false;
 
   const kMe = () => `lp:${META.pool_id}:me`;
   const kMine = () => `lp:${META.pool_id}:${me.key}:labels`;
@@ -323,11 +328,12 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
   // ---- queue ---------------------------------------------------------------
   function pickNext() {
     const free = (i) => !mine.labels[ITEMS[i].id] && !deferred.has(i);
+    const fresh = (i) => free(i) && !othersLabelled(ITEMS[i].id);
     const n = ITEMS.length, cal = Math.min(CAL, n);
     for (let i = 0; i < cal; i++) if (free(i)) return { i, phase: "Agreement set" };
-    if (me.direction === "end") { for (let i = n - 1; i >= cal; i--) if (free(i) && !othersLabelled(ITEMS[i].id)) return { i, phase: "New post" }; }
-    else { for (let i = cal; i < n; i++) if (free(i) && !othersLabelled(ITEMS[i].id)) return { i, phase: "New post" }; }
-    for (let i = cal; i < n; i++) if (free(i)) return { i, phase: "Second opinion" };
+    if (me.direction === "end") { for (let i = n - 1; i >= cal; i--) if (fresh(i)) return { i, phase: "New post" }; }
+    else { for (let i = cal; i < n; i++) if (fresh(i)) return { i, phase: "New post" }; }
+    if (SECOND) for (let i = cal; i < n; i++) if (free(i)) return { i, phase: "Second opinion" };
     if (deferred.size) { deferred.clear(); return pickNext(); }
     return null;
   }
@@ -338,6 +344,13 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
     hist.push(next.i); at = hist.length - 1; phase = next.phase;
   }
   const current = () => (at >= 0 && at < hist.length ? ITEMS[hist[at]] : null);
+  function dropTaken() {           // the waiting post was labelled by someone else meanwhile
+    if (SECOND || !me || at < 0 || at !== hist.length - 1) return false;
+    const i = hist[at], it = ITEMS[i];
+    if (i < CAL || mine.labels[it.id] || !othersLabelled(it.id)) return false;
+    hist.pop(); at = hist.length - 1; advance();
+    return true;
+  }
   function jumpTo(i) { hist = hist.slice(0, at + 1); hist.push(i); at = hist.length - 1; phase = "Revisit"; location.hash = "#label"; view = "label"; render(); }
 
   // ---- saving --------------------------------------------------------------
@@ -423,9 +436,10 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
 
   // ---- render --------------------------------------------------------------
   function renderTally() {
-    const n = ITEMS.length; let mineN = 0, covered = 0, resolved = 0; const c = { E: 0, N: 0, S: 0 };
+    const n = ITEMS.length; let mineN = 0, covered = 0, resolved = 0, twice = 0; const c = { E: 0, N: 0, S: 0 };
     for (const it of ITEMS) {
       const m = mine.labels[it.id]; if (m) { mineN++; c[m]++; }
+      if (ONCE && Object.keys(votesFor(it.id)).length > 1) twice++;
       const st = status(it.id);
       if (st !== "unlabelled") covered++;
       if (st === "resolved") resolved++;
@@ -435,6 +449,12 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
     $("bCover").style.width = (100 * covered / Math.max(1, n)) + "%";
     $("tTarget").replaceChildren(document.createTextNode(resolved.toLocaleString() + " "), el("small", "", `of ${META.target.toLocaleString()} new rows`));
     $("bTarget").style.width = Math.min(100, 100 * resolved / Math.max(1, META.target)) + "%";
+    if (ONCE) {
+      $("tAgreeName").textContent = "Labelled twice";
+      $("tAgree").replaceChildren(document.createTextNode(twice.toLocaleString() + " "),
+        el("small", "", twice ? "by more than one of you" : "one label per post"));
+      return;
+    }
     let agree = null;
     for (const key in docs) {
       if (key === ADJ || key === me.key) continue;
@@ -514,7 +534,7 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
       row.append(mid, acts); list.append(row);
     }
     $("disCount").textContent = `${open} open · ${settled} settled`;
-    if (!shown) list.append(el("p", "muted", wantOpen ? "No open disagreements. They appear once you and your partner have both labelled a post and chose differently." : "No settled disagreements yet."));
+    if (!shown) list.append(el("p", "muted", wantOpen ? "No open disagreements. A post appears here only if two of you labelled it and chose differently." : "No settled disagreements yet."));
   }
   function csv(onlyMine) {
     const rows = [["candidate_id", "annotator", "label", "flag", "pool_id"]];
@@ -554,7 +574,8 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
       b.addEventListener("click", () => begin(k, (docs[k] && docs[k].direction) || "start"));
       known.append(b);
     }
-    if (!$("dirIn").dataset.touched) $("dirIn").value = keys.length % 2 ? "end" : "start";
+    const ends = keys.map((k) => docs[k] && docs[k].direction);
+    if (!$("dirIn").dataset.touched) $("dirIn").value = ends.includes("start") && !ends.includes("end") ? "end" : "start";
   }
   function begin(key, direction) {
     me = { key, direction }; local.set(kMe(), me);
@@ -591,6 +612,16 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
   $("startBtn").addEventListener("click", () => {
     const key = slug($("nameIn").value);
     if (!key || key === ADJ.toLowerCase()) { $("setupMsg").textContent = "Enter a name or initials (letters and digits)."; return; }
+    if (!docs[key] && !dirWarned) {  // a new annotator on an end someone already works from
+      const dir = $("dirIn").value, other = dir === "start" ? "end" : "start";
+      const from = (d) => Object.keys(docs).filter((k) => k !== ADJ && docs[k] && docs[k].direction === d);
+      if (from(dir).length && !from(other).length) {
+        dirWarned = true; $("dirIn").value = other;
+        $("setupMsg").textContent = `${from(dir)[0]} already works from that end, so this was switched to the other one. Press Start again.`;
+        return;
+      }
+    }
+    $("setupMsg").textContent = "";
     begin(key, (docs[key] && docs[key].direction) || $("dirIn").value);
   });
   $("nameIn").addEventListener("keydown", (e) => { if (e.key === "Enter") $("startBtn").click(); });
@@ -630,6 +661,7 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
   // ---- start ---------------------------------------------------------------
   async function start() {
     document.querySelectorAll(".calN").forEach((n) => { n.textContent = CAL; });
+    $("calNote").hidden = !CAL;
     try {
       const [m, c] = await Promise.all([fetch("pool_meta.json").then((r) => r.json()), fetch("candidates.json").then((r) => r.json())]);
       META = m; ITEMS = c;
@@ -650,8 +682,9 @@ pre.cmd { margin: 0; background: var(--wash); border: 1px solid var(--hair); pad
       const next = {}; snap.docs.forEach((d) => { next[d.id] = d.data() || {}; }); docs = next;
       if (!snap.metadata.fromCache || !remoteSeen) { clearTimeout(slow); }
       const first = !remoteSeen; remoteSeen = true;
-      if (me) { mergeRemoteMine(); if (first) { if (hist.length <= 1) { hist = []; at = -1; advance(); } queueFlush(0); } }
-      render();
+      let swapped = false;
+      if (me) { mergeRemoteMine(); if (first) { if (hist.length <= 1) { hist = []; at = -1; advance(); } queueFlush(0); } swapped = dropTaken(); }
+      render(swapped);
     }, () => { clearTimeout(slow); localOnly = true; setSync("local", "on this device only"); });
     db.doc("shared/guidelines").onSnapshot((snap) => { guideDoc = snap.exists ? snap.data() : null; renderGuide(); }, () => {});
   }
