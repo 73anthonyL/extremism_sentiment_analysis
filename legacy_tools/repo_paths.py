@@ -50,6 +50,12 @@ NEGATIVE_CLASS_NAME = "NON_EXTREMIST"
 
 PROCESSED_ROW_COUNT = 2999
 
+# data/dataset.csv is append-only. Its first DATASET_V1_RAW_ROWS rows are the
+# dataset the frozen split was drawn from; rows after them were labelled later
+# (data/README.md, "Extending the dataset") and belong to no split. The split
+# reconstruction reads the first block only, so appending rows cannot move it.
+DATASET_V1_RAW_ROWS = 3000
+
 # Per split: (total, negative, positive) row counts.
 EXPECTED_SPLIT_COUNTS = {
     "train": (2099, 1309, 790),

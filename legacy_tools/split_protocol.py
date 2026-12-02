@@ -21,6 +21,7 @@ from sklearn.model_selection import train_test_split
 
 from repo_paths import (
     DATASET_CSV,
+    DATASET_V1_RAW_ROWS,
     EXPECTED_SPLIT_COUNTS,
     PROCESSED_ROW_COUNT,
     RANDOM_SEED,
@@ -72,14 +73,21 @@ def normalize_label(value):
     return LABEL_MAP.get(str(value).strip().upper(), np.nan)
 
 
-def build_processed_dataset(dataset_csv=DATASET_CSV):
+def build_processed_dataset(dataset_csv=DATASET_CSV, raw_rows=DATASET_V1_RAW_ROWS):
     """Rebuild the processed dataset exactly as notebook 00 section 6 does.
 
     Drops rows with empty text or an unmappable label, then assigns the stable
     `ex_NNNNNN` row IDs that every downstream artifact keys on. Row ID assignment
     depends on post-cleaning row order, so the drop must happen first.
+
+    Only the first `raw_rows` rows of the file are read: the dataset the frozen
+    split was drawn from. Rows appended after them are not part of that split.
+    `raw_rows=None` reads the whole file; the earlier rows keep their row IDs
+    and the appended rows continue the numbering.
     """
     raw = pd.read_csv(dataset_csv)
+    if raw_rows is not None:
+        raw = raw.iloc[:raw_rows]
     processed = raw[[RAW_TEXT_COL, RAW_LABEL_COL]].copy()
     processed["text"] = processed[RAW_TEXT_COL].apply(clean_text)
     processed["label"] = processed[RAW_LABEL_COL].apply(normalize_label)
