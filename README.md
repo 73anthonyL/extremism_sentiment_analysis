@@ -93,6 +93,8 @@ extremism_sentiment_analysis/
 │   ├── notebook_kit.py           # the helper every notebook loads: split, metrics, exports
 │   ├── metrics_core.py           # the one metric function, pinned to the kit by a test
 │   ├── split_protocol.py         # rebuilds the processed dataset and the frozen split
+│   ├── label_pool.py             # dataset expansion: draws a labelling pool, ingests its labels
+│   ├── labelling_page/           # the keyboard labelling page the annotators use
 │   ├── probs_artifact.py         # loads and pairs probability artifacts
 │   ├── lexicons.py, repo_paths.py  # lexicon loading; shared paths and constants
 │   ├── check_notebook.py         # static check of a notebook against the template
