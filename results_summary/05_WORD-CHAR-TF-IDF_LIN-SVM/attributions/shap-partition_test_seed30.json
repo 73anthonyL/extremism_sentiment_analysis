@@ -9,10 +9,10 @@
     "masker": "\\W+",
     "max_evals": 500
   },
-  "kit_version": "1.0.0",
+  "kit_version": "1.1.0",
   "member": null,
-  "n_posts_explained": 450,
-  "n_words": 2334,
+  "n_posts_explained": 765,
+  "n_words": 3528,
   "run_id": "shap-partition_test_seed30",
   "seed": 30,
   "split": "test",
