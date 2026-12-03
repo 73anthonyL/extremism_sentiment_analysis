@@ -9,6 +9,7 @@ Out-of-fold (OOF) columns are the mean over repeats of grouped 5-fold cross-vali
 | Candidate | Family | Round | OOF accuracy | repeat sd | OOF macro-F1 | OOF extremist recall | OOF ROC-AUC | OOF identity FPR | P screen | Val accuracy | Val macro-F1 | Selection accuracy | P confirm | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `stack_r3_wide` | stack | 3 | 0.8761 | 0.0000 | 0.8358 | 0.7140 | 0.9322 | 0.1739 | 1.00 | 0.8837 | 0.8546 | 0.8775 | 1.00 | leader |
+| `stack_r3_wide_mlp` | stack | 4 | 0.8756 | 0.0000 | 0.8401 | 0.7592 | 0.9313 | 0.2155 | 0.39 |  |  |  |  | screened out |
 | `ft_bertweet_base` | transformer | 3 | 0.8629 | 0.0000 | 0.8209 | 0.7098 | 0.9168 | 0.1997 | 0.99 | 0.8536 | 0.8292 | 0.8613 | 0.92 | led earlier |
 | `ft_twitter_roberta_hate` | transformer | 3 | 0.8615 | 0.0000 | 0.8220 | 0.7319 | 0.9111 | 0.2256 | 0.38 |  |  |  |  | screened out |
 | `stack_r3_bertweet_svm_e5` | stack | 3 | 0.8610 | 0.0000 | 0.8170 | 0.6951 | 0.9186 | 0.1997 | 0.26 |  |  |  |  | screened out |

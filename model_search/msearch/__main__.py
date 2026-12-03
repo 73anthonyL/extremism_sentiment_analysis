@@ -63,7 +63,13 @@ def main(argv=None):
     commands.add_parser("stop").add_argument("--reason", required=True)
     args = parser.parse_args(argv)
     store = Store(smoke=args.smoke)
+    if args.command in ("run", "cv", "advance", "fit-members", "train-local", "ingest", "close-round", "stop", "unseal"):
+        with store.exclusive():
+            return _dispatch(args, store)
+    return _dispatch(args, store)
 
+
+def _dispatch(args, store):
     try:
         if args.command in ("run", "cv", "advance"):
             frame = data.load(allow_other_split=args.smoke)

@@ -17,6 +17,8 @@ The rules enforced here:
 * test predictions are stored sealed and cannot be read until the loop has stopped.
 """
 
+import contextlib
+import fcntl
 import hashlib
 import json
 import re
@@ -116,6 +118,15 @@ class Store:
         if not path.exists():
             raise LoopError(f"no result for candidate {name!r}")
         return json.loads(path.read_text())
+
+    @contextlib.contextmanager
+    def exclusive(self):
+        """Hold the loop's lock: one process at a time scores, decides or closes a round.
+        A second one (a local run and a fetched Kaggle job, say) waits its turn."""
+        self.private.mkdir(parents=True, exist_ok=True)
+        with open(self.private / ".lock", "w") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            yield
 
     def has_result(self, name):
         return self.result_path(name).exists()

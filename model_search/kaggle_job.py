@@ -264,8 +264,9 @@ def main(argv=None):
             frame = data.load()
             store.check_pin(data.data_pin())
             run_dir = download(args.candidate, store.private / "trainer_runs")
-            loop.ingest(store, args.candidate, run_dir, frame)
-            record = loop.advance(store, args.candidate, frame)
+            with store.exclusive():
+                loop.ingest(store, args.candidate, run_dir, frame)
+                record = loop.advance(store, args.candidate, frame)
             print(f"{record['name']}: OOF accuracy {record['cv']['at_threshold']['accuracy']:.4f} | {record['status']}")
             report.write_leaderboard(store)
         elif args.command == "selftest":
