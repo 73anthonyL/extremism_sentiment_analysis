@@ -447,6 +447,13 @@ class TestMetricConsistency:
     def test_unmodified_golden_folder_passes(self, golden_results_folder):
         assert validate_folder(golden_results_folder) == []
 
+    def test_an_image_of_the_matrix_does_not_replace_the_csv(self, golden_results_folder):
+        before = validate_folder(golden_results_folder)
+        (golden_results_folder / "confusion_matrix_test.csv").unlink()
+        (golden_results_folder / "confusion_matrix_test.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        problems = [p for p in validate_folder(golden_results_folder) if p not in before]
+        assert any("missing confusion_matrix_test.csv" in problem for problem in problems)
+
 
 class TestProbsArtifact:
     def test_text_column_is_refused(self, probs_dir):

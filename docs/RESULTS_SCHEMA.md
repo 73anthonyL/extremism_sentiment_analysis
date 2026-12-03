@@ -256,9 +256,9 @@ Stores final locked metrics on the held-out test split. This file should not be 
 technique that has not been evaluated on test simply does not appear in the
 comparison tables.
 
-### `confusion_matrix_test.csv` or `confusion_matrix_test.png`
+### `confusion_matrix_test.csv`
 
-Classical and embedding folders should prefer `confusion_matrix_test.csv` with this format:
+Required in every technique folder, with this format:
 
 ```text
 actual,predicted,count
@@ -268,7 +268,7 @@ EXTREMIST,NON_EXTREMIST,36
 EXTREMIST,EXTREMIST,134
 ```
 
-Transformer folders may save `confusion_matrix_test.png` instead when the compact figure is the reviewed artifact. If only the PNG is saved, the confusion-matrix counts must still appear inside `metrics_test.json`.
+`tools/validate_results_folder.py` cross-checks these counts against `metrics_test.json` and refuses a folder without the file. An image of the matrix does not replace it.
 
 ### `classification_report_test.json`
 
