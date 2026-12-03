@@ -2,48 +2,72 @@
 
 Updated 2026-12-03.
 
-**Status: round 3 is open and paused.** Leader: `stack_r2_svm_e5`, 0.8519
-out-of-fold accuracy, 0.8693 on validation (`rounds/round_02.md`).
+**Status: round 4 is open.** Leader: `stack_r3_wide`, 0.8761 out-of-fold
+accuracy, 0.8837 on validation (`rounds/round_03.md`). Rounds 1 to 3 are
+closed; each has notes under `rounds/`.
 
-Round 3 so far: `feat_dynabench_hate_lr` is scored (0.8552 out-of-fold,
-screened out at 71% against the 75% line). The run was then stopped by the
-system for low memory on 2026-12-03, during `feat_hatebert_lr`; nothing was
-left half-written. Still to run in round 3, one at a time to keep memory
-down, and only when the author says the machine is free:
+## Round 4, in progress
+
+Two themes, from what carried the round-3 stack (checkpoints that others
+trained on hate speech).
+
+**A. Frozen features from eight hate-speech and toxicity checkpoints,
+computed on Kaggle** (a CPU kernel: no GPU session, no allowance, and no
+encoder loaded on the Mac).
 
 ```bash
-python -m msearch run feat_hatebert_lr
-python -m msearch run feat_toxicbert_lr
-python -m msearch run feat_twroberta_large_hate_lr   # the largest: a 355M-parameter encoder
+python kaggle_job.py features-push r4a feat_hatebert_lr feat_toxicbert_lr feat_twroberta_large_hate_lr \
+    feat_toxigen_roberta_lr feat_unbiased_toxic_roberta_lr feat_twroberta_hate_multiclass_lr \
+    feat_hatexplain_lr feat_twroberta_offensive_lr        # pushed 2026-12-03 17:16 UTC
+python kaggle_job.py features-status r4a
+python kaggle_job.py features-fetch r4a      # keeps a cache only if it covers every post
+python -m msearch run feat_hatebert_lr ...   # then score each: logistic regression only, no encoder
 ```
 
-Then stacks that add the frozen-feature members to `tfidf_wordchar_svm` and
-`emb_e5_base_lr`, the round notes, and `close-round`.
+If `features-fetch` reports a checkpoint as failed or refused, do not run its
+candidate: with no cache it would load the encoder on the Mac.
 
-Checkpoints must publish safetensors weights: this environment (torch 2.2)
-refuses pickle-format weights. Twitter-RoBERTa-base and BERTweet-base are
-pickle-only, so they can be fine-tuned on Kaggle but not here.
+**B. Fine-tunes with trainer version 2** (`components/transformer_train_v2.py`:
+the fold models predict validation and test, a five-epoch schedule). One GPU
+job at a time, shortest first:
 
-To continue: run the next row of the queue below with
-`python -m msearch run ...`, analyse the leader or the most interesting
-candidate with `python -m msearch analyze`, write `rounds/round_NN.md`, then
-`python -m msearch close-round` and commit.
+```bash
+python kaggle_job.py push ft_dynabench_hate        # then status, then fetch
+python kaggle_job.py push ft_bertweet_base_v2      # the recipe check: same encoder as ft_bertweet_base
+python kaggle_job.py push ft_bertweet_large
+python kaggle_job.py push ft_twroberta_large_hate
+python kaggle_job.py push ft_deberta_v3_large
+```
 
-## Queue after round 1
+About 3 to 4 GPU hours in all. Agreed with the paper-rerun session on
+2026-12-03: its notebooks go first; the loop's batch starts when its kernel
+`esa-v2-14` finishes, then one session each.
 
-From the literature survey in `rounds/survey.md`, in order of expected gain
-per unit of compute. The candidate files exist; none is scored.
+**C. Stacks** over the round-3 members plus whatever A and B add; the round
+notes (`rounds/round_04.md`); `python -m msearch close-round`; commit.
 
-| Round | Candidates | Where | State |
-|---|---|---|---|
-| 1 | Classical TF-IDF models and their stack | Mac | Done |
-| 2 | Five frozen sentence-embedding encoders; stacks with TF-IDF | Mac | Done |
-| 3 | `feat_twroberta_lr`, `feat_twroberta_hate_lr`, `feat_dynabench_hate_lr`, `feat_hatexplain_lr` (frozen features from tweet- and hate-pretrained checkpoints), then stacks that add them | Mac | Next |
-| 4 | One fine-tune on the Mac if a timing run says it fits overnight; otherwise more frozen encoders (large sizes) | Mac | |
-| 3-4 | `ft_twitter_roberta`, `ft_bertweet_base`, `ft_roberta_base`, `ft_twitter_roberta_hate`, one at a time; then re-initialised top layers, R-Drop, large encoders | Kaggle GPU | Queued |
+## Rules learned the hard way
 
-Rounds after 1 are a plan, not a commitment: each round's notes say what the
-previous results suggest and the queue changes with them.
+* The Mac has 8 GB and is shared with another session. No encoder is loaded
+  here without telling that session first, and not at all until the author
+  says the machine is free (the system stopped both sessions' jobs for low
+  memory on 2026-12-03). Stacks, TF-IDF models and logistic regression on
+  cached features are fine.
+* A stack refuses to fit a member that has no validation and test
+  predictions (`python -m msearch fit-members <stack>` does it on request),
+  because that fit can load an encoder.
+* torch 2.2 here refuses pickle-format weights, so most tweet and
+  hate-speech checkpoints cannot be loaded on the Mac at all. On Kaggle
+  (torch 2.11) they load.
+* A fine-tune has one cross-fit (the folds of repeat 0), so it and any stack
+  containing it have one repeat.
+
+## Later rounds, if round 4 moves the leader
+
+More seeds per fine-tune; re-initialised top layers and R-Drop (both are in
+the trainer, untried); large encoders started from hate-speech checkpoints;
+a stack whose meta-learner sees the frozen features directly. The loop stops
+after three rounds in a row without a new leader, or at round 12.
 
 ## Fine-tunes on Kaggle
 
@@ -69,11 +93,12 @@ python kaggle_job.py fetch <candidate>  # download, ingest, screen, decide
   (dataset v2, split v2, the loop's folds).
 * The training file holds dataset text and training labels only. Validation
   and test labels stay on this machine.
-* `python kaggle_job.py selftest push --cpu`, then `selftest fetch`, runs the
-  whole path on synthetic text. It passed on 2026-12-03 on a CPU kernel
-  (torch 2.11.0, transformers 5.20.2): upload, run, download and the data
-  fingerprint all agree. The mixed-precision GPU path has not run on Kaggle
-  yet, so watch the first real job.
+* `python kaggle_job.py selftest push --cpu [--trainer transformer_train_v2]`,
+  then `selftest fetch`, runs the whole path on synthetic text. Trainer
+  version 1 passed on a CPU kernel and then ran four real GPU jobs on
+  2026-12-03 (torch 2.11.0, transformers 5.20.2), mixed precision included.
+* A base-size fine-tune (five folds, two seeds) takes 16 to 21 minutes on a
+  T4.
 
 ## Smoke test, for the record
 

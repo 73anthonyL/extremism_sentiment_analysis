@@ -6,9 +6,16 @@
     python kaggle_job.py fetch <candidate>      # download its predictions, ingest, screen, decide
     python kaggle_job.py selftest [push|fetch]  # the same path on synthetic text, to check the plumbing
 
+Frozen features, so that no encoder is loaded on this machine (a CPU kernel,
+which uses no GPU session and none of the GPU allowance):
+
+    python kaggle_job.py features-push <job> <candidate> [<candidate> ...]
+    python kaggle_job.py features-status <job>
+    python kaggle_job.py features-fetch <job>   # into the feature cache; then `python -m msearch run ...`
+
 The dataset and every kernel are private. The training file holds dataset
 text and the training labels; validation and test labels never leave this
-machine. One job at a time: the GPU quota is shared with the notebooks.
+machine. One GPU job at a time: the GPU quota is shared with the notebooks.
 """
 
 import argparse
@@ -30,6 +37,44 @@ DATA_SLUG = "esa-model-search-data"
 SELFTEST_DATA_SLUG = "esa-model-search-selftest"
 ACCELERATOR = "NvidiaTeslaT4"
 TRAINER = MS_DIR / "components" / "transformer_train.py"
+FEATURES = MS_DIR / "components" / "hf_features.py"
+FEATURE_RUNNER = '''
+
+# ---- appended by kaggle_job.py: compute each configured feature set for every post, write the caches
+if __name__ == "__main__":
+    import json
+    import shutil
+    import time
+
+    import pandas as pd
+
+    CACHE_DIR = Path("/kaggle/working")
+    found = sorted(Path("/kaggle/input").rglob("model_search_data.csv"))
+    if not found:
+        raise SystemExit("model_search_data.csv is not attached to this kernel")
+    texts = pd.read_csv(found[0], dtype={"row_id": str})["text"].astype(str).tolist()
+    log = []
+    for settings in CONFIG["features"]:
+        started = time.time()
+        entry = {"settings": settings}
+        try:
+            extractor = FrozenFeatures(**settings)
+            matrix = extractor.transform(texts)
+            entry.update(file=extractor._cache_path().name, rows=int(matrix.shape[0]), width=int(matrix.shape[1]),
+                         finite=bool(np.isfinite(matrix).all()))
+        except Exception as error:  # one checkpoint that will not load must not lose the others
+            entry["error"] = f"{type(error).__name__}: {str(error)[:300]}"
+        entry["seconds"] = round(time.time() - started, 1)
+        print({k: v for k, v in entry.items()}, flush=True)
+        log.append(entry)
+        _MEMORY.clear()
+        try:
+            from huggingface_hub import constants
+            shutil.rmtree(constants.HF_HUB_CACHE, ignore_errors=True)
+        except Exception:
+            pass
+    Path("/kaggle/working/features_log.json").write_text(json.dumps(log, indent=2) + "\\n")
+'''
 
 
 def kaggle(*args, check=True):
@@ -69,11 +114,12 @@ def upload(folder, slug, title, note):
     raise LoopError(f"{ref} was uploaded but is not ready yet: {kaggle('datasets', 'status', ref, check=False)}")
 
 
-def push(name, config, data_slug, job_root, gpu=True):
+def push(name, config, data_slug, job_root, gpu=True, source=None):
+    """Start a private script kernel: a CONFIG line, then `source` (the trainer unless given)."""
     owner = username()
     folder = job_root / name
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "train.py").write_text(f"CONFIG = {config!r}\n\n" + TRAINER.read_text())
+    (folder / "train.py").write_text(f"CONFIG = {config!r}\n\n" + (source or TRAINER.read_text()))
     slug = kernel_slug(name)
     (folder / "kernel-metadata.json").write_text(json.dumps({
         "id": f"{owner}/{slug}", "title": slug, "code_file": "train.py", "language": "python",
@@ -89,6 +135,54 @@ def push(name, config, data_slug, job_root, gpu=True):
 
 def status(name):
     return kaggle("kernels", "status", f"{username()}/{kernel_slug(name)}")
+
+
+def feature_settings(names):
+    """The frozen-feature settings the named candidates use, read from the pipelines they build."""
+    from components.hf_features import FrozenFeatures
+
+    settings = []
+    for name in names:
+        steps = [step for _, step in loop.load_candidate(name).build(0).steps if isinstance(step, FrozenFeatures)]
+        if not steps:
+            raise LoopError(f"{name!r} uses no frozen features")
+        for step in steps:
+            if step.get_params() not in settings:
+                settings.append(step.get_params())
+    return settings
+
+
+def fetch_features(job, store, frame):
+    """Download a feature job's caches; keep one only if it covers every post of the dataset."""
+    import hashlib
+
+    import numpy as np
+
+    from components.hf_features import CACHE_DIR
+
+    folder = store.private / "kaggle_jobs" / f"features-{job}" / "output"
+    folder.mkdir(parents=True, exist_ok=True)
+    kaggle("kernels", "output", f"{username()}/{kernel_slug('features-' + job)}", "-p", str(folder), "-o", "-q")
+    log_path = folder / "features_log.json"
+    if not log_path.exists():
+        raise LoopError(f"the feature kernel produced no features_log.json: {status('features-' + job)}")
+    wanted = {hashlib.sha256(t.encode("utf-8")).hexdigest() for t in frame["text"].tolist()}
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for entry in json.loads(log_path.read_text()):
+        model = entry["settings"]["model_id"]
+        if "error" in entry:
+            lines.append(f"{model}: FAILED on Kaggle, {entry['error']}")
+            continue
+        with np.load(folder / entry["file"], allow_pickle=False) as stored:
+            keys, vectors = set(stored["keys"].astype(str).tolist()), stored["vectors"]
+            complete = wanted <= keys and bool(np.isfinite(vectors).all())
+        if not complete:
+            lines.append(f"{model}: REFUSED, the cache does not cover every post ({len(wanted - keys)} missing)")
+            continue
+        (CACHE_DIR / entry["file"]).write_bytes((folder / entry["file"]).read_bytes())
+        lines.append(f"{model}: {entry['rows']} posts x {entry['width']}, {entry['seconds']:.0f}s on Kaggle")
+    return lines
 
 
 def download(name, run_root):
@@ -129,6 +223,12 @@ def main(argv=None):
     selftest = commands.add_parser("selftest")
     selftest.add_argument("step", choices=("push", "status", "fetch"))
     selftest.add_argument("--cpu", action="store_true", help="run without a GPU (when both GPU sessions are taken)")
+    selftest.add_argument("--trainer", default="transformer_train", help="the components/ file to test")
+    features = commands.add_parser("features-push")
+    features.add_argument("job")
+    features.add_argument("candidates", nargs="+")
+    for command in ("features-status", "features-fetch"):
+        commands.add_parser(command).add_argument("job")
     args = parser.parse_args(argv)
     store = Store()
     try:
@@ -143,7 +243,21 @@ def main(argv=None):
             candidate = loop._unscored(store, args.candidate)
             if not hasattr(candidate, "TRAINER_CONFIG"):
                 raise LoopError(f"{args.candidate!r} is not a fine-tune candidate")
-            print(push(args.candidate, candidate.TRAINER_CONFIG, DATA_SLUG, store.private / "kaggle_jobs"))
+            print(push(args.candidate, candidate.TRAINER_CONFIG, DATA_SLUG, store.private / "kaggle_jobs",
+                       source=Path(candidate.trainer.__file__).read_text()))
+        elif args.command == "features-push":
+            settings = feature_settings(args.candidates)
+            # hf_features.py places its cache relative to its own path; as a kernel script it has none
+            source = '__file__ = "/kaggle/working/a/b/script.py"\n\n' + FEATURES.read_text() + FEATURE_RUNNER
+            print(push("features-" + args.job, {"features": settings}, DATA_SLUG, store.private / "kaggle_jobs",
+                       gpu=False, source=source))
+            print(f"{len(settings)} feature sets: " + ", ".join(s["model_id"] for s in settings))
+        elif args.command == "features-status":
+            print(status("features-" + args.job))
+        elif args.command == "features-fetch":
+            frame = data.load()
+            store.check_pin(data.data_pin())
+            print("\n".join(fetch_features(args.job, store, frame)))
         elif args.command == "status":
             print(status(args.candidate))
         elif args.command == "fetch":
@@ -162,7 +276,8 @@ def main(argv=None):
             if args.step == "push":
                 synthetic_csv(root / "data" / transformer_train.DATA_FILENAME)
                 print(upload(root / "data", SELFTEST_DATA_SLUG, "ESA model search selftest", "synthetic text"))
-                print(push(name, config, SELFTEST_DATA_SLUG, root / "jobs", gpu=not args.cpu))
+                print(push(name, config, SELFTEST_DATA_SLUG, root / "jobs", gpu=not args.cpu,
+                           source=(MS_DIR / "components" / f"{args.trainer}.py").read_text()))
             elif args.step == "status":
                 print(status(name))
             else:
@@ -178,7 +293,8 @@ def main(argv=None):
                     assert stored["oof_row_ids"].astype(str).tolist() == train["row_id"].tolist()
                     accuracy = float(((stored["oof_probs"] >= 0.5) == (train["label"].to_numpy() == 1)).mean())
                     sizes = {k: int(stored[k].shape[0]) for k in stored.files if k.endswith("_probs")}
-                print(f"selftest ok on {log['device']} (torch {log['torch']}, transformers {log['transformers']}), "
+                print(f"selftest ok on {log['device']} (torch {log['torch']}, transformers {log['transformers']}, "
+                      f"trainer version {log.get('trainer_version', 1)}), "
                       f"{log['seconds']:.0f}s, {len(log['fits'])} fits, rows {sizes}, "
                       f"synthetic out-of-fold accuracy {accuracy:.3f}")
     except (LoopError, data.DataError) as error:

@@ -53,7 +53,8 @@ def load_candidate(name):
     kinds = [k for k in ("build", "STACK_OF", "TRAINER_CONFIG") if hasattr(module, k)]
     if len(kinds) != 1:
         raise LoopError(f"{path.name}: define exactly one of build(seed), STACK_OF with build_meta(seed), "
-                        "or TRAINER_CONFIG (a fine-tune run by components/transformer_train.py)")
+                        "or TRAINER_CONFIG (a fine-tune run by the components/transformer_train*.py it imports "
+                        "as `trainer`)")
     setattr(module, "SOURCE_SHA256", source_sha256(path))
     return module
 
@@ -210,6 +211,7 @@ def ingest(store, name, run_dir, frame=None):
         "config": log["config"], "device": log["device"], "torch": log["torch"],
         "transformers": log["transformers"],
         "best_epochs": [f["best_epoch"] for f in log["fits"]],
+        "version": log.get("trainer_version", 1),
     }}
     return _write_cv_record(store, candidate, parts["train"], arrays["oof_probs"][None, :], log["seconds"], extra)
 
@@ -220,10 +222,8 @@ def train_local(store, name, frame=None):
     if not hasattr(candidate, "TRAINER_CONFIG"):
         raise LoopError(f"{name!r} is not a fine-tune candidate")
     frame = _context(store) if frame is None else frame
-    from components import transformer_train
-
     run_dir = store.private / "trainer_runs" / name
-    transformer_train.run(candidate.TRAINER_CONFIG, export_training_csv(store, frame), run_dir)
+    candidate.trainer.run(candidate.TRAINER_CONFIG, export_training_csv(store, frame), run_dir)
     return ingest(store, name, run_dir, frame)
 
 

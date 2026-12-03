@@ -42,8 +42,8 @@
       "round": 3
     }
   ],
-  "promotions_this_round": 2,
-  "round": 3,
+  "promotions_this_round": 0,
+  "round": 4,
   "rounds_without_promotion": 0,
   "stop_reason": null,
   "stopped": false,
