@@ -9,11 +9,14 @@ Out-of-fold (OOF) columns are the mean over repeats of grouped 5-fold cross-vali
 | Candidate | Family | Round | OOF accuracy | repeat sd | OOF macro-F1 | OOF extremist recall | OOF ROC-AUC | OOF identity FPR | P screen | Val accuracy | Val macro-F1 | Selection accuracy | P confirm | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `concat_wide_lr` | frozen features | 4 | 0.8829 | 0.0006 | 0.8473 | 0.7504 | 0.9335 | 0.1695 | 0.73 |  |  |  |  | screened out |
+| `stack_r4_wide_ft` | stack | 4 | 0.8828 | 0.0000 | 0.8466 | 0.7445 | 0.9365 | 0.1724 | 0.74 |  |  |  |  | screened out |
 | `stack_r4_concat_ft` | stack | 4 | 0.8806 | 0.0000 | 0.8434 | 0.7371 | 0.9375 | 0.1767 | 0.90 | 0.9020 | 0.8782 | 0.8844 | 0.98 | leader |
+| `concat_wide_mlp` | neural net on frozen features | 4 | 0.8805 | 0.0010 | 0.8398 | 0.7063 | 0.9304 | 0.1346 | 0.49 |  |  |  |  | screened out |
 | `concat_frozen_mlp` | neural net on frozen features | 4 | 0.8774 | 0.0028 | 0.8403 | 0.7420 | 0.9288 | 0.1657 | 0.61 |  |  |  |  | screened out |
 | `stack_r3_wide` | stack | 3 | 0.8761 | 0.0000 | 0.8358 | 0.7140 | 0.9322 | 0.1739 | 1.00 | 0.8837 | 0.8546 | 0.8775 | 1.00 | led earlier |
 | `stack_r3_wide_mlp` | stack | 4 | 0.8756 | 0.0000 | 0.8401 | 0.7592 | 0.9313 | 0.2155 | 0.39 |  |  |  |  | screened out |
 | `concat_frozen_lr` | frozen features | 4 | 0.8748 | 0.0007 | 0.8335 | 0.7066 | 0.9219 | 0.1533 | 0.37 |  |  |  |  | screened out |
+| `stack_r4_singles` | stack | 4 | 0.8742 | 0.0022 | 0.8349 | 0.7252 | 0.9311 | 0.1892 | 0.05 |  |  |  |  | screened out |
 | `ft_bertweet_base` | transformer | 3 | 0.8629 | 0.0000 | 0.8209 | 0.7098 | 0.9168 | 0.1997 | 0.99 | 0.8536 | 0.8292 | 0.8613 | 0.92 | led earlier |
 | `ft_twitter_roberta_hate` | transformer | 3 | 0.8615 | 0.0000 | 0.8220 | 0.7319 | 0.9111 | 0.2256 | 0.38 |  |  |  |  | screened out |
 | `stack_r3_bertweet_svm_e5` | stack | 3 | 0.8610 | 0.0000 | 0.8170 | 0.6951 | 0.9186 | 0.1997 | 0.26 |  |  |  |  | screened out |
@@ -22,11 +25,14 @@ Out-of-fold (OOF) columns are the mean over repeats of grouped 5-fold cross-vali
 | `ft_twitter_roberta` | transformer | 3 | 0.8537 | 0.0000 | 0.8062 | 0.6730 | 0.9080 | 0.2069 | 0.66 |  |  |  |  | screened out |
 | `stack_r2_svm_e5` | stack | 2 | 0.8519 | 0.0017 | 0.8035 | 0.6667 | 0.9059 | 0.1916 | 1.00 | 0.8693 | 0.8279 | 0.8550 | 0.99 | led earlier |
 | `ft_roberta_base` | transformer | 3 | 0.8517 | 0.0000 | 0.8044 | 0.6751 | 0.9031 | 0.2270 | 0.01 |  |  |  |  | screened out |
+| `feat_twroberta_hate_multiclass_lr` | frozen features | 4 | 0.8500 | 0.0040 | 0.8039 | 0.6859 | 0.8950 | 0.2079 | 0.00 |  |  |  |  | screened out |
 | `feat_twroberta_large_hate_lr` | frozen features | 4 | 0.8477 | 0.0020 | 0.8011 | 0.6821 | 0.8893 | 0.2107 | 0.00 |  |  |  |  | screened out |
+| `feat_hatexplain_lr` | frozen features | 4 | 0.8468 | 0.0017 | 0.7864 | 0.5910 | 0.8979 | 0.1331 | 0.00 |  |  |  |  | screened out |
 | `emb_e5_base_lr` | embedding | 2 | 0.8430 | 0.0028 | 0.7819 | 0.5882 | 0.8995 | 0.1523 | 0.88 | 0.8706 | 0.8239 | 0.8479 | 0.92 | led earlier |
 | `emb_bge_base_lr` | embedding | 2 | 0.8412 | 0.0009 | 0.7872 | 0.6334 | 0.8922 | 0.1892 | 0.75 |  |  |  |  | screened out |
 | `emb_mpnet_lr` | embedding | 2 | 0.8379 | 0.0008 | 0.7794 | 0.6057 | 0.8944 | 0.1806 | 0.79 | 0.8627 | 0.8139 | 0.8423 | 0.93 | led earlier |
 | `emb_gte_base_lr` | embedding | 2 | 0.8373 | 0.0003 | 0.7739 | 0.5776 | 0.8908 | 0.1695 | 0.06 |  |  |  |  | screened out |
+| `feat_twroberta_offensive_lr` | frozen features | 4 | 0.8339 | 0.0034 | 0.7716 | 0.5846 | 0.8813 | 0.1753 | 0.00 |  |  |  |  | screened out |
 | `tfidf_wordchar_svm` | classical | 1 | 0.8335 | 0.0006 | 0.7697 | 0.5759 | 0.8753 | 0.1456 | 0.92 | 0.8405 | 0.7825 | 0.8348 | 0.96 | led earlier |
 | `feat_toxicbert_lr` | frozen features | 4 | 0.8331 | 0.0017 | 0.7714 | 0.5885 | 0.8733 | 0.1882 | 0.00 |  |  |  |  | screened out |
 | `emb_bge_small_lr` | embedding | 2 | 0.8329 | 0.0024 | 0.7817 | 0.6544 | 0.8873 | 0.2294 | 0.16 |  |  |  |  | screened out |
