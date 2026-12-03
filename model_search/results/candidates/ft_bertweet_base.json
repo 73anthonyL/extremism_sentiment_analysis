@@ -110,7 +110,7 @@
   },
   "source_sha256": "359eee4365c982c4c4e4045312f721978419970ec8a86bd2742e8865b3606759",
   "stack_of": [],
-  "status": "leader",
+  "status": "former_leader",
   "trainer": {
     "best_epochs": [
       2,

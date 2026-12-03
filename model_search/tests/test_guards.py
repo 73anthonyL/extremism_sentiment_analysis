@@ -116,6 +116,33 @@ def test_a_screened_out_candidate_never_has_validation_scored(lab):
         loop.advance(store, "blind", frame)
 
 
+STACK = '''
+NAME = "{name}"
+FAMILY = "stack"
+DESCRIPTION = "test stack"
+STACK_OF = ["first", "second"]
+REPEATS = 2
+from sklearn.linear_model import LogisticRegression
+def build_meta(seed):
+    return LogisticRegression(C={c}, max_iter=500)
+'''
+
+
+def test_a_stack_does_not_fit_its_members_unless_asked(lab):
+    store, frame, add, _ = lab
+    add("first")
+    add("second", c=0.5)
+    add("both", template=STACK)
+    for name in ("first", "second", "both"):
+        loop.run_cv(store, name, frame)
+    assert loop.members_without_full(store, "both") == ["first", "second"]
+    with pytest.raises(LoopError, match="fit-members"):
+        loop.fit_full(store, "both", frame)
+    assert not store.has_full("first") and not store.has_full("both")
+    loop.fit_full(store, "both", frame, fit_members=True)
+    assert store.has_full("first") and store.has_full("second") and store.has_full("both")
+
+
 def test_the_test_split_is_sealed_until_the_loop_stops_and_scored_once(lab):
     store, frame, add, _ = lab
     add("first")

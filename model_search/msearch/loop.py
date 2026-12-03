@@ -228,8 +228,17 @@ def train_local(store, name, frame=None):
 
 
 # ------------------------------------------------------------------ stage 2
-def fit_full(store, name, frame=None):
-    """One fit on all of train; store validation and (sealed) test predictions. Scores nothing."""
+def members_without_full(store, name):
+    """The members of a stack that have no stored validation and test predictions yet."""
+    return [b for b in getattr(load_candidate(name), "STACK_OF", []) if not store.has_full(b)]
+
+
+def fit_full(store, name, frame=None, fit_members=False):
+    """One fit on all of train; store validation and (sealed) test predictions. Scores nothing.
+
+    A stack does not fit its members unless `fit_members` is set: a member's fit can load a
+    large model on this machine, so it has to be asked for (`python -m msearch fit-members`).
+    """
     candidate = load_candidate(name)
     store.check_source(name, candidate.SOURCE_SHA256)
     if not store.has_result(name):
@@ -243,8 +252,14 @@ def fit_full(store, name, frame=None):
     y = train["label"].to_numpy()
     ids = {s: p["row_id"].tolist() for s, p in (("train", train), ("validation", validation), ("test", test))}
     if hasattr(candidate, "STACK_OF"):
-        for b in candidate.STACK_OF:
-            fit_full(store, b, frame)
+        missing = [b for b in candidate.STACK_OF if not store.has_full(b)]
+        if missing and not fit_members:
+            raise LoopError(
+                f"{name!r}: members without validation and test predictions: {', '.join(missing)}. "
+                f"Fitting one can load a model on this machine; run `python -m msearch fit-members {name}` "
+                "when the machine is free, then `advance`")
+        for b in missing:
+            fit_full(store, b, frame, fit_members=True)
         # One repeat's out-of-fold predictions, not their mean over repeats: the stacker is then
         # fitted on single-model predictions, which is what it is given for validation and test.
         train_x = np.column_stack(

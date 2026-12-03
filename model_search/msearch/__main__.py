@@ -4,6 +4,7 @@
     python -m msearch run <candidate> [<candidate> ...]   # cv, then screening and the decision
     python -m msearch cv <candidate>                      # cross-validation only
     python -m msearch advance <candidate>                 # screening and the decision only
+    python -m msearch fit-members <stack>                 # fit a stack's members that lack predictions
     python -m msearch train-local <candidate>             # a fine-tune candidate, on this machine
     python -m msearch ingest <candidate> <run folder>     # a fine-tune job's predictions
     python -m msearch export-data                         # the file a fine-tune job reads
@@ -49,6 +50,7 @@ def main(argv=None):
     for name in ("run", "cv", "advance"):
         commands.add_parser(name).add_argument("candidates", nargs="+")
     commands.add_parser("train-local").add_argument("candidate")
+    commands.add_parser("fit-members").add_argument("candidate")
     ingest = commands.add_parser("ingest")
     ingest.add_argument("candidate")
     ingest.add_argument("run_dir")
@@ -72,6 +74,12 @@ def main(argv=None):
                     record = loop.advance(store, name, frame)
                 print(_line(record), flush=True)
             report.write_leaderboard(store)
+        elif args.command == "fit-members":
+            frame = data.load(allow_other_split=args.smoke)
+            store.check_pin(data.data_pin())
+            for member in loop.members_without_full(store, args.candidate):
+                print(f"fitting {member} on all training rows", flush=True)
+                loop.fit_full(store, member, frame, fit_members=True)
         elif args.command in ("train-local", "ingest"):
             frame = data.load(allow_other_split=args.smoke)
             store.check_pin(data.data_pin())
