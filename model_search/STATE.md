@@ -40,7 +40,7 @@ per unit of compute. The candidate files exist; none is scored.
 | 2 | Five frozen sentence-embedding encoders; stacks with TF-IDF | Mac | Done |
 | 3 | `feat_twroberta_lr`, `feat_twroberta_hate_lr`, `feat_dynabench_hate_lr`, `feat_hatexplain_lr` (frozen features from tweet- and hate-pretrained checkpoints), then stacks that add them | Mac | Next |
 | 4 | One fine-tune on the Mac if a timing run says it fits overnight; otherwise more frozen encoders (large sizes) | Mac | |
-| later | `ft_twitter_roberta`, `ft_bertweet_base`, `ft_roberta_base`, `ft_twitter_roberta_hate`; re-initialised top layers, R-Drop; large encoders | Kaggle GPU, on hold | |
+| 3-4 | `ft_twitter_roberta`, `ft_bertweet_base`, `ft_roberta_base`, `ft_twitter_roberta_hate`, one at a time; then re-initialised top layers, R-Drop, large encoders | Kaggle GPU | Queued |
 
 Rounds after 1 are a plan, not a commitment: each round's notes say what the
 previous results suggest and the queue changes with them.
@@ -57,13 +57,14 @@ python kaggle_job.py fetch <candidate>  # download, ingest, screen, decide
 * A fine-tune of a base encoder takes hours on this Mac (8 GB, shared), so
   they go to Kaggle. `python -m msearch train-local <candidate>` exists for
   small models.
-* **GPU jobs are on hold (2026-12-03).** The account's weekly GPU allowance is
-  6 hours (`get_accelerator_quota_statistics`: 21600 s, refresh 2026-12-05
-  00:00 UTC), shared with the paper's notebook reruns, which need more than
-  what is left. The loop pushes no GPU kernel before the refresh unless the
-  author says so, and the paper's notebooks go first after it. Kaggle also
-  allows only two GPU sessions at a time, and a queued kernel holds one.
-  CPU kernels do not count against the allowance.
+* **GPU allowance: 30 hours a week**, shared with the paper's notebook
+  reruns (28 hours left on 2026-12-03 10:33 UTC, refresh 2026-12-05 00:00
+  UTC). Read it as a duration, `resp.gpu_quota.total_time_allowed.total_seconds()`:
+  the printed JSON drops the day part and shows 21600 s, which was misread
+  as 6 hours on 2026-12-03 and put the loop's GPU jobs on hold for an hour.
+* Kaggle allows two GPU sessions at a time, and a queued kernel holds one.
+  The paper's notebooks use one session; the loop uses the other, one job at
+  a time. CPU kernels do not count against the allowance.
 * The training file is uploaded: private dataset `esa-model-search-data`
   (dataset v2, split v2, the loop's folds).
 * The training file holds dataset text and training labels only. Validation
