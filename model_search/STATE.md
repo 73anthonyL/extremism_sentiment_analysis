@@ -52,6 +52,11 @@ python kaggle_job.py fetch <candidate>  # download, ingest, screen, decide
   Push one job at a time and do not queue behind the notebooks.
 * The training file holds dataset text and training labels only. Validation
   and test labels stay on this machine.
+* `python kaggle_job.py selftest push --cpu`, then `selftest fetch`, runs the
+  whole path on synthetic text. It passed on 2026-12-03 on a CPU kernel
+  (torch 2.11.0, transformers 5.20.2): upload, run, download and the data
+  fingerprint all agree. The mixed-precision GPU path has not run on Kaggle
+  yet, so watch the first real job.
 
 ## Smoke test, for the record
 

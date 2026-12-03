@@ -164,7 +164,10 @@ def fit_predict(config, seed, fit_texts, fit_labels, fit_groups, predict_texts, 
     scheduler = get_linear_schedule_with_warmup(
         optimizer, int(config["warmup_fraction"] * total_steps), total_steps)
     use_amp = device == "cuda"
-    scaler = torch.cuda.amp.GradScaler(enabled=use_amp)
+    if hasattr(torch.amp, "GradScaler"):  # torch 2.3 and later; the torch.cuda.amp name is deprecated there
+        scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    else:
+        scaler = torch.cuda.amp.GradScaler(enabled=use_amp)
 
     best_loss, best_epoch, best_predictions, dev_losses = float("inf"), 0, None, []
     for epoch in range(1, config["epochs"] + 1):
