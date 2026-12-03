@@ -122,7 +122,7 @@ python3 tools/check_notebook.py --print-template classical   # or transformer, e
 
 * `CONFIG["technique_name"]` is exactly the filename stem, numeric prefix
   included. `split_version` is the full frozen string
-  `split_v1_stratified_70_15_15_seed30`.
+  `split_v2_keep_v1_extend_70_15_15_seed30`.
 * **No cell prints, displays, plots, or raises with dataset text, row ids, or
   text hashes.** Outputs are committed so a reader can follow each notebook.
   Show counts, metrics, configurations, and word-level tables.

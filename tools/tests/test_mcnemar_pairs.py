@@ -11,6 +11,7 @@ import pytest
 TOOLS_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(TOOLS_DIR))
 
+from conftest import TEST_ROWS
 from mcnemar_pairs import (
     McNemarError,
     build,
@@ -63,7 +64,7 @@ class TestBuild:
         assert row["error_jaccard"] == 1.0
         assert not row["significant_holm"]
         assert overlap["n_errors_unique"].eq(0).all()
-        assert shared["n_posts"].sum() == 450 == len(matrix)
+        assert shared["n_posts"].sum() == TEST_ROWS == len(matrix)
         assert shared.loc[shared["n_techniques_wrong"] == 1, "n_posts"].item() == 0
 
     def test_flipped_rows_give_the_exact_binomial_p(self, probs_dir, make_probs, results_dir):
@@ -177,4 +178,4 @@ class TestOutputs:
         out = write_per_post(matrix, y_true, results_dir.parent / "external" / "matrix.csv")
         written = pd.read_csv(out)
         assert list(written.columns) == ["row_id", "y_true", "01_A", "02_B"]
-        assert len(written) == 450
+        assert len(written) == TEST_ROWS

@@ -79,13 +79,30 @@ class TestCommittedFile:
     def test_committed_file_carries_no_text_column(self):
         assert list(pd.read_csv(LABELS_V2_CSV, nrows=1).columns) == COLUMNS
 
-    def test_v1_is_the_datasets_own_label_for_the_frozen_split(self):
-        """The revision must never rewrite what the committed results were computed on."""
+    def test_v1_is_the_datasets_own_label_for_split_v1(self):
+        """The revision must never rewrite the labels split v1 was drawn on."""
+        from split_protocol import reconstruct_v1_split
+
+        split_v1 = reconstruct_v1_split()
+        v1 = load_labels("v1")
+        assert not v1["row_id"].duplicated().any()
+        v1 = v1.set_index("row_id")["label"]
+        assert set(split_v1["row_id"]) <= set(v1.index)
+        assert (v1.loc[split_v1["row_id"]].to_numpy() == split_v1["label"].to_numpy()).all()
+
+    def test_v2_is_the_label_of_the_committed_split(self):
+        """The study's split carries label version v2: the same rows, and the same label for each."""
         from repo_paths import SPLIT_ASSIGNMENTS_CSV
 
         split = pd.read_csv(SPLIT_ASSIGNMENTS_CSV, dtype={"row_id": str})
+        v2 = load_labels("v2")
+        assert sorted(split["row_id"]) == sorted(v2["row_id"])
+        v2 = v2.set_index("row_id")["label"]
+        assert (v2.loc[split["row_id"]].to_numpy() == split["label"].to_numpy()).all()
+        # The two versions differ, so the check above cannot pass on v1 labels.
         v1 = load_labels("v1").set_index("row_id")["label"]
-        assert (v1.loc[split["row_id"]].to_numpy() == split["label"].to_numpy()).all()
+        shared = split[split["row_id"].isin(v1.index)]
+        assert (v1.loc[shared["row_id"]].to_numpy() != shared["label"].to_numpy()).any()
 
 
 class TestRefusals:

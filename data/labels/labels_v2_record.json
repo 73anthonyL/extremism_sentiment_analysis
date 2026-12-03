@@ -2,7 +2,15 @@
  "label_version": "v2",
  "rulings": "case_rulings_v1.json",
  "written": "2026-12-03",
- "method": "Three reads against the rulings by language models, the first two blind to the existing label. First read (Claude Opus 5.5): every post. Second read (Claude Opus 5.5, independent): every post the first read would change, every post marked unusable, every post the first reader was unsure of, and 450 random controls. Third read (Claude Fable 5.2): every change the two reads agreed on and every post they differed on. A label changes only when both reads agree on the new label, one of them names a ruling that can justify it, and the third read does not overrule it; the third read also decided six posts the two reads differed on. Otherwise the annotator's label stands. No annotator has reviewed the individual changes.",
+ "method": "Three reads against the rulings by language models, the first two blind to the existing label. First read (Claude Opus 5.5): every post. Second read (Claude Opus 5.5, independent): every post the first read would change, every post marked unusable, every post the first reader was unsure of, and 450 random controls. Third read (Claude Fable 5.2): every change the two reads agreed on and every post they differed on. A label changes only when both reads agree on the new label, one of them names a ruling that can justify it, and the third read does not overrule it; the third read also decided six posts the two reads differed on. Otherwise the annotator's label stands. The annotators' check of the changed labels is recorded under annotator_review.",
+ "annotator_review": {
+  "reported": "2026-12-03",
+  "by": "the two annotators (A1, A2), jointly",
+  "scope": "every label the revision changed or assigned for the first time: 443 changed labels and 98 posts first marked unusable, 541 in all",
+  "outcome": "all 541 kept; labels_v2.csv is unchanged",
+  "not_covered": "the labels the revision left unchanged, including 312 rows where a read proposed a change that was not made",
+  "record": "the annotators' statement; the repository holds no per-row record of the check"
+ },
  "reads": {
   "first_read_posts": 5105,
   "second_read_posts": 1476,

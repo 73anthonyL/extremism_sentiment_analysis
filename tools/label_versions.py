@@ -2,9 +2,10 @@
 """Label versions: revised labels for data/dataset.csv, kept beside it.
 
 A row of `data/dataset.csv` is never edited. `Extremism_Label` there is the
-label the row entered the file with, and the frozen split is a stratified draw
-on the first 3,000 of those labels: changing one in place would deal a
-different split and detach every committed result from its data. A revision of
+label the row entered the file with, and split v1, whose rows keep their split
+in every later split version, is a stratified draw on the first 3,000 of those
+labels: changing one in place would deal a different split and detach every
+committed result from its data. A revision of
 the labels is therefore a separate, text-free file in `data/labels/`, keyed by
 `row_id`:
 
@@ -12,7 +13,7 @@ the labels is therefore a separate, text-free file in `data/labels/`, keyed by
     case_rulings_v1.json  the rulings the revision applies, and for each case
                           the labels it can justify
 
-    part      original           the rows of the frozen split
+    part      original           the rows of split v1 (the first 2,999)
               <pool>             rows added from a labelling pool
               <pool>_unusable    posts an annotator marked unusable, labelled
                                  by the revision and appended as rows
@@ -43,7 +44,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from repo_paths import DATA_DIR, DATASET_CSV, EXTERNAL_DIR, SPLIT_ASSIGNMENTS_CSV
-from split_protocol import RAW_LABEL_COL, RAW_TEXT_COL, build_processed_dataset
+from split_protocol import RAW_LABEL_COL, RAW_TEXT_COL, build_file_dataset
 
 LABELS_DIR = DATA_DIR / "labels"
 LABELS_V2_CSV = LABELS_DIR / "labels_v2.csv"
@@ -65,7 +66,7 @@ class LabelVersionError(Exception):
 
 def expected_rows(dataset_csv=DATASET_CSV, expansion_dir=EXPANSION_DIR):
     """Every dataset row with its own label, its part and whether a revision first labelled it."""
-    rows = build_processed_dataset(dataset_csv, raw_rows=None)[["row_id", "text", "label"]].copy()
+    rows = build_file_dataset(dataset_csv)[["row_id", "text", "label"]].copy()
     rows["part"] = ORIGINAL_PART
     rows["first_labelled_by_revision"] = False
     for path in sorted(Path(expansion_dir).glob("*_labels.csv")):
@@ -176,7 +177,7 @@ def export(version, out_path, labels_csv=LABELS_V2_CSV, dataset_csv=DATASET_CSV,
         raise LabelVersionError(f"{out_path} is outside {external_dir}: a file with dataset text is "
                                 "written under external/ only and never committed")
     labels = load_labels(version, labels_csv)
-    rows = build_processed_dataset(dataset_csv, raw_rows=None)[["row_id", "text"]]
+    rows = build_file_dataset(dataset_csv)[["row_id", "text"]]
     merged = labels.merge(rows, on="row_id", how="left", validate="one_to_one")
     if merged["text"].isna().any():
         raise LabelVersionError("the label file names rows the dataset does not have; run `check`")

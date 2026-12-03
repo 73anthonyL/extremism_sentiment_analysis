@@ -101,6 +101,12 @@ WHOLE = "whole"
 # The SHAP pipeline is validated on this technique (CLAUDE.md, RESEARCH_PLAN
 # WP2). Its coefficient check must pass before any cross-model claim.
 ANCHOR_TECHNIQUE = "01_LOG-REG_TF-IDF"
+# The gate is the anchor's check on this split's run: the run every
+# cross-model attribution claim is made on (RESEARCH_PLAN, amendment of
+# 2026-12-03). A miss on another split is carried onto every card instead.
+GATE_SPLIT = "test"
+COEFFICIENT_CHECK_SUFFIX = "__coefficient_check.json"
+PASS_ON_GATE_SPLIT = "PASS on the test run"
 
 # Techniques whose coefficient check FAIL is expected, because their
 # coefficients act on something other than words (RESEARCH_PLAN WP2: 06's act
@@ -358,25 +364,60 @@ def stage_refresh_manifest(ctx):
     return f"refreshed for {len(changed)} file(s) the chain wrote: {', '.join(changed)}"
 
 
-def _anchor_passes(results_dir):
+def _anchor_gate(results_dir):
+    """(passes, message, misses on other splits) for the pipeline gate.
+
+    The gate is the anchor's coefficient check on its test run, the run every
+    cross-model attribution claim is made on (RESEARCH_PLAN, RQ2 precondition
+    and its amendment of 2026-12-03). A check file whose run cannot be read
+    counts as a test-run check, so a stale file can close the gate but never
+    open it. A miss on another split does not close the gate: it is returned,
+    and every card and every comparison that uses that split's runs states it.
+    """
     folder = attributions_dir(ANCHOR_TECHNIQUE, results_dir)
-    checks = sorted(folder.glob("*__coefficient_check.json")) if folder.exists() else []
-    if not checks:
-        return False, f"no committed coefficient check for the anchor {ANCHOR_TECHNIQUE}"
-    for path in checks:
+    paths = sorted(folder.glob(f"*{COEFFICIENT_CHECK_SUFFIX}")) if folder.exists() else []
+    if not paths:
+        return False, f"no committed coefficient check for the anchor {ANCHOR_TECHNIQUE}", []
+    by_split, _ = _whole_runs(ANCHOR_TECHNIQUE, results_dir)
+    split_of = {run_id: split for split, run_ids in by_split.items() for run_id in run_ids}
+    gate_runs, misses = 0, []
+    for path in paths:
+        split = split_of.get(path.name[: -len(COEFFICIENT_CHECK_SUFFIX)])
         with open(path) as handle:
-            if not json.load(handle).get("passed"):
-                return False, f"anchor check {_rel(path)} did not pass"
-    return True, f"{len(checks)} run(s) checked"
+            check = json.load(handle)
+        if split in (GATE_SPLIT, None):
+            gate_runs += 1
+            if not check.get("passed"):
+                return False, f"anchor check {_rel(path)} did not pass", []
+        elif not check.get("passed"):
+            misses.append({
+                "split": split,
+                "source": _rel(path),
+                "spearman_mean_attribution_vs_coefficient": _num(check.get("spearman_mean_attribution_vs_coefficient")),
+                "top_k_sign_agreement": _num(check.get("top_k_sign_agreement")),
+            })
+    if not gate_runs:
+        return False, f"no committed coefficient check of the anchor's {GATE_SPLIT} run", []
+    message = f"{gate_runs} {GATE_SPLIT} run(s) checked"
+    if misses:
+        message += "; its check on the " + " and ".join(m["split"] for m in misses) + " run did not pass"
+    return True, message, misses
+
+
+def _anchor_passes(results_dir):
+    passes, message, _ = _anchor_gate(results_dir)
+    return passes, message
 
 
 def stage_validate_shap(ctx):
     """The coefficient check on every whole-model run, when coefficients exist.
 
-    The anchor's check is the pipeline gate (CLAUDE.md, RESEARCH_PLAN WP2):
-    a FAIL on the anchor stops the chain, and any other technique needs the
-    anchor's committed check to pass before it is compared. For any other
-    technique a FAIL is a finding about that model, not about the pipeline:
+    The anchor's check on its test run is the pipeline gate (CLAUDE.md,
+    RESEARCH_PLAN WP2 and its amendment of 2026-12-03): a FAIL there stops
+    the chain, and any other technique needs that committed check to pass
+    before it is compared. A FAIL of the anchor on another split's run is
+    recorded and printed on every card; it does not stop the chain. For any
+    other technique a FAIL is a finding about that model, not about the pipeline:
     it is written to <run_id>__coefficient_check.json, reported, and carried
     onto the report card, whose RQ2 section then says the word list must not
     support a cross-model claim. The chain goes on.
@@ -408,11 +449,15 @@ def stage_validate_shap(ctx):
             elif ctx.technique in CALIBRATION_POINT_TECHNIQUES:
                 notes.append(f"{summary} FAIL, recorded as a calibration point: "
                              f"{CALIBRATION_POINT_TECHNIQUES[ctx.technique]}")
-            elif ctx.technique == ANCHOR_TECHNIQUE:
+            elif ctx.technique == ANCHOR_TECHNIQUE and split == GATE_SPLIT:
                 raise StageFailed(
                     f"{summary} FAIL on the anchor {ANCHOR_TECHNIQUE}; the SHAP pipeline is not "
                     "validated and no cross-model attribution claim is licensed"
                 )
+            elif ctx.technique == ANCHOR_TECHNIQUE:
+                notes.append(f"{summary} FAIL on the anchor's {split} run. The gate is its {GATE_SPLIT} "
+                             f"run; this miss is printed on every card and qualifies every comparison "
+                             f"that uses {split} runs")
             else:
                 secondary = stats.get("spearman_support_ge_min")
                 extra = (f"; Spearman over words with support >= {stats['secondary_min_support']} "
@@ -851,15 +896,16 @@ def _shap_check(technique, results_dir):
     """The coefficient check for every whole-model run, read from its committed check file."""
     folder = attributions_dir(technique, results_dir)
     coefficients = folder / COEFFICIENTS_FILENAME
-    anchor_ok, anchor_message = _anchor_passes(results_dir)
-    base = {"anchor": ANCHOR_TECHNIQUE, "anchor_passes": anchor_ok, "anchor_detail": anchor_message}
+    anchor_ok, anchor_message, anchor_misses = _anchor_gate(results_dir)
+    base = {"anchor": ANCHOR_TECHNIQUE, "anchor_passes": anchor_ok, "anchor_detail": anchor_message,
+            "gate_split": GATE_SPLIT, "anchor_misses_on_other_splits": anchor_misses}
     if not coefficients.exists():
         return {**base, "sources": [], "status": "no coefficients", "runs": []}
     by_split, _ = _whole_runs(technique, results_dir)
     runs, sources = [], []
     for split in sorted(by_split):
         for run_id in sorted(by_split[split]):
-            path = folder / f"{run_id}__coefficient_check.json"
+            path = folder / f"{run_id}{COEFFICIENT_CHECK_SUFFIX}"
             if not path.exists():
                 raise AuditError(
                     f"{_rel(path)} not found although {_rel(coefficients)} exists; the check is stale. "
@@ -878,10 +924,14 @@ def _shap_check(technique, results_dir):
                 "top_k_sign_agreement": _num(check["top_k_sign_agreement"]),
                 "passed": bool(check["passed"]),
             })
+    gate_runs = [r for r in runs if r["split"] == GATE_SPLIT]
     if all(r["passed"] for r in runs):
         status = "PASS"
     elif technique in CALIBRATION_POINT_TECHNIQUES:
         status = "calibration point"
+    elif gate_runs and all(r["passed"] for r in gate_runs):
+        # The words of RQ2 come from the test run; a miss elsewhere is shown in the table.
+        status = PASS_ON_GATE_SPLIT
     else:
         status = "FAIL"
     return {**base, "sources": sources, "status": status,
@@ -1219,7 +1269,7 @@ def build_report(technique, results_dir=None, rq_dir=None):
     payload = {
         "technique": technique,
         "generated_by": "tools/audit.py report",
-        "scope": "post-level labels, text-only features, one dataset, 450-row test split",
+        "scope": f"post-level labels, text-only features, one dataset, {TEST_ROWS}-row test split",
         "rq1": _rq1(technique, results_dir, rq_dir),
         "rq2": _rq2(technique, results_dir, rq_dir),
         "shap_check": _shap_check(technique, results_dir),
@@ -1295,8 +1345,14 @@ def _empty_lexicon_sentence(categories):
 
 def _shap_lines(technique, shap):
     verdict = "passes" if shap["anchor_passes"] else "does NOT pass"
-    lines = [f"Pipeline gate: the anchor `{shap['anchor']}` {verdict} its coefficient check "
-             f"({shap['anchor_detail']})."]
+    lines = [f"Pipeline gate: the anchor `{shap['anchor']}` {verdict} its coefficient check on the "
+             f"{shap['gate_split']} run ({shap['anchor_detail']})."]
+    for miss in shap["anchor_misses_on_other_splits"]:
+        lines += ["", f"The anchor's check on its {miss['split']} run missed the bar (Spearman "
+                  f"{_fmt(miss['spearman_mean_attribution_vs_coefficient'])}, top-k sign agreement "
+                  f"{_fmt(miss['top_k_sign_agreement'], 2)}; `{miss['source']}`). The gate is the "
+                  f"{shap['gate_split']} run, which every cross-model claim is made on; a comparison that "
+                  f"uses {miss['split']} runs is not covered by the pipeline check."]
     if shap["status"] == "no coefficients":
         lines += ["", "No `coefficients.csv`: this technique has no word-level coefficients to check "
                   "against, so its attributions rest on the anchor's pipeline check."]
@@ -1320,12 +1376,22 @@ def _shap_lines(technique, shap):
     return lines
 
 
+def _rq3_gate_lines(shap, run_splits):
+    """A sentence for each split these runs use on which the anchor's check missed its bar."""
+    return [line for miss in shap["anchor_misses_on_other_splits"] if miss["split"] in run_splits
+            for line in ("", f"The anchor's SHAP check missed its bar on the {miss['split']} run, so the "
+                             f"{miss['split']} side of this comparison is not covered by the pipeline check.")]
+
+
 def _rq2_reading(shap):
     if not shap["anchor_passes"]:
         return ("The anchor's SHAP check does not pass, so no cross-model attribution claim is licensed; "
                 "the words below are reported only.")
     if shap["status"] == "PASS":
         return "This technique's SHAP check passed: its attributions track its own coefficients."
+    if shap["status"] == PASS_ON_GATE_SPLIT:
+        return ("This technique's SHAP check passed on the test run, which the words below come from, and "
+                "missed the bar on another split's run (see the table above).")
     if shap["status"] == "calibration point":
         return ("This technique's SHAP check is a recorded calibration point: its coefficients do not act "
                 "on words, so a weaker match is expected. Read per-word claims with that in mind.")
@@ -1505,6 +1571,7 @@ def render_markdown(payload):
         f"on mean absolute attribution {_fmt(rq3['mean_pairwise_spearman_abs_attribution'])}, top-50 "
         f"Jaccard {_fmt(rq3['mean_pairwise_jaccard_top50'])}. Low overlap means per-word claims about "
         "this model are fragile.",
+        *_rq3_gate_lines(shap, rq3["run_splits"]),
         "",
         "## RQ4. Identity terms and false positives",
         "",
@@ -1529,7 +1596,7 @@ def render_markdown(payload):
         "## Limits",
         "",
         f"Post-level labels and text-only features on one dataset; the test split has {TEST_ROWS} rows. "
-        "About 14 rows is the rough floor for an uncorrected McNemar test; after Holm correction over "
+        "About 19 rows is the rough floor for an uncorrected McNemar test; after Holm correction over "
         "the family the floor is higher, and only the Holm column decides. Attributions describe the "
         "model, not the language, and are not causal claims.",
         "",

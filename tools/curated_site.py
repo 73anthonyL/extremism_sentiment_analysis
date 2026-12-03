@@ -475,7 +475,7 @@ def load_dataset_beeswarms(dataset_dir):
 
 
 def _posts_explained(dataset):
-    """'450 posts per split for A, B; 200 for C' from the split beeswarms' checks."""
+    """'765 posts per split for A, B; 200 for C' from the split beeswarms' checks."""
     groups = {}
     for technique in sorted({r["technique"] for r in dataset}):
         counts = " / ".join(str(n) for n in sorted({int(r["n_posts"]) for r in dataset if r["technique"] == technique}))

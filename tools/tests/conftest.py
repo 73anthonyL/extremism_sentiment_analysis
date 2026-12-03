@@ -1,9 +1,12 @@
 """Shared fixtures for the toolkit tests.
 
-Fixtures build synthetic artifacts with the frozen split's exact shape (450
-rows, 170 positive for test) so shape assertions are exercised, and synthetic
-attribution runs whose words come from the real lexicons so categorization is
-exercised end to end without any dataset text.
+Fixtures build synthetic artifacts with the frozen split's exact shape (the
+row and class counts of `EXPECTED_SPLIT_COUNTS`) so shape assertions are
+exercised, and synthetic attribution runs whose words come from the real
+lexicons so categorization is exercised end to end without any dataset text.
+
+Tests that need the size of a split take it from the constants below, never
+from a typed number: the frozen counts change with the dataset version.
 """
 
 import json
@@ -22,6 +25,9 @@ from notebook_kit import EXPLAINER_ID
 from repo_paths import EXPECTED_SPLIT_COUNTS
 
 SEED = 30
+
+# The frozen test split: (rows, negatives, positives).
+TEST_ROWS, TEST_NEGATIVES, TEST_POSITIVES = EXPECTED_SPLIT_COUNTS["test"]
 
 
 def _synthetic_probs(split, separation=1.0, seed=SEED):

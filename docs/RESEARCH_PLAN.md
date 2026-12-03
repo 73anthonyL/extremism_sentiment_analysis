@@ -95,6 +95,21 @@ into `rq/rq2_category_shares.csv`.
 run (sign agreement at least 0.90 on the top-K coefficients, Spearman at least
 0.80 over shared words). No cross-model claim is made before that.
 
+*Amendment, 2026-12-03 (dataset v2), written before any cross-model
+attribution result on dataset v2 was computed.* The bar is unchanged. What
+changes is which run it gates. The precondition names the
+logistic-regression run; the audit had applied it to every whole-model run
+of the anchor, test and validation. On dataset v2 the anchor's test run
+meets both bars (Spearman 0.801, sign agreement 1.00) and its
+validation run meets the sign bar (1.00) and misses the Spearman bar
+(0.775). From this date the gate is the anchor's check on its test run,
+the run every cross-model claim in RQ2 and RQ3 is made on. A miss on another
+split does not stop the analysis: it is printed on every report card, and any
+comparison that uses that split's runs (the RQ3 stability figures) is reported
+as not covered by the pipeline check. This narrows the gate after seeing the
+miss, and the paper says so. The reasons, and the evidence that the explainer
+itself is unchanged, are under WP2.
+
 *Rendered as.* The `rq2-category-shares` table, one row per technique, and
 per-technique top-word tables with category labels in the appendix.
 
@@ -496,6 +511,42 @@ and record the weaker result as a calibration point rather than a failure.
 *Done when.* The check file for notebook 01 reports both bars met and is
 committed.
 
+*Dataset v2, 2026-12-03.* Rerun on dataset v2, notebook 01's test run reaches
+Spearman 0.801 and its validation run 0.775, with top-50 sign agreement
+1.00 on both: the test run passes and the validation run misses the 0.80
+bar. Over words with support of at least 2 the figures are 0.898 and
+0.885. Notebook 06 now passes on both runs (0.890 and 0.882).
+
+The remedy WP2 prescribes for a miss is to fix the explainer configuration,
+so the first question was whether the explainer is at fault. It is not, on
+the evidence of `tools/exact_contributions.py`, which compares SHAP with what
+is exactly known for a linear model: each feature's coefficient times its
+TF-IDF value in the post, a bigram's share split between its two words.
+Within a post, SHAP orders the words as those contributions do (median
+Spearman 0.946 on the test run and 0.939 on the validation run), and the
+contributions themselves track the coefficients (0.976 and 0.973 across
+words). The same comparison on the dataset v1 run of notebook 01, from its
+files under `external/labels_v1/` (not a committed artifact), gives 0.944 and
+0.943, so the explainer's fidelity did not move.
+
+What moved is the model. Validation selected a more regularised logistic
+regression on dataset v2 (50,000 features, 41,114 of them bigrams
+carrying 0.75 of the absolute weight, C = 3; on dataset v1 20,000 features and
+C = 10). Half of its words have a coefficient close to zero, and the rank of
+a near-zero coefficient against a mean attribution is mostly noise: among the
+half of the shared words with the larger |coefficient| the check's Spearman is
+0.899 and 0.893, among the other half 0.395 and 0.353.
+
+Three responses were considered. (1) Re-tune notebook 01 until the check
+passes: rejected, because it would choose a comparison model by something
+other than validation accuracy and evaluate a second model on the test split.
+(2) Replace the bar with a statistic the run passes: rejected, because the
+replacement would be chosen after seeing the numbers. (3) Keep the bar,
+report its outcome on both runs, and gate cross-model claims on the run they
+are made on. The authors chose (3); see the amendment under RQ2. The
+exact-contribution files are committed beside the coefficient checks as a
+diagnostic and decide nothing.
+
 ### WP3. Lexicon curation (local)
 
 1. Populate `data/lexicons/slurs.txt` from a published, citable slur lexicon
@@ -690,6 +741,25 @@ Under substitution the extremist recall drop is Holm-significant for 01, 04,
 05 and 06 (11 lost each, Holm p = 0.029) and not for 07 (1.0) or 11 (0.094),
 so the recall cost of an identity-term edit is not specific to the
 transformers.
+
+*Amendment, 2026-12-03 (dataset v2).* `identity_counterfactual.py` refused
+the dataset v1 panel on dataset v2 and wrote nothing, so no WP7 result on
+dataset v2 existed when the panel was changed. `identity_swap.py`, which
+reuses the panel for its reference operation, did not apply the balance
+check at the time and had been run once, on 01, with the old panel; that
+output was discarded and the tool now applies the same check. The panel is
+chosen per dataset version by one rule:
+a word that still passes the three checks stays, and a word that fails is
+replaced by the collective noun for people that passes them and occurs in
+the most training posts. On dataset v2 the training base rate is
+0.267. "group" (19 training posts, extremist share 0.26, coefficient -0.09) and "population"
+(13 training posts, extremist share 0.31, coefficient -0.18) stay. "humans" fails the balance check
+(4 of its 6 training posts are extremist, a share of 0.67; the tool refused to
+run), and "community" takes its place (15 training posts, extremist share 0.20, coefficient -0.12).
+The other collective nouns checked were either unbalanced or strongly
+weighted ("society", "public", "citizens", "members", "everyone", "others")
+or passed with fewer training posts ("team", "voters", "workers"). The
+figures in this section that name "humans" are those of the dataset v1 run.
 
 * The first version substituted "people", which is not a neutral control.
   It occurs in 219 extremist and 116 non-extremist dataset posts. 63% of

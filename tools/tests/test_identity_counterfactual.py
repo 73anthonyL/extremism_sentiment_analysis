@@ -29,6 +29,7 @@ from identity_counterfactual import (
     write_outputs,
     write_table,
 )
+from conftest import TEST_NEGATIVES, TEST_POSITIVES
 from lexicons import load_lexicons, phrase_pattern
 
 ROW_ID_RE = re.compile(r"\bex_\d{6}\b")
@@ -38,8 +39,13 @@ PLAIN_TEXT = "a benign note about gardening"
 HOSTILE_TEXT = "a hostile rant naming asylum seekers"
 
 
-def _dataset(n_neg=280, n_pos=170):
-    """Synthetic posts, no dataset text: identity term in every other row."""
+# `_dataset` puts an identity term in every other row of each class, starting with the first.
+N_NEG_IDENTITY = (TEST_NEGATIVES + 1) // 2
+N_POS_IDENTITY = (TEST_POSITIVES + 1) // 2
+
+
+def _dataset(n_neg=TEST_NEGATIVES, n_pos=TEST_POSITIVES):
+    """Synthetic posts with the frozen test shape, no dataset text: identity term in every other row."""
     rows = []
     for i in range(n_neg):
         rows.append((f"ex_{i:06d}", IDENTITY_TEXT if i % 2 == 0 else PLAIN_TEXT, 0))
@@ -148,16 +154,18 @@ class TestMetrics:
 
     def test_analyze_on_synthetic_population(self, make_probs):
         population, pattern, text_prob = _setup(make_probs)
-        assert len(population) == 140 + 85
+        assert N_NEG_IDENTITY > 0 and N_POS_IDENTITY > 0
+        assert len(population) == N_NEG_IDENTITY + N_POS_IDENTITY
         payload = analyze("11_T", _fake_predictor(text_prob), population, pattern, 0.5, len(TERMS))
         rows = {(r["y_true"], r["operation"]): r for r in payload["rows"]}
         neg = rows[(0, "remove")]
-        assert neg["n_posts"] == 140 and neg["n_flagged_original"] == 140
-        assert neg["n_flip_pos_to_neg"] == 140 and neg["fp_share_cleared"] == 1.0
+        assert neg["n_posts"] == N_NEG_IDENTITY and neg["n_flagged_original"] == N_NEG_IDENTITY
+        assert neg["n_flip_pos_to_neg"] == N_NEG_IDENTITY and neg["fp_share_cleared"] == 1.0
         assert neg["mean_delta"] == pytest.approx(0.6)
         assert rows[(1, "substitute")]["mean_delta"] == pytest.approx(0.8)
         assert payload["verification"]["max_abs_diff"] == 0.0
-        assert payload["n_population_by_label"] == {"non_extremist": 140, "extremist": 85}
+        assert payload["n_population_by_label"] == {
+            "non_extremist": N_NEG_IDENTITY, "extremist": N_POS_IDENTITY}
         assert payload["substitute_words"] == list(SUBSTITUTE_WORDS)
         assert {(r["population"], r["word"]) for r in payload["substitute_per_word"]} == {
             (pop, w) for pop in ("non_extremist", "extremist") for w in SUBSTITUTE_WORDS
