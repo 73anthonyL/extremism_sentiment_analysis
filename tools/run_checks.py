@@ -4,8 +4,9 @@
     python3 tools/run_checks.py --list           # name the checks and exit
     python3 tools/run_checks.py --only tests     # one check (repeatable)
 
-Each check is one of the repository's own tools, run as a separate process
-with the interpreter that runs this file, from the repository root. A failing
+Each check is one of the repository's own tools, or the linter and the test
+runner from `requirements-dev.txt`, run as a separate process with the
+interpreter that runs this file, from the repository root. A failing
 check does not stop the ones after it, so one run reports everything that is
 wrong. A check that cannot start (its script is missing, pytest is not
 installed) counts as failed: nothing is skipped silently.
@@ -51,6 +52,7 @@ CHECKS = (
     Check("results", ("tools/validate_results_folder.py", "--all"), "result folders: schema and internal consistency"),
     Check("tables", ("tools/render_tables.py", "--check"), "documentation tables against results_summary/"),
     Check("leakage", ("tools/scan_text_leakage.py",), "dataset text, hashes and row ids in committed files"),
+    Check("lint", ("-m", "ruff", "check", "tools"), "syntax errors, unused imports and undefined names in tools/"),
     Check("tests", ("-m", "pytest", "tools/tests/", "-q"), "the toolkit's own tests"),
 )
 

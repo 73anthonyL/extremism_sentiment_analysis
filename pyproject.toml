@@ -49,3 +49,16 @@ esa_audit = [
     "audit_gui_static/*.js",
     "audit_gui_static/fonts/*",
 ]
+
+[tool.ruff]
+# tools/ is linted. legacy_tools/ is an archive and is kept as it was.
+extend-exclude = ["legacy_tools", "external"]
+
+[tool.ruff.lint]
+# Only what is a bug or dead code, not style: syntax errors and pyflakes
+# (unused imports and names, undefined names, f-strings without a field).
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests import another test module's pytest fixtures and take them as arguments.
+"tools/tests/*" = ["F811"]

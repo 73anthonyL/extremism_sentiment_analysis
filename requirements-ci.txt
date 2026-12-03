@@ -2,8 +2,8 @@
 # .github/workflows/checks.yml on every pull request.
 #
 # The audit core, plus shap (notebook_kit refuses to start without it, and its
-# tests run the kit) and matplotlib (the plot tests). No deep-learning
-# framework: the one test that needs torch skips without it.
+# tests run the kit), matplotlib (the plot tests) and ruff (the lint check). No
+# deep-learning framework: the one test that needs torch skips without it.
 #
 # Versions are the ones in requirements-lock.txt and requirements-dev.txt;
 # tools/tests/test_run_checks.py fails if they drift apart.
@@ -15,3 +15,4 @@ joblib==1.5.1
 shap==0.46.0
 matplotlib==3.8.0
 pytest==9.1.1
+ruff==0.17.6

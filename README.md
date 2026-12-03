@@ -175,8 +175,9 @@ python3 -m pytest tools/tests/ -q               # the toolkit's own tests
 
 `python3 tools/run_checks.py` runs the checks that read committed files only
 (all of the above except `run_manifest.py check`, which needs the external
-assets, plus `tools/check_claims.py` for the paper draft) and reports every
-one that fails. `.github/workflows/checks.yml` runs the same command on each
+assets, plus `tools/check_claims.py` for the paper draft and a lint of
+`tools/` for unused imports and undefined names) and reports every one that
+fails. It needs `pip install -r requirements-dev.txt`. `.github/workflows/checks.yml` runs the same command on each
 pull request, from the pinned packages in `requirements-ci.txt`.
 
 Notebooks run on Kaggle and are never executed locally, so

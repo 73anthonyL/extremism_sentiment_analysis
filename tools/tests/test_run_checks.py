@@ -7,6 +7,7 @@ test suite inside itself.
 
 import io
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -159,3 +160,29 @@ def test_the_workflow_runs_this_command():
     workflow = (REPO_ROOT / ".github" / "workflows" / "checks.yml").read_text()
     assert "tools/run_checks.py" in workflow
     assert "requirements-ci.txt" in workflow
+
+
+def lint(path):
+    """Run the lint check's linter on one file with the repository's configuration."""
+    pytest.importorskip("ruff")
+    command = [sys.executable, "-m", "ruff", "check", "--no-cache", "--config", str(REPO_ROOT / "pyproject.toml"), str(path)]
+    return subprocess.run(command, capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("body, rule", [
+    ("import json\n", "F401"),                       # an import nothing uses
+    ("def f():\n    return undefined_name\n", "F821"),  # a name nothing defines
+    ("def f(:\n", "invalid-syntax"),                  # a file that does not parse
+])
+def test_the_lint_configuration_refuses_dead_and_broken_code(tmp_path, body, rule):
+    path = tmp_path / "module.py"
+    path.write_text(body)
+    result = lint(path)
+    assert result.returncode != 0
+    assert rule in result.stdout
+
+
+def test_the_lint_configuration_passes_clean_code(tmp_path):
+    path = tmp_path / "module.py"
+    path.write_text("import json\n\nprint(json.dumps({}))\n")
+    assert lint(path).returncode == 0
