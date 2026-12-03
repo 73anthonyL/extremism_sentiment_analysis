@@ -10,7 +10,7 @@ import pytest
 TOOLS_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(TOOLS_DIR))
 
-from conftest import FRAMING_WORDS, IDENTITY_WORDS, TOPICAL_WORDS
+from conftest import FRAMING_WORDS, IDENTITY_WORDS, TEST_NEGATIVES, TEST_POSITIVES, TOPICAL_WORDS
 from attributions import write_run
 from conftest import base_meta
 
@@ -123,8 +123,9 @@ class TestCompareReliance:
 
 
 class TestIdentityFPR:
-    def _dataset(self, n_neg=280, n_pos=170):
-        # Synthetic posts: no real dataset text. Identity term in every other negative.
+    def _dataset(self, n_neg=TEST_NEGATIVES, n_pos=TEST_POSITIVES):
+        # Synthetic posts with the frozen test shape: no real dataset text.
+        # Identity term in every other negative, starting with the first.
         rows = []
         for i in range(n_neg):
             rows.append(("ex_%06d" % i, "benign post about muslim neighbours" if i % 2 == 0 else "benign post about gardening", 0))
@@ -144,8 +145,8 @@ class TestIdentityFPR:
         probs.loc[(probs["y_true"] == 0) & (probs.index % 2 == 1), "y_prob"] = 0.01
         summary, per_term = analyze("11_T", "test", threshold=0.5, processed=processed,
                                     probs=probs, terms=["muslim"])
-        assert summary["n_negative"] == 280
-        assert summary["n_negative_with_identity_terms"] == 140
+        assert summary["n_negative"] == TEST_NEGATIVES
+        assert summary["n_negative_with_identity_terms"] == (TEST_NEGATIVES + 1) // 2
         assert summary["fpr_with_identity_terms"] == pytest.approx(1.0)
         assert summary["fpr_without_identity_terms"] == pytest.approx(0.0)
         assert summary["fisher_p_value"] < 1e-6

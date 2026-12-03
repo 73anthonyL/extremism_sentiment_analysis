@@ -73,7 +73,7 @@ recomputes them without loading a model):
                      threshold, the comparison least affected by calibration.
 
 Populations, both defined within the split: `explained` is every post of the
-split the technique explained (all 450 for the classical notebooks, a 200-post
+split the technique explained (all 765 for the classical notebooks, a 200-post
 seeded sample for the transformers). `shared` is the posts of that split every
 technique in the comparison explained, which is the population to compare
 techniques on: same posts, same labels. Within it n_posts still varies by

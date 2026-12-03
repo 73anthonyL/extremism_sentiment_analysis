@@ -308,3 +308,13 @@ a prompt, a model, a setting, a test or the reading rule above.
   T4, as recent PyTorch CUDA builds no longer support the P100; the cost
   figure above is left as preregistered, and the notebook's title block gives
   the measured estimate (about 56,000 scored strings per split).
+* **2026-12-03, dataset change before any run.** Before notebook 14 or any
+  model was run on the dataset, the study moved to dataset v2 (5,098 posts,
+  label version v2) and split v2 (3,568 train, 765 validation, 765 test; the
+  rows of split v1 keep their split; `data/README.md`, `splits/README.md`).
+  Wherever this file gives a count for the earlier split (the 450-row test
+  split, the 450 validation posts, 900 scored posts), the count of split v2
+  applies: 765 validation and 765 test posts. The label-stratified SHAP
+  sample stays at 200 posts per split. No prompt, model, setting, test or
+  reading rule changes, and the comparison techniques it is read against
+  are the reruns on the same dataset.

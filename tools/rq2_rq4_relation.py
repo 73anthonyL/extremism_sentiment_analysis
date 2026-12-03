@@ -39,7 +39,7 @@ Reliance measures
         RQ2: the identity-term category's share of positive attribution mass
         in the top-K words of the whole-model test run
         (`rq2_category_shares.csv`, member empty). Classical runs explain all
-        450 test posts, transformer runs a 200-post sample, so this measure
+        765 test posts, transformer runs a 200-post sample, so this measure
         mixes post sets; `n_posts_attribution_test` in the inputs table says
         which, and the common-posts measure removes the difference.
     identity_share_positive_mass_common_posts

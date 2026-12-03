@@ -29,15 +29,23 @@ from scan_text_leakage import count_row_ids, notebook_output_text
 
 STEM = "01_LOG-REG_TF-IDF"
 
-CONFIG_CELL = '''CONFIG = {
+
+def frozen(config_source):
+    """Fill in the frozen version strings from the kit, so a conforming CONFIG follows the protocol."""
+    return (config_source
+            .replace("<DATASET_VERSION>", nk.DATASET_VERSION)
+            .replace("<SPLIT_VERSION>", nk.SPLIT_VERSION))
+
+
+CONFIG_CELL = frozen('''CONFIG = {
     "project_name": "extremism_text_classification_comparison",
     "technique_name": "%(stem)s",
     "role": "%(role)s",
     "in_comparison": True,
     "model_family": "logistic_regression",
     "feature_family": "tfidf_word",
-    "dataset_version": "extremism_dataset_clean_v1",
-    "split_version": "split_v1_stratified_70_15_15_seed30",
+    "dataset_version": "<DATASET_VERSION>",
+    "split_version": "<SPLIT_VERSION>",
     "random_seed": 30,
     "threshold": {"metric": "accuracy"},
     "explainer": {
@@ -51,7 +59,7 @@ CONFIG_CELL = '''CONFIG = {
     "error_analysis": {"include_text_preview": False},
 }
 ctx = nk.bootstrap(CONFIG)
-'''
+''')
 
 MODEL_CODE = {
     "Bootstrap": [BOOTSTRAP_SNIPPET + "\nimport numpy as np\n"],
@@ -94,17 +102,17 @@ MODEL_CODE = {
     "Package outputs": ["nk.finalize(ctx)\n"],
 }
 
-FOUNDATION_CONFIG = '''CONFIG = {
+FOUNDATION_CONFIG = frozen('''CONFIG = {
     "project_name": "extremism_text_classification_comparison",
     "technique_name": "00_create_dataset_and_splits",
     "role": "foundation",
-    "dataset_version": "extremism_dataset_clean_v1",
-    "split_version": "split_v1_stratified_70_15_15_seed30",
+    "dataset_version": "<DATASET_VERSION>",
+    "split_version": "<SPLIT_VERSION>",
     "random_seed": 30,
     "overwrite_existing_split": False,
 }
 ctx = nk.bootstrap(CONFIG)
-'''
+''')
 
 FOUNDATION_CODE = {
     "Bootstrap": [BOOTSTRAP_SNIPPET + "\nimport pandas as pd\n"],
@@ -123,12 +131,12 @@ FOUNDATION_CODE = {
 
 PROBE_STEM = "13_TRANSFORMER-LAYER-PROBES"
 
-PROBE_CONFIG = '''CONFIG = {
+PROBE_CONFIG = frozen('''CONFIG = {
     "project_name": "extremism_text_classification_comparison",
     "technique_name": "%(stem)s",
     "role": "probe",
-    "dataset_version": "extremism_dataset_clean_v1",
-    "split_version": "split_v1_stratified_70_15_15_seed30",
+    "dataset_version": "<DATASET_VERSION>",
+    "split_version": "<SPLIT_VERSION>",
     "random_seed": 30,
     "models": [{"model_id": "ft_a"}],
     "probe": {"pooling": "mean", "c_grid": [0.1], "cv_folds": 5, "cv_seed": 30, "max_iter": 100},
@@ -139,7 +147,7 @@ PROBE_CONFIG = '''CONFIG = {
 }
 pk.validate_probe_config(CONFIG)
 ctx = nk.bootstrap(CONFIG)
-'''
+''')
 
 PROBE_CODE = {
     "Bootstrap": [BOOTSTRAP_SNIPPET + "\n" + PROBE_KIT_SNIPPET + "\nimport numpy as np\n"],
@@ -316,11 +324,26 @@ class TestIdentityIsRefused:
         assert any("technique_name" in p and "filename stem" in p for p in problems)
 
     def test_abbreviated_split_version(self, tmp_path):
+        abbreviated = "_".join(nk.SPLIT_VERSION.split("_")[:2])  # "split_v2"
+        assert abbreviated != nk.SPLIT_VERSION and nk.SPLIT_VERSION.startswith(abbreviated)
         problems = problems_for(
             tmp_path,
-            mutate=replace_source('"split_v1_stratified_70_15_15_seed30"', '"split_v1"'),
+            mutate=replace_source(f'"{nk.SPLIT_VERSION}"', f'"{abbreviated}"'),
         )
         assert any("split_version" in p for p in problems)
+
+    def test_previous_split_and_dataset_versions_are_refused(self, tmp_path):
+        """A notebook left on split v1 / dataset v1 names a protocol the study no longer runs."""
+        previous_dataset = "extremism_dataset_clean_v1"
+        assert nk.SPLIT_V1_VERSION != nk.SPLIT_VERSION and previous_dataset != nk.DATASET_VERSION
+        problems = problems_for(
+            tmp_path, mutate=replace_source(f'"{nk.SPLIT_VERSION}"', f'"{nk.SPLIT_V1_VERSION}"')
+        )
+        assert any("split_version" in p and nk.SPLIT_VERSION in p for p in problems)
+        problems = problems_for(
+            tmp_path, mutate=replace_source(f'"{nk.DATASET_VERSION}"', f'"{previous_dataset}"')
+        )
+        assert any("dataset_version" in p and nk.DATASET_VERSION in p for p in problems)
 
     def test_claim_in_filename(self, tmp_path):
         problems = problems_for(tmp_path, stem="08_BEST-ROBERTA_SEED-ENSEMBLE")

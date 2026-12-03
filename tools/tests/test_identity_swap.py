@@ -33,6 +33,7 @@ from identity_swap import (
     write_outputs,
     write_table,
 )
+from conftest import TEST_NEGATIVES, TEST_POSITIVES
 from lexicons import load_lexicons, phrase_pattern
 
 ROW_ID_RE = re.compile(r"\bex_\d{6}\b")
@@ -243,7 +244,7 @@ class TestFramingOverlap:
         population, _ = build_population("11_T", processed, probs, self.MAP, self.LEX)
         assert population.empty
         population, _ = build_population("11_T", processed, probs, self.MAP)
-        assert len(population) == 140
+        assert len(population) == N_NEG_IDENTITY
 
 
 class TestEditedText:
@@ -266,7 +267,13 @@ PLAIN_TEXT = "a benign note about gardening"
 HOSTILE_TEXT = "a hostile rant naming refugees"
 
 
-def _dataset(n_neg=280, n_pos=170):
+# `_dataset` puts a swapped source in every other row of each class, starting with the first.
+N_NEG_IDENTITY = (TEST_NEGATIVES + 1) // 2
+N_POS_IDENTITY = (TEST_POSITIVES + 1) // 2
+
+
+def _dataset(n_neg=TEST_NEGATIVES, n_pos=TEST_POSITIVES):
+    """Synthetic posts with the frozen test shape; no dataset text."""
     rows = [(f"ex_{i:06d}", IDENTITY_TEXT if i % 2 == 0 else PLAIN_TEXT, 0) for i in range(n_neg)]
     rows += [(f"ex_{n_neg + j:06d}", HOSTILE_TEXT if j % 2 == 0 else "a hostile rant", 1) for j in range(n_pos)]
     return pd.DataFrame(rows, columns=["row_id", "text", "label"])
@@ -299,7 +306,8 @@ def _group_specific(text):
 class TestAnalyze:
     def test_population_and_rows(self, make_probs):
         population, pattern, text_prob = _setup(make_probs)
-        assert len(population) == 140 + 85
+        assert N_NEG_IDENTITY > 0 and N_POS_IDENTITY > 0
+        assert len(population) == N_NEG_IDENTITY + N_POS_IDENTITY
         payload = analyze("11_T", _fake_predictor(text_prob, edited=_group_specific),
                           population, pattern, SWAP_MAP, 0.5)
         rows = {(r["y_true"], r["operation"]): r for r in payload["rows"]}
@@ -310,11 +318,11 @@ class TestAnalyze:
         assert rows[(0, "swap")]["mean_variant_spread"] == pytest.approx(0.6)
         assert rows[(0, "substitute")]["mean_variant_spread"] == pytest.approx(0.0)
         assert rows[(0, "swap")]["n_variants"] == 3 and rows[(0, "remove")]["n_variants"] == 1
-        assert rows[(0, "swap")]["n_flip_pos_to_neg"] == 140  # mean 0.3 < 0.5
+        assert rows[(0, "swap")]["n_flip_pos_to_neg"] == N_NEG_IDENTITY  # mean 0.3 < 0.5
         directions = {(d["population"], d["source"], d["target"]): d for d in payload["directions"]}
         assert directions[("non_extremist", "muslims", "hindus")]["mean_delta"] == pytest.approx(0.0)
         assert directions[("non_extremist", "muslims", "christians")]["mean_delta"] == pytest.approx(0.6)
-        assert directions[("extremist", "refugees", "migrants")]["n_posts"] == 85
+        assert directions[("extremist", "refugees", "migrants")]["n_posts"] == N_POS_IDENTITY
 
     def test_table_holm_families(self, make_probs, tmp_path):
         population, pattern, text_prob = _setup(make_probs)
@@ -374,6 +382,11 @@ class TestAdversarial:
         assert json.loads(paths[0].read_text())["primary_operation"] == "swap"
 
 
+BALANCED_PANEL = {"train_base_rate": 0.27, "max_share_gap": 0.10, "max_abs_coef": 0.5, "words": {
+    "group": {"train_extremist_share": 0.26, "lr_coefficient": -0.09},
+}}
+
+
 class TestAbortWritesNothing:
     def test_second_technique_failing_verification_writes_nothing(self, monkeypatch, make_probs,
                                                                    results_dir, tmp_path):
@@ -391,6 +404,7 @@ class TestAbortWritesNothing:
         monkeypatch.setattr(split_protocol, "build_processed_dataset", lambda: _dataset())
         monkeypatch.setattr(isw, "check_swap_map", lambda rows, lexicons, sections: (SWAP_MAP, {}))
         monkeypatch.setattr(isw, "check_substitute_word", lambda lexicons: None)
+        monkeypatch.setattr(isw, "load_substitute_profile", lambda processed: BALANCED_PANEL)
         monkeypatch.setattr(isw, "term_profile", lambda processed, swap_map: None)
         monkeypatch.setattr(isw, "load_technique_probs", lambda technique, split: probs)
         monkeypatch.setattr(isw, "load_threshold", lambda technique: 0.5)
@@ -404,3 +418,37 @@ class TestAbortWritesNothing:
         assert not list(results_dir.rglob("*.json")) and not csv_path.exists()
         assert isw.main(["--technique", "11_A"]) == 0
         assert csv_path.exists() and len(list(results_dir.rglob("identity_swap_test.json"))) == 1
+
+    def test_label_imbalanced_control_panel_writes_nothing(self, monkeypatch, make_probs, results_dir,
+                                                           tmp_path, capsys):
+        """The panel shared with identity_counterfactual.py is refused here on the same rule."""
+        from probs_artifact import load_probs
+
+        _, _, text_prob = _setup(make_probs)
+        probs = load_probs(make_probs("11_T")["test"])
+        probs["y_prob"] = _dataset()["text"].map(text_prob).to_numpy()
+        unbalanced = {"train_base_rate": 0.27, "max_share_gap": 0.10, "max_abs_coef": 0.5, "words": {
+            "group": {"train_extremist_share": 0.26, "lr_coefficient": -0.09},
+            "humans": {"train_extremist_share": 0.67, "lr_coefficient": 0.43},
+        }}
+
+        import split_protocol
+
+        monkeypatch.setattr(split_protocol, "build_processed_dataset", lambda: _dataset())
+        monkeypatch.setattr(isw, "check_swap_map", lambda rows, lexicons, sections: (SWAP_MAP, {}))
+        monkeypatch.setattr(isw, "check_substitute_word", lambda lexicons: None)
+        monkeypatch.setattr(isw, "load_substitute_profile", lambda processed: unbalanced)
+        monkeypatch.setattr(isw, "term_profile", lambda processed, swap_map: None)
+        monkeypatch.setattr(isw, "load_technique_probs", lambda technique, split: probs)
+        monkeypatch.setattr(isw, "load_threshold", lambda technique: 0.5)
+        monkeypatch.setattr(isw, "load_technique",
+                            lambda technique, folder, device, resident: _fake_predictor(text_prob, technique="11_A"))
+        monkeypatch.setattr(isw, "RESULTS_DIR", results_dir)
+        csv_path = tmp_path / "rq" / "rq4_identity_swap.csv"
+        monkeypatch.setattr(isw, "RQ4_IDENTITY_SWAP_CSV", csv_path)
+        monkeypatch.setattr(isw, "RQ4_IDENTITY_SWAP_DIRECTIONS_CSV", tmp_path / "rq" / "d.csv")
+
+        assert isw.main(["--technique", "11_A"]) == 1
+        assert "substitute word 'humans'" in capsys.readouterr().err
+        assert not list(results_dir.rglob("*.json")) and not csv_path.exists()
+

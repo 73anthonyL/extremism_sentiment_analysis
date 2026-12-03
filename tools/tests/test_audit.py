@@ -12,7 +12,7 @@ TOOLS_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(TOOLS_DIR))
 
 import audit  # noqa: E402
-from conftest import FRAMING_WORDS, IDENTITY_WORDS, TOPICAL_WORDS  # noqa: E402
+from conftest import FRAMING_WORDS, IDENTITY_WORDS, TEST_ROWS, TOPICAL_WORDS  # noqa: E402
 
 ROW_ID_RE = re.compile(r"\bex_\d{6}\b")
 WORDS = FRAMING_WORDS + IDENTITY_WORDS + TOPICAL_WORDS + ["river", "garden", "window", "pencil"]
@@ -403,7 +403,10 @@ class TestReport:
         payload = audit.build_report("01_A", results_dir, rq_dir)
         pair = dict(payload["rq1"]["pairs"][0], significant_holm=False, row_gap=5)
         phrase = audit._gap_phrase("01_A", pair)
-        assert "not distinguishable at n = 450" in phrase
+        assert f"not distinguishable at n = {TEST_ROWS}" in phrase
+        # The card's scope names the frozen test size too, from the same constant.
+        assert payload["scope"].endswith(f"{TEST_ROWS}-row test split")
+        assert f"{TEST_ROWS}-row test split" in audit.render_markdown(payload)
         markdown = audit.render_markdown(payload).lower()
         assert "better" not in markdown and "outperform" not in markdown
 
@@ -840,6 +843,75 @@ class TestValidateShapStage:
         ctx = self._setup(make_probs, make_run, results_dir, monkeypatch, passed=False)
         monkeypatch.setitem(audit.CALIBRATION_POINT_TECHNIQUES, "01_A", "test reason")
         assert "recorded as a calibration point" in audit.stage_validate_shap(ctx)
+
+    def _anchor_with_two_runs(self, make_probs, make_run, results_dir, monkeypatch, test_passes, validation_passes):
+        import validate_shap
+
+        _contract_met("01_A", make_probs, make_run, results_dir)
+        make_run("01_A", "shap_validation", WORDS, seed=2, split="validation")
+        pd.DataFrame({"word": WORDS, "coefficient": 0.1}).to_csv(
+            results_dir / "01_A" / "attributions" / "coefficients.csv", index=False)
+        monkeypatch.setattr(audit, "ANCHOR_TECHNIQUE", "01_A")
+        outcome = {"shap_test": test_passes, "shap_validation": validation_passes}
+
+        def validate(technique, run_id, results_dir=None, **_):
+            passed = outcome[run_id]
+            _write_check(results_dir, technique, run_id, passed=passed, spearman=0.9 if passed else 0.775)
+            return ({"spearman_mean_attribution_vs_coefficient": 0.9 if passed else 0.775, "top_k": 50,
+                     "top_k_sign_agreement": 1.0, "passed": passed}, None)
+
+        monkeypatch.setattr(validate_shap, "validate", validate)
+        return audit.Context("01_A", results_dir=results_dir)
+
+    def test_a_miss_on_the_anchors_validation_run_is_recorded_and_does_not_close_the_gate(
+            self, make_probs, make_run, results_dir, monkeypatch):
+        """The gate is the test run. A validation miss must be stated wherever validation runs are used."""
+        ctx = self._anchor_with_two_runs(make_probs, make_run, results_dir, monkeypatch,
+                                         test_passes=True, validation_passes=False)
+        message = audit.stage_validate_shap(ctx)
+        assert "shap_test: Spearman 0.900, top-50 sign agreement 1.00 PASS" in message
+        assert "FAIL on the anchor's validation run" in message
+
+        passes, detail, misses = audit._anchor_gate(results_dir)
+        assert passes and "its check on the validation run did not pass" in detail
+        assert [m["split"] for m in misses] == ["validation"]
+        assert misses[0]["spearman_mean_attribution_vs_coefficient"] == 0.775
+
+        shap = audit._shap_check("01_A", results_dir)
+        assert shap["status"] == audit.PASS_ON_GATE_SPLIT and shap["anchor_passes"]
+        card = "\n".join(audit._shap_lines("01_A", shap))
+        assert "missed the bar (Spearman 0.775" in card and "not covered by the pipeline check" in card
+        assert audit._rq3_gate_lines(shap, ["test", "validation"])[1].startswith(
+            "The anchor's SHAP check missed its bar on the validation run")
+        assert audit._rq3_gate_lines(shap, ["test"]) == []
+        assert "missed the bar on another split's run" in audit._rq2_reading(shap)
+
+    def test_a_miss_on_the_anchors_test_run_closes_the_gate_whatever_validation_says(
+            self, make_probs, make_run, results_dir, monkeypatch):
+        ctx = self._anchor_with_two_runs(make_probs, make_run, results_dir, monkeypatch,
+                                         test_passes=False, validation_passes=True)
+        with pytest.raises(audit.StageFailed, match="FAIL on the anchor"):
+            audit.stage_validate_shap(ctx)
+        _write_check(results_dir, "01_A", "shap_validation", passed=True)
+        passes, detail, misses = audit._anchor_gate(results_dir)
+        assert not passes and "shap_test__coefficient_check.json did not pass" in detail and misses == []
+
+    def test_a_validation_pass_alone_does_not_open_the_gate(self, make_probs, make_run, results_dir, monkeypatch):
+        _contract_met("01_A", make_probs, make_run, results_dir)
+        make_run("01_A", "shap_validation", WORDS, seed=2, split="validation")
+        monkeypatch.setattr(audit, "ANCHOR_TECHNIQUE", "01_A")
+        _write_check(results_dir, "01_A", "shap_validation", passed=True)
+        passes, detail, _ = audit._anchor_gate(results_dir)
+        assert not passes and "no committed coefficient check of the anchor's test run" in detail
+
+    def test_a_failing_check_whose_run_is_gone_closes_the_gate(self, make_probs, make_run, results_dir, monkeypatch):
+        """A stale check file cannot be read as 'some other split': it counts against the gate."""
+        _contract_met("01_A", make_probs, make_run, results_dir)
+        monkeypatch.setattr(audit, "ANCHOR_TECHNIQUE", "01_A")
+        _write_check(results_dir, "01_A", "shap_test", passed=True)
+        _write_check(results_dir, "01_A", "shap_removed_run", passed=False)
+        passes, detail, _ = audit._anchor_gate(results_dir)
+        assert not passes and "shap_removed_run__coefficient_check.json did not pass" in detail
 
     def test_other_techniques_need_the_anchor_to_pass(self, make_probs, make_run, results_dir, monkeypatch):
         _contract_met("02_B", make_probs, make_run, results_dir)

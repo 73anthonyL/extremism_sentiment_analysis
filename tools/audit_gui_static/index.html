@@ -47,7 +47,7 @@
       <table>
         <thead><tr><th>Item</th><th>Where it lives</th><th>Required</th></tr></thead>
         <tbody>
-          <tr><td>Probabilities on the frozen test and validation splits: exactly <code>row_id, split, y_true, y_prob</code>, 450 rows each</td><td><code>research_loop/probs/&lt;TECHNIQUE&gt;__{test,validation}.csv</code></td><td>yes</td></tr>
+          <tr><td>Probabilities on the frozen test and validation splits: exactly <code>row_id, split, y_true, y_prob</code>, 765 rows each</td><td><code>research_loop/probs/&lt;TECHNIQUE&gt;__{test,validation}.csv</code></td><td>yes</td></tr>
           <tr><td>A decision threshold selected on validation only</td><td><code>results_summary/&lt;TECHNIQUE&gt;/best_config.json</code>, key <code>selected_threshold</code></td><td>yes</td></tr>
           <tr><td>A whole-model word-level SHAP run on test posts, and one on validation posts</td><td><code>results_summary/&lt;TECHNIQUE&gt;/attributions/&lt;run_id&gt;.csv</code> and <code>.json</code></td><td>yes</td></tr>
           <tr><td>Coefficients over words, for a linear model</td><td><code>attributions/coefficients.csv</code></td><td>no; checked if present</td></tr>
@@ -122,7 +122,7 @@
       <li>Labels are post-level and features are text-only. The audit is about extremist content in single posts,
         not about accounts or radicalization over time.</li>
       <li>One dataset and one frozen split. Nothing here shows how a model behaves on another platform or period.</li>
-      <li>The test split has 450 rows. About 14 rows of difference is the rough floor for a McNemar test, and the
+      <li>The test split has 765 rows. About 19 rows of difference is the rough floor for a McNemar test, and the
         Holm-corrected column decides. Most gaps between similar models do not clear it.</li>
       <li>Word-level SHAP describes what moves a model's output on masked text. It is not a causal claim about
         language, and it cannot separate quotation, reporting or counter-speech from endorsement.</li>

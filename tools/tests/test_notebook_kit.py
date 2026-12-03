@@ -30,6 +30,9 @@ from validate_results_folder import validate_folder
 
 TECHNIQUE = "01_LOG-REG_TF-IDF"
 
+# The frozen test split: (rows, negatives, positives).
+TEST_ROWS, _, TEST_POSITIVES = nk.EXPECTED_SPLIT_COUNTS["test"]
+
 
 def base_config(**overrides):
     config = {
@@ -141,8 +144,13 @@ class TestPinnedToTheToolkit:
             "POSITIVE_LABEL",
             "POSITIVE_CLASS_NAME",
             "NEGATIVE_CLASS_NAME",
+            "LABEL_VERSION",
             "PROCESSED_ROW_COUNT",
             "EXPECTED_SPLIT_COUNTS",
+            "SPLIT_V1_VERSION",
+            "DATASET_V1_RAW_ROWS",
+            "SPLIT_V1_ROW_COUNT",
+            "SPLIT_V1_COUNTS",
             "SPLIT_NAMES",
             "ATTRIBUTIONS_SUBDIR",
             "COEFFICIENTS_FILENAME",
@@ -182,8 +190,18 @@ class TestConfigIsRefused:
             nk.validate_config(base_config(technique_name="LOG-REG_TF-IDF"))
 
     def test_abbreviated_split_version(self):
+        abbreviated = "_".join(nk.SPLIT_VERSION.split("_")[:2])  # "split_v2"
+        assert abbreviated != nk.SPLIT_VERSION and nk.SPLIT_VERSION.startswith(abbreviated)
         with pytest.raises(nk.ConfigError, match="full frozen string"):
-            nk.validate_config(base_config(split_version="split_v1"))
+            nk.validate_config(base_config(split_version=abbreviated))
+
+    def test_previous_split_and_dataset_versions_are_refused(self):
+        """A notebook left on split v1 or dataset v1 names a protocol the study no longer runs."""
+        assert nk.SPLIT_V1_VERSION != nk.SPLIT_VERSION
+        with pytest.raises(nk.ConfigError, match="full frozen string"):
+            nk.validate_config(base_config(split_version=nk.SPLIT_V1_VERSION))
+        with pytest.raises(nk.ConfigError, match="dataset_version"):
+            nk.validate_config(base_config(dataset_version="extremism_dataset_clean_v1"))
 
     def test_wrong_dataset_version(self):
         with pytest.raises(nk.ConfigError, match="dataset_version"):
@@ -224,7 +242,10 @@ class TestFrozenSplit:
         assert len(frame) == nk.PROCESSED_ROW_COUNT
         assert info["split_counts_total_negative_positive"] == nk.EXPECTED_SPLIT_COUNTS
         train_df, val_df, test_df = nk.split_frames(frame)
-        assert (len(train_df), len(val_df), len(test_df)) == (2099, 450, 450)
+        assert (len(train_df), len(val_df), len(test_df)) == tuple(
+            nk.EXPECTED_SPLIT_COUNTS[name][0] for name in ("train", "validation", "test")
+        )
+        assert len(train_df) + len(val_df) + len(test_df) == nk.PROCESSED_ROW_COUNT
 
     def test_moved_row_is_refused(self, ctx, input_root):
         path = input_root / "research_foundation" / "split_assignments.csv"
@@ -525,8 +546,8 @@ class TestExplain:
         second = nk.sample_for_explanation(test_df, 200, seed=30)
         assert len(first) == 200
         assert list(first["row_id"]) == list(second["row_id"])
-        assert int(first["label"].sum()) == round(200 * 170 / 450)
-        assert len(nk.sample_for_explanation(test_df, None, seed=30)) == 450
+        assert int(first["label"].sum()) == round(200 * TEST_POSITIVES / TEST_ROWS)
+        assert len(nk.sample_for_explanation(test_df, None, seed=30)) == TEST_ROWS
 
 
 class TestResultsFolder:
@@ -561,7 +582,7 @@ class TestResultsFolder:
         assert best_config["threshold_selected_on_split"] == "validation"
         confusion = pd.read_csv(folder / "confusion_matrix_test.csv")
         assert list(confusion.columns) == ["actual", "predicted", "count"]
-        assert int(confusion["count"].sum()) == 450
+        assert int(confusion["count"].sum()) == TEST_ROWS
 
     def test_threshold_that_was_not_evaluated_is_refused(self, ctx, frames):
         args = self.build(ctx, frames, threshold=0.123)
@@ -578,7 +599,7 @@ class TestResultsFolder:
         _, _, test_df = frames
         table = nk.error_counts(test_df, separable_probabilities(test_df), 0.5)
         assert list(table.columns) == ["outcome", "confidence", "count"]
-        assert int(table["count"].sum()) == 450
+        assert int(table["count"].sum()) == TEST_ROWS
 
 
 class TestExternalFiles:
@@ -622,6 +643,31 @@ class TestFinalize:
             names = archive.namelist()
         assert f"results_summary/{TECHNIQUE}/metrics_test.json" in names
         assert not any(name.startswith("external/") for name in names)
+
+    def test_the_running_notebook_is_copied_beside_the_outputs_and_nowhere_else(self, ctx, frames):
+        """Kaggle does not list the notebook it executes among a run's outputs; finalize keeps a copy.
+
+        The copy holds cell outputs, so it must stay out of the repository-files
+        zip and out of the external inventory: it reaches the repository only
+        through notebooks/, where check_notebook.py and the leakage scan read it.
+        """
+        nk.export_results_folder(ctx, *TestResultsFolder().build(ctx, frames))
+        running = ctx.working_root / nk.RUNNING_NOTEBOOK_NAME
+        running.write_text('{"cells": [], "metadata": {}, "nbformat": 4, "nbformat_minor": 5}')
+        zip_path = nk.finalize(ctx)
+
+        copy = ctx.working_root / nk.EXECUTED_NOTEBOOK_DIR / f"{TECHNIQUE}.ipynb"
+        assert copy.read_bytes() == running.read_bytes()
+        with zipfile.ZipFile(zip_path) as archive:
+            assert not any(name.endswith(".ipynb") for name in archive.namelist())
+        inventory = json.loads((ctx.external_dir / nk.EXTERNAL_ASSETS_FILENAME).read_text())
+        assert not any(a["relative_path"].endswith(".ipynb") for a in inventory["assets"])
+
+    def test_a_run_without_a_running_notebook_copies_nothing(self, ctx, tmp_path):
+        empty = tmp_path / "no_notebook_here"
+        empty.mkdir()
+        assert nk.save_executed_notebook(ctx, search_dirs=[empty]) is None
+        assert not (ctx.working_root / nk.EXECUTED_NOTEBOOK_DIR).exists()
 
     def test_text_column_in_the_result_folder_is_refused(self, ctx):
         (ctx.results_dir / "leak.csv").write_text("word,text\nbad,something\n")

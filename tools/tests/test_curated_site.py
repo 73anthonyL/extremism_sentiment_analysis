@@ -16,6 +16,7 @@ beeswarm image that is missing are refused.
 """
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -84,16 +85,31 @@ def build(world, site=None, dataset_dir=None):
                        log=lambda *_: None)
 
 
-def write_dataset(folder, n_posts=None):
-    """A split_beeswarms.py output folder: checks.csv and a stand-in image per technique and split."""
-    n_posts = n_posts or {TECHNIQUES[0]: 450, TECHNIQUES[1]: 200}
+SAMPLE_POSTS = 200
+
+
+def whole_split_sizes():
+    """Posts per split in the committed foundation manifest: what the site counts as a whole split."""
+    manifest = json.loads(cs.DATASET_MANIFEST_JSON.read_text(encoding="utf-8"))
+    sizes = {split: int(manifest["split_counts_actual"][split]) for split in sb.SPLITS}
+    assert all(size > SAMPLE_POSTS for size in sizes.values())
+    return sizes
+
+
+def write_dataset(folder):
+    """A split_beeswarms.py output folder: checks.csv and a stand-in image per technique and split.
+
+    The first technique explained every post of each split, the second a sample of each.
+    """
+    whole = whole_split_sizes()
     rows = []
     for technique in TECHNIQUES:
         for split in sb.SPLITS:
             image = folder / technique / sb.beeswarm_filename(split)
             image.parent.mkdir(parents=True, exist_ok=True)
             image.write_bytes(b"\x89PNG stand-in")
-            rows.append({"technique": technique, "split": split, "n_posts": n_posts[technique],
+            n_posts = whole[split] if technique == TECHNIQUES[0] else SAMPLE_POSTS
+            rows.append({"technique": technique, "split": split, "n_posts": n_posts,
                          "n_words": 900, "max_table_diff": 4e-9})
     pd.DataFrame(rows, columns=list(sb.CHECK_COLUMNS)).to_csv(folder / sb.CHECKS_FILENAME, index=False)
     return folder
@@ -181,14 +197,21 @@ class TestDatasetPage:
         for technique in TECHNIQUES:
             for split in sb.SPLITS:
                 assert (site / cs.DATASET_FOLDER / technique / sb.beeswarm_filename(split)).is_file()
-        assert "450 posts explained" in page and "200 posts explained" in page
-        # The committed manifest's splits hold 450 posts, so only the 200-post technique is a sample.
-        assert f"{TECHNIQUES[1]} explained a sample" in page and f"{TECHNIQUES[0]} explained" not in page
+        whole = whole_split_sizes()
+        for split in sb.SPLITS:
+            assert f"<b>{split}</b>: {whole[split]} posts explained" in page
+        assert f"{SAMPLE_POSTS} posts explained" in page
+        # The first technique explained every post the committed manifest counts in a split, so the
+        # sample note names the second technique and nobody else.
+        named = re.findall(r"([^.]*) explained a sample of each split", page)
+        assert [names.strip() for names in named] == [TECHNIQUES[1]]
         for path in site.rglob("*.html"):
             prefix = "../" * len(path.relative_to(site).parts[:-1])
             assert f'href="{prefix}{cs.DATASET_FILENAME}"' in path.read_text(encoding="utf-8")
         method = (site / cs.METHOD_FILENAME).read_text(encoding="utf-8")
-        assert f"450 posts per split for {TECHNIQUES[0]}; 200 posts per split for {TECHNIQUES[1]}" in method
+        whole_counts = " / ".join(str(n) for n in sorted(set(whole.values())))
+        assert (f"{whole_counts} posts per split for {TECHNIQUES[0]}; "
+                f"{SAMPLE_POSTS} posts per split for {TECHNIQUES[1]}") in method
 
     def test_the_readme_links_the_published_site_page_by_page(self, world):
         url = "https://example.github.io/gallery"

@@ -248,3 +248,17 @@ the contrasts, the ablation or the reading rules.
      mean-pooled states and applied to every token.
    * The 95th percentile of 10 random directions is a coarse reference; a
      margin over it close to zero is read as no margin.
+
+**2026-12-03 (dataset change, before any run).**
+
+8. *Dataset v2 and split v2.* Before notebook 13 or any of the models it
+   probes was run on them, the study moved to dataset v2 (5,098 posts, label
+   version v2) and split v2 (3,568 train, 765 validation, 765 test; the rows
+   of split v1 keep their split; `data/README.md`, `splits/README.md`).
+   Notebooks 07, 11 and 12 were rerun on that dataset first, so the probes
+   read the models trained on it. Wherever this file gives a count for the
+   earlier dataset (2,999 posts; 2,099 train, 450 validation and 450 test
+   posts), the count of dataset v2 applies. The models, the representation,
+   the targets, the probe, the metrics, the contrasts, the ablation and the
+   reading rules are unchanged, and no probe was fitted on either dataset
+   before this entry.

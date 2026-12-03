@@ -6,48 +6,47 @@ This folder contains the source data files used by the repository notebooks.
 
 | File | Purpose |
 |---|---|
-| `dataset.csv` | Main dataset used for binary extremist/non-extremist text classification. Rows 1 to 3,000 are the dataset the frozen split was drawn from; rows 3,001 to 5,001 and 5,002 to 5,099 were added later and are in no split (see below). The label column holds label version v1 and is never edited (see "Label versions"). |
+| `dataset.csv` | Main dataset used for binary extremist/non-extremist text classification. Rows 1 to 3,000 are the dataset the frozen split was drawn from; rows 3,001 to 5,099 were added later (see below). The label column holds label version v1 and is never edited (see "Label versions"). |
 | `extremism_lexicon.txt` | Supporting lexicon file for inspection or exploratory analysis. |
 | `expansion/pool_v1_manifest.json` | Text-free record of the candidate pool drawn for extending the dataset. |
 | `expansion/pool_v1_labels.csv` | Text-free record of every label given on that pool: candidate, the row it became (`row_id`, empty for an unusable post), source row and source label, annotator (`A1`, `A2`), label, flag. |
 | `expansion/pool_v1_ingest.json` | Text-free summary of the ingest: counts per annotator and status, and the file hash before and after the append. |
 | `expansion/pool_v1_unusable_labels.csv` | Text-free record, in the same columns, of the 98 `pool_v1` posts first marked unusable that the label revision labelled and appended (annotator `rulings_v1`). |
 | `labels/case_rulings_v1.json` | The annotators' joint rulings on 38 disputed case types: each case, its ruling, and the labels it can justify. No text. |
-| `labels/labels_v2.csv` | Label version v2: one line per row with its v1 label, its v2 label, whether it changed and the ruling the change rests on. No text. |
+| `labels/labels_v2.csv` | The study's labels, label version v2: one line per row with its v1 label, its v2 label, whether it changed and the ruling the change rests on. No text. |
 | `labels/labels_v2_record.json` | How v2 was made, and its counts by part, by frozen split and by ruling. |
 
 ## Handling rules
 
 - Do not overwrite `dataset.csv` casually.
 - Never edit a label in `dataset.csv`. A revised label goes in a label version under `labels/`.
-- Any dataset change that adds rows, removes rows, changes labels, or changes source text should be treated as a new dataset version.
-- If the dataset changes, re-run `notebooks/00_create_dataset_and_splits.ipynb` and update the foundation artifacts.
+- Any dataset change that adds rows, removes rows, changes labels, or changes source text is a new dataset version, with a new split version and a rerun of every notebook. Dataset v2 (2026-12-03) is the current one.
 - Keep the fixed split assignments in `splits/split_assignments.csv` aligned with the dataset version.
 
 ## Rows and the frozen split
 
-`dataset.csv` is append-only. Its first 3,000 rows (2,999 after cleaning,
-`ex_000000` to `ex_002998`) are the dataset every committed result was
-computed on, and the frozen split is drawn from them alone:
-`tools/split_protocol.py` reads only that block (`DATASET_V1_RAW_ROWS` in
-`tools/repo_paths.py`), so rows appended after it cannot move a row between
-splits, and a test proves it. `build_processed_dataset(raw_rows=None)` reads
-the whole file; the appended rows continue the numbering.
+The study dataset, dataset v2 (`extremism_dataset_clean_v2`), is every row of
+`dataset.csv` (5,099 raw rows, 5,098 after cleaning, `ex_000000` to
+`ex_005097`) with the labels of label version v2 (see "Label versions"): 1,369
+extremist and 3,729 non-extremist. `tools/split_protocol.py::build_processed_dataset`
+builds it, and notebook 00 builds the same thing on Kaggle.
 
-Rows 3,001 to 5,001 (`ex_002999` to `ex_004999`, 345 extremist and 1,656
-non-extremist) are the labelled posts of expansion pool `pool_v1`. They are in
-no split: no committed model was trained, tuned or evaluated on them, and no
-committed number includes them. Giving them a role (a second evaluation set, a
-new split version, or both) is a protocol decision that has not been made. The
-notebooks read the Kaggle copy of the dataset, which still holds the first
-3,000 rows only.
+`dataset.csv` is append-only, and it came together in three blocks:
 
-Rows 5,002 to 5,099 (`ex_005000` to `ex_005097`, 20 extremist and 78
-non-extremist) are `pool_v1` posts an annotator had marked unusable. The
-annotators later ruled that a short or garbled post is labelled on what can
-be read, and the label revision below labelled these 98; 7 more stayed
-unusable and are not rows. They are in no split either, and they have no v1
-label.
+| Rows (cleaned) | Row ids | What they are |
+|---|---|---|
+| 1 to 2,999 | `ex_000000` to `ex_002998` | The original dataset. Split v1, and every result before 2026-12-03, used these rows alone with the file's own labels. |
+| 3,000 to 5,000 | `ex_002999` to `ex_004999` | The 2,001 posts of expansion pool `pool_v1` the annotators labelled extremist or non-extremist, appended on 2026-12-02. |
+| 5,001 to 5,098 | `ex_005000` to `ex_005097` | 98 `pool_v1` posts an annotator had marked unusable. The annotators later ruled that a short or garbled post is labelled on what can be read, and the label revision labelled these; 7 more stayed unusable and are not rows. They have no v1 label. |
+
+The frozen split, split v2, covers all of them. It leaves every row of split
+v1 in its v1 split and deals the 2,099 later rows 70/15/15 with the same
+stratified recipe and seed: 3,568 train, 765 validation, 765 test
+(`splits/README.md`). `tools/split_protocol.py` reproduces split v1 from the
+first 3,000 raw rows and the file's own labels (`DATASET_V1_RAW_ROWS` in
+`tools/repo_paths.py`), so appending rows cannot move one of those rows, and
+a test proves it. The results computed on split v1 are at git tag
+`results-labels-v1`.
 
 ## Extending the dataset
 
@@ -178,12 +177,18 @@ the two reads differed. The third read set the label itself on 6 posts.
 `tools/label_versions.py check` refuses a label file that breaks rule 2,
 rewrites a v1 label, misses a row or carries any other column.
 
-**No annotator has reviewed the individual changes.** The rulings are the
-annotators'; their application to each post is not. Before v2 is used for a
-result, the annotators should at least read a sample of the changed rows. The
-files for that hold text and are under `external/relabel/case_rulings_v1/`
-(not committed): `review/changed_rows.csv`, `review/kept_but_questioned.csv`
-(the 312 rows above) and `review/left_unusable.csv`.
+**The annotators checked every changed label.** On 2026-12-03 the two
+annotators reported that they had read each of the 541 labels the revision
+changed or assigned for the first time (443 changed labels and 98 posts first
+marked unusable) and kept all of them, so `labels_v2.csv` is as the three
+reads left it; `labels_v2_record.json` records this under
+`annotator_review`. The check was of the changed labels, not of the 4,557
+labels the revision left alone: the 312 rows above, where a read proposed a
+change that was not made, keep the annotators' first label without a second
+look. The repository holds the annotators' statement, not a per-row record of
+the check. The files such a check reads hold text and are under
+`external/relabel/case_rulings_v1/` (not committed): `review/changed_rows.csv`,
+`review/kept_but_questioned.csv` (the 312 rows) and `review/left_unusable.csv`.
 
 **Using a version.**
 
@@ -197,11 +202,11 @@ python3 tools/label_versions.py export --version v2 --out external/relabel/datas
 `export` writes a CSV in `dataset.csv`'s format with the chosen labels; it
 holds text, so it only writes under `external/`.
 
-**What v2 changes in the study: nothing yet.** No model was trained, tuned or
-scored on v2, and no committed number uses it. Because training, validation
-and test labels all change, adopting v2 is a new dataset version: a new
-Kaggle copy of the dataset, a rerun of every notebook, and new result
-folders beside the v1 ones. That is a protocol decision for the authors.
+**v2 is the study's label version.** On 2026-12-03 the authors adopted it,
+after checking every changed label, together with dataset v2 and split v2
+above. Every notebook was rerun on them, and every committed result is on
+v2 labels. The results on v1 labels and split v1 are at git tag
+`results-labels-v1`.
 
 **The state before the revision.** Tag `labels-before-case-rulings` is the
 repository before it. The first 5,001 lines of `dataset.csv` are byte for

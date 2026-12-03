@@ -1,6 +1,6 @@
 """RQ2/RQ3: explanation stability on the same posts.
 
-The classical techniques' attribution runs explain all 450 posts of a split;
+The classical techniques' attribution runs explain all 765 posts of a split;
 the transformer runs explain a 200-post stratified sample of it. The
 lexicon-free support table (`rq2_top_word_support.csv`) therefore compares
 top-word support over different post sets: a word explained in 200 posts is
@@ -41,7 +41,7 @@ rq2_same_post_category_shares.csv
     The `own` rows must reproduce the committed `rq2_category_shares.csv`
     (refused otherwise); the `common` rows give every technique's shares on
     the same posts, so the RQ2-RQ4 relation can be checked without mixing
-    450-post and 200-post runs.
+    765-post and 200-post runs.
 
 All three tables are text-free: counts, shares and correlations only, no
 words, no row ids. The tool prints numbers only.

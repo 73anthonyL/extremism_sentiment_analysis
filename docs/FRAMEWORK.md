@@ -184,9 +184,13 @@ one that fails, naming it:
 1. `validate_results_folder.py --technique T`
 2. `validate_shap.py` on every whole-model run (test and validation), if
    `coefficients.csv` exists. The anchor `01_LOG-REG_TF-IDF` is the pipeline
-   gate: its committed checks must pass before any other technique is
-   audited, and a FAIL on the anchor stops the chain. For any other technique
-   a FAIL is recorded, not fatal (see below).
+   gate: its committed check on the test run must pass before any other
+   technique is audited, and a FAIL there stops the chain. A FAIL of the
+   anchor on another split's run does not stop the chain; it is printed on
+   every card, and a comparison that uses that split's runs is reported as
+   not covered by the pipeline check (`RESEARCH_PLAN.md`, RQ2, amendment of
+   2026-12-03). For any other technique a FAIL is recorded, not fatal (see
+   below).
 3. `categorize_attributions.py --technique T`
 4. `compare_reliance.py`
 5. `identity_fpr.py --technique T`
@@ -280,6 +284,16 @@ one-sample mean, so the check also records the Spearman over words with
 support of at least 2. That figure is a diagnostic only; it does not decide
 PASS or FAIL.
 
+The coefficient check ranks words across posts by one number per word, so it
+falls when a model gives many words near-zero weights, whatever the explainer
+does. For a word-level TF-IDF model with a saved pipeline,
+`tools/exact_contributions.py` tells the two apart: it compares SHAP, post by
+post, with the contributions that are exactly known for a linear model
+(coefficient times TF-IDF value, an n-gram's share split among its words) and
+splits the check's Spearman by coefficient size. It needs the per-post
+attribution file and the pipeline under `external/`, writes
+`<run_id>__exact_contribution_check.json`, and decides nothing.
+
 For a technique other than the anchor, a FAIL does not stop the chain. It is
 written to `<run_id>__coefficient_check.json` and shown on the card's "SHAP
 pipeline check" section, and the card's RQ2 section then says that no
@@ -347,9 +361,10 @@ numbers in `<TECHNIQUE>.json`. Each section names the file it was read from.
   comparison. A gap that does not clear Holm reads "not distinguishable at
   n = 450". A gap that does is a measured difference on this split, not a
   ranking; the card never says "better".
-* **SHAP pipeline check.** Whether the anchor passes, and for a technique with
+* **SHAP pipeline check.** Whether the anchor passes on its test run, any
+  miss of the anchor on another split's run, and for a technique with
   coefficients, each run's Spearman (all shared words and support >= 2), sign
-  agreement, and PASS, FAIL or calibration point. "No coefficients" means the
+  agreement, and PASS, PASS on the test run, FAIL or calibration point. "No coefficients" means the
   technique's attributions rest on the anchor's check.
 * **RQ2.** How to read the words given the SHAP check, then up to ten words
   with positive mean attribution in the whole-model test run, with their

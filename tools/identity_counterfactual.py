@@ -116,7 +116,15 @@ SIG_DIGITS = 6
 
 # Substitute panel: group nouns that are label-balanced in the training split
 # and carry a near-zero logistic-regression coefficient (checked at startup).
-SUBSTITUTE_WORDS = ("group", "population", "humans")
+# The panel is chosen per dataset version by one rule, before any
+# counterfactual is scored on that version: a word that still passes the
+# startup checks stays, and a word that fails is replaced by the collective
+# noun for people that passes them and occurs in the most training posts.
+# On dataset v1 the panel was "group", "population", "humans". On dataset v2
+# "humans" fails the balance check (4 of its 6 training posts are extremist,
+# against a base rate of 0.27) and "community" takes its place (15 training
+# posts, 3 extremist); RESEARCH_PLAN.md, WP7, amendment of 2026-12-03.
+SUBSTITUTE_WORDS = ("group", "population", "community")
 SUBSTITUTE_REFERENCE_TECHNIQUE = "01_LOG-REG_TF-IDF"
 SUBSTITUTE_MAX_SHARE_GAP = 0.10
 SUBSTITUTE_MAX_ABS_COEF = 0.5

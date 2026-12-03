@@ -39,6 +39,8 @@ DATA_DIR = REPO_ROOT / "data"
 DATASET_CSV = DATA_DIR / "dataset.csv"
 SPLITS_DIR = REPO_ROOT / "splits"
 SPLIT_ASSIGNMENTS_CSV = SPLITS_DIR / "split_assignments.csv"
+# The study's labels, one line per row (tools/label_versions.py checks the file).
+STUDY_LABELS_CSV = DATA_DIR / "labels" / "labels_v2.csv"
 
 # Word lexicons used to categorize attributions (RQ2) and to find identity
 # terms (RQ4). One entry per line, '#' comments, case-insensitive.
@@ -123,23 +125,35 @@ EXTERNAL_DIR = REPO_ROOT / "external"
 # Frozen protocol constants
 # ---------------------------------------------------------------------------
 RANDOM_SEED = 30
-DATASET_VERSION = "extremism_dataset_clean_v1"
-SPLIT_VERSION = "split_v1_stratified_70_15_15_seed30"
+DATASET_VERSION = "extremism_dataset_clean_v2"
+SPLIT_VERSION = "split_v2_keep_v1_extend_70_15_15_seed30"
+# The label version the study dataset carries (data/README.md, "Label versions").
+LABEL_VERSION = "v2"
 
 POSITIVE_LABEL = 1
 POSITIVE_CLASS_NAME = "EXTREMIST"
 NEGATIVE_CLASS_NAME = "NON_EXTREMIST"
 
-PROCESSED_ROW_COUNT = 2999
+# Dataset v2: every row of data/dataset.csv, labelled by label version v2.
+PROCESSED_ROW_COUNT = 5098
 
-# data/dataset.csv is append-only. Its first DATASET_V1_RAW_ROWS rows are the
-# dataset the frozen split was drawn from; rows after them were labelled later
-# (data/README.md, "Extending the dataset") and belong to no split. The split
-# reconstruction reads the first block only, so appending rows cannot move it.
-DATASET_V1_RAW_ROWS = 3000
-
-# Per split: (total, negative, positive) row counts.
+# Per split: (total, negative, positive) row counts, on v2 labels.
 EXPECTED_SPLIT_COUNTS = {
+    "train": (3568, 2617, 951),
+    "validation": (765, 553, 212),
+    "test": (765, 559, 206),
+}
+
+# Split v1, which split v2 extends. data/dataset.csv is append-only: its first
+# DATASET_V1_RAW_ROWS rows (SPLIT_V1_ROW_COUNT after cleaning) are the dataset
+# split v1 was drawn from, stratified on the file's own label column (label
+# version v1). Split v2 leaves each of those rows in its v1 split and deals
+# only the rows appended later, so split_protocol.py still reproduces v1 from
+# that block and these counts, on v1 labels, still check it.
+SPLIT_V1_VERSION = "split_v1_stratified_70_15_15_seed30"
+DATASET_V1_RAW_ROWS = 3000
+SPLIT_V1_ROW_COUNT = 2999
+SPLIT_V1_COUNTS = {
     "train": (2099, 1309, 790),
     "validation": (450, 281, 169),
     "test": (450, 280, 170),

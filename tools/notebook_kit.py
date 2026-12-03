@@ -37,6 +37,7 @@ import os
 import platform
 import random
 import re
+import shutil
 import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -55,24 +56,40 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
+from sklearn.model_selection import train_test_split
 
-KIT_VERSION = "1.0.1"
+KIT_VERSION = "1.1.0"
 
 # ---------------------------------------------------------------------------
 # Frozen protocol constants (identical to tools/repo_paths.py; pinned by test)
 # ---------------------------------------------------------------------------
 RANDOM_SEED = 30
-DATASET_VERSION = "extremism_dataset_clean_v1"
-SPLIT_VERSION = "split_v1_stratified_70_15_15_seed30"
+DATASET_VERSION = "extremism_dataset_clean_v2"
+SPLIT_VERSION = "split_v2_keep_v1_extend_70_15_15_seed30"
+# The label version the study dataset carries.
+LABEL_VERSION = "v2"
 
 POSITIVE_LABEL = 1
 POSITIVE_CLASS_NAME = "EXTREMIST"
 NEGATIVE_CLASS_NAME = "NON_EXTREMIST"
 
-PROCESSED_ROW_COUNT = 2999
+# Dataset v2: every row of dataset.csv, labelled by label version v2.
+PROCESSED_ROW_COUNT = 5098
 
-# Per split: (total, negative, positive) row counts.
+# Per split: (total, negative, positive) row counts, on v2 labels.
 EXPECTED_SPLIT_COUNTS = {
+    "train": (3568, 2617, 951),
+    "validation": (765, 553, 212),
+    "test": (765, 559, 206),
+}
+
+# Split v1, which split v2 extends: the first DATASET_V1_RAW_ROWS rows of
+# dataset.csv (SPLIT_V1_ROW_COUNT after cleaning), stratified on the file's own
+# labels. Split v2 leaves each of those rows in its v1 split.
+SPLIT_V1_VERSION = "split_v1_stratified_70_15_15_seed30"
+DATASET_V1_RAW_ROWS = 3000
+SPLIT_V1_ROW_COUNT = 2999
+SPLIT_V1_COUNTS = {
     "train": (2099, 1309, 790),
     "validation": (450, 281, 169),
     "test": (450, 280, 170),
@@ -619,6 +636,112 @@ def compare_with_committed_split(ctx, assignments, exclude=()):
             )
         compared += 1
     return compared
+
+
+def nested_stratified_split(frame, train_size, validation_size, test_size, seed=RANDOM_SEED):
+    """Deal rows train/validation/test: peel off the training rows, then split the rest.
+
+    Stratified on `label`, seeded. Returns row_id, label, text_hash, split, sorted
+    by row_id. This is the recipe of split v1, and split v2 applies it again to
+    the rows added since (tools/split_protocol.py holds the same code; a test
+    compares the two on the committed dataset).
+    """
+    train_part, holdout_part = train_test_split(
+        frame,
+        train_size=train_size,
+        random_state=seed,
+        stratify=frame["label"],
+        shuffle=True,
+    )
+    validation_share = validation_size / (validation_size + test_size)
+    validation_part, test_part = train_test_split(
+        holdout_part,
+        train_size=validation_share,
+        random_state=seed,
+        stratify=holdout_part["label"],
+        shuffle=True,
+    )
+    parts = [
+        part[["row_id", "label", "text_hash"]].assign(split=name)
+        for name, part in (("train", train_part), ("validation", validation_part), ("test", test_part))
+    ]
+    return pd.concat(parts, axis=0).sort_values("row_id").reset_index(drop=True)
+
+
+def reproduce_split_v1(v1_rows, train_size, validation_size, test_size, seed=RANDOM_SEED):
+    """Split v1, reproduced from its rows with the dataset file's own labels.
+
+    `v1_rows` are the rows of the file's first DATASET_V1_RAW_ROWS raw rows, with
+    `label` the file's label. Anything but the frozen v1 row and class counts is
+    refused.
+    """
+    assignments = nested_stratified_split(v1_rows, train_size, validation_size, test_size, seed)
+    actual = split_counts(assignments)
+    if len(assignments) != SPLIT_V1_ROW_COUNT or actual != SPLIT_V1_COUNTS:
+        raise SplitIntegrityError(
+            f"split v1 is not reproduced: {len(assignments)} rows with counts {actual}; the frozen "
+            f"split has {SPLIT_V1_ROW_COUNT} rows with {SPLIT_V1_COUNTS}. The dataset file is not "
+            "the one the split was built from."
+        )
+    return assignments
+
+
+def apply_label_version(file_rows, labels, version=LABEL_VERSION):
+    """The study label of every row, from a label-version table, after checking the two fit.
+
+    `file_rows` has row_id and `label`, the dataset file's own label; `labels`
+    is labels_<version>.csv read as strings. The table must list exactly the
+    file's rows, in order. Its `label_v1` must be the file's label wherever a
+    row has one, and a row without one (a post first labelled by the revision)
+    must carry the file's label as its revised label. Returns the revised
+    labels as an integer array in row order.
+    """
+    column = f"label_{version}"
+    missing = [c for c in ("row_id", "label_v1", column) if c not in labels.columns]
+    if missing:
+        raise SplitIntegrityError(f"label table: missing column(s) {missing}")
+    if labels["row_id"].astype(str).tolist() != file_rows["row_id"].tolist():
+        raise SplitIntegrityError(
+            f"the label table does not list the dataset's {len(file_rows)} rows once each, in order"
+        )
+    names = {NEGATIVE_CLASS_NAME: 0, POSITIVE_CLASS_NAME: 1}
+    revised = labels[column].map(names).reset_index(drop=True)
+    if revised.isna().any():
+        raise SplitIntegrityError(f"{int(revised.isna().sum())} row(s) have no {column} label")
+    own = labels["label_v1"].map(names).reset_index(drop=True)
+    file_label = file_rows["label"].reset_index(drop=True)
+    has_v1 = own.notna()
+    if (own[has_v1].astype(int) != file_label[has_v1]).any():
+        raise SplitIntegrityError("label_v1 in the label table is not the dataset file's own label")
+    if (revised[~has_v1].astype(int) != file_label[~has_v1]).any():
+        raise SplitIntegrityError(
+            "a row with no v1 label does not carry the dataset file's label as its revised label"
+        )
+    return revised.astype(int).to_numpy()
+
+
+def extend_split_v1(processed, v1_assignments, train_size, validation_size, test_size, seed=RANDOM_SEED):
+    """Split v2: rows of split v1 keep their split; the other rows are dealt 70/15/15.
+
+    `processed` has row_id, label (the study label) and text_hash for every
+    row. Returns row_id, label, text_hash, split, sorted by row_id, with the
+    study label throughout.
+    """
+    kept = processed[["row_id", "label", "text_hash"]].merge(
+        v1_assignments[["row_id", "text_hash", "split"]], on="row_id", how="inner", suffixes=("", "_v1")
+    )
+    if len(kept) != len(v1_assignments) or (kept["text_hash"] != kept["text_hash_v1"]).any():
+        raise SplitIntegrityError("the dataset does not hold the rows of split v1 unchanged")
+    added = processed.loc[~processed["row_id"].isin(v1_assignments["row_id"])]
+    dealt = nested_stratified_split(added, train_size, validation_size, test_size, seed)
+    assignments = pd.concat([kept[["row_id", "label", "text_hash", "split"]], dealt], axis=0)
+    assignments = assignments.sort_values("row_id").reset_index(drop=True)
+    moved = v1_assignments[["row_id", "split"]].merge(
+        assignments[["row_id", "split"]], on="row_id", how="left", suffixes=("_v1", "")
+    )
+    if (moved["split"] != moved["split_v1"]).any():
+        raise SplitIntegrityError("a row of split v1 left its split")
+    return assignments
 
 
 def load_foundation(ctx, prefer="research_foundation"):
@@ -1755,6 +1878,35 @@ def _forbidden_columns_in(path, forbidden):
     return sorted(c for c in header.columns if c in set(forbidden))
 
 
+EXECUTED_NOTEBOOK_DIR = "executed_notebook"
+# The file a Kaggle batch run executes in place, saved after every cell.
+RUNNING_NOTEBOOK_NAME = "__notebook__.ipynb"
+
+
+def save_executed_notebook(ctx, search_dirs=None):
+    """Copy the notebook being executed, with its outputs so far, into the run's outputs.
+
+    A Kaggle batch run executes `__notebook__.ipynb` in the working directory
+    and writes each finished cell's outputs back to it, but does not list that
+    file among the kernel's outputs. Called from the last cell, this keeps a
+    copy as executed_notebook/<TECHNIQUE>.ipynb, complete except for the
+    output of the calling cell itself. Returns the copy's path, or None when no
+    such file exists (an interactive session, or a run outside Kaggle).
+    """
+    if search_dirs is None:
+        search_dirs = (Path.cwd(), ctx.working_root)
+    source = next(
+        (Path(d) / RUNNING_NOTEBOOK_NAME for d in search_dirs if (Path(d) / RUNNING_NOTEBOOK_NAME).is_file()),
+        None,
+    )
+    if source is None:
+        return None
+    target = ctx.working_root / EXECUTED_NOTEBOOK_DIR / f"{ctx.technique}.ipynb"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+    return target
+
+
 def finalize(ctx, zip_external=False):
     """Inventory external assets, guard the committed tree, and zip the repo files.
 
@@ -1831,4 +1983,8 @@ def finalize(ctx, zip_external=False):
             f"dataset text. Upload external/{ctx.technique}/ to a Kaggle Dataset, then run "
             "tools/run_manifest.py add-assets-from."
         )
+    saved = save_executed_notebook(ctx)
+    if saved is not None:
+        print(f"Executed notebook copied to {saved.relative_to(ctx.working_root).as_posix()}.")
+
     return zip_path

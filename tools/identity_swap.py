@@ -83,6 +83,7 @@ from identity_counterfactual import (  # noqa: E402
     WHITESPACE_RE,
     _holm_column,
     _round,
+    check_substitute_profile,
     check_substitute_word,
     load_substitute_profile,
     paired_metrics,
@@ -639,6 +640,10 @@ def main(argv=None):
         swap_map, excluded = check_swap_map(read_swap_map(), lexicons, lexicon_sections())
         check_substitute_word(lexicons)
         processed = build_processed_dataset()
+        # The panel is shared with identity_counterfactual.py, which refuses a
+        # label-imbalanced or strongly weighted word. Apply the same check here,
+        # so the two tools cannot score different panels.
+        check_substitute_profile(load_substitute_profile(processed))
         profile = term_profile(processed, swap_map)
         techniques = args.technique if args.technique else [d.name for d in technique_dirs()]
         payloads = run(techniques, processed, swap_map, args, profile=profile,
