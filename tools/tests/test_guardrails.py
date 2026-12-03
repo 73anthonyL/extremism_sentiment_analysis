@@ -61,6 +61,54 @@ class TestSplitProtocol:
             reconstructed[["row_id", "label", "text_hash", "split"]],
         )
 
+    def test_appended_rows_do_not_move_the_split(self, tmp_path):
+        """dataset.csv grows by appending; the frozen split reads its first block only."""
+        from repo_paths import DATASET_CSV, DATASET_V1_RAW_ROWS, PROCESSED_ROW_COUNT, SPLIT_ASSIGNMENTS_CSV
+        from split_protocol import build_processed_dataset
+
+        grown = tmp_path / "dataset.csv"
+        extra = "".join(f"\r\nappended post number {i} that no split has seen,EXTREMIST" for i in range(500))
+        grown.write_bytes(DATASET_CSV.read_bytes() + extra.encode("utf-8"))
+
+        frozen = build_processed_dataset(grown)
+        assert len(frozen) == PROCESSED_ROW_COUNT
+        committed = pd.read_csv(SPLIT_ASSIGNMENTS_CSV).sort_values("row_id").reset_index(drop=True)
+        pd.testing.assert_frame_equal(
+            committed[["row_id", "label", "text_hash", "split"]],
+            reconstruct_split_assignments(frozen)[["row_id", "label", "text_hash", "split"]],
+        )
+
+        # Reading the whole file is the defect: the same recipe then deals a different split.
+        everything = build_processed_dataset(grown, raw_rows=None)
+        assert len(everything) > PROCESSED_ROW_COUNT
+        assert everything["row_id"].iloc[:PROCESSED_ROW_COUNT].tolist() == frozen["row_id"].tolist()
+        ok, problems = verify_assignments(reconstruct_split_assignments(everything))
+        assert not ok and any("row count" in problem for problem in problems)
+        assert len(pd.read_csv(DATASET_CSV)) >= DATASET_V1_RAW_ROWS
+
+    def test_rows_added_after_the_split_are_recorded_and_clean(self):
+        """Every row past the first block has a labelled, normal-form text and a provenance record."""
+        from label_pool import normalise_text
+        from repo_paths import DATA_DIR, DATASET_CSV, DATASET_V1_RAW_ROWS, PROCESSED_ROW_COUNT
+        from split_protocol import build_processed_dataset
+
+        raw = pd.read_csv(DATASET_CSV, dtype=str, keep_default_na=False)
+        added_raw = raw.iloc[DATASET_V1_RAW_ROWS:]
+        assert set(added_raw["Extremism_Label"]) <= {"EXTREMIST", "NON_EXTREMIST"}
+        assert (added_raw["Original_Message"].map(normalise_text) == added_raw["Original_Message"]).all()
+        assert not raw["Original_Message"].map(normalise_text).duplicated().any()
+
+        added = build_processed_dataset(raw_rows=None).iloc[PROCESSED_ROW_COUNT:]
+        assert len(added) == len(added_raw)
+        records = pd.concat(
+            [pd.read_csv(path, dtype=str, keep_default_na=False)
+             for path in sorted((DATA_DIR / "expansion").glob("*_labels.csv"))], ignore_index=True)
+        records = records[records["row_id"] != ""]
+        assert not records["row_id"].duplicated().any()
+        assert records["row_id"].tolist() == added["row_id"].tolist()
+        expected = added["label"].map({1: "E", 0: "N"}).tolist()
+        assert records["label"].tolist() == expected
+
     def test_wrong_split_counts_are_rejected(self):
         assignments = reconstruct_split_assignments()
         index = assignments.index[assignments["split"] == "test"][0]

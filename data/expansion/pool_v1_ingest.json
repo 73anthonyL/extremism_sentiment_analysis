@@ -1,0 +1,47 @@
+{
+  "pool_id": "54f5134cb97f",
+  "ingested": "2026-12-02",
+  "labels_read_from": "the labelling page's shared store (pools/<pool_id>/annotators), written out in the page's export format",
+  "annotators": {
+    "A1": {
+      "E": 119,
+      "N": 887,
+      "S": 100,
+      "works_from": "pool start"
+    },
+    "A2": {
+      "E": 226,
+      "N": 769,
+      "S": 5,
+      "works_from": "pool end"
+    }
+  },
+  "posts_labelled_by_both": 0,
+  "status_counts": {
+    "single": 2001,
+    "unlabelled": 294,
+    "unusable": 105
+  },
+  "flagged_posts": 145,
+  "target_new_rows": 2001,
+  "new_rows": 2001,
+  "new_rows_by_label": {
+    "EXTREMIST": 345,
+    "NON_EXTREMIST": 1656
+  },
+  "dataset": {
+    "sha256_before": "ea585a13cbdf93c0398be75a2149c0744c7cbec598f3d55597473c8924e36744",
+    "sha256_after": "d36479e94a39050dc8f16352ecd6935a1097865450f3a0c356ac45c9adb476c9",
+    "raw_rows_before": 3000,
+    "raw_rows_after": 5001,
+    "new_raw_rows": [
+      3001,
+      5001
+    ],
+    "new_row_ids": [
+      "ex_002999",
+      "ex_004999"
+    ],
+    "split": "none: the new rows are in no split"
+  }
+}
