@@ -99,8 +99,10 @@ def paired_bootstrap(correct_a, correct_b, groups=None, draws=BOOTSTRAP_DRAWS, s
         unit_sum = np.bincount(inverse, weights=diff)
         unit_n = np.bincount(inverse).astype(float)
     n_units = len(unit_sum)
-    picks = rng.integers(0, n_units, size=(draws, n_units))
-    sampled = unit_sum[picks].sum(axis=1) / unit_n[picks].sum(axis=1)
+    sampled = np.empty(draws)
+    for start in range(0, draws, 250):  # in blocks, to keep the index matrix small
+        picks = rng.integers(0, n_units, size=(min(250, draws - start), n_units))
+        sampled[start:start + len(picks)] = unit_sum[picks].sum(axis=1) / unit_n[picks].sum(axis=1)
     return {
         "difference": float(diff.mean()),
         "ci95_low": float(np.percentile(sampled, 2.5)),

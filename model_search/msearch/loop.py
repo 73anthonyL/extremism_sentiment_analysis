@@ -245,8 +245,10 @@ def fit_full(store, name, frame=None):
     if hasattr(candidate, "STACK_OF"):
         for b in candidate.STACK_OF:
             fit_full(store, b, frame)
+        # One repeat's out-of-fold predictions, not their mean over repeats: the stacker is then
+        # fitted on single-model predictions, which is what it is given for validation and test.
         train_x = np.column_stack(
-            [_logit(store.load_oof(b, ids["train"]).mean(axis=0)) for b in candidate.STACK_OF])
+            [_logit(store.load_oof(b, ids["train"])[0]) for b in candidate.STACK_OF])
         val_x = np.column_stack(
             [_logit(store.load_validation(b, ids["validation"])) for b in candidate.STACK_OF])
         test_x = np.column_stack(
