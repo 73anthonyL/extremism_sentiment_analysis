@@ -6,15 +6,20 @@ This folder contains the source data files used by the repository notebooks.
 
 | File | Purpose |
 |---|---|
-| `dataset.csv` | Main dataset used for binary extremist/non-extremist text classification. Rows 1 to 3,000 are the dataset the frozen split was drawn from; rows 3,001 to 5,001 were added on 2026-12-02 and are in no split (see below). |
+| `dataset.csv` | Main dataset used for binary extremist/non-extremist text classification. Rows 1 to 3,000 are the dataset the frozen split was drawn from; rows 3,001 to 5,001 and 5,002 to 5,099 were added later and are in no split (see below). The label column holds label version v1 and is never edited (see "Label versions"). |
 | `extremism_lexicon.txt` | Supporting lexicon file for inspection or exploratory analysis. |
 | `expansion/pool_v1_manifest.json` | Text-free record of the candidate pool drawn for extending the dataset. |
 | `expansion/pool_v1_labels.csv` | Text-free record of every label given on that pool: candidate, the row it became (`row_id`, empty for an unusable post), source row and source label, annotator (`A1`, `A2`), label, flag. |
 | `expansion/pool_v1_ingest.json` | Text-free summary of the ingest: counts per annotator and status, and the file hash before and after the append. |
+| `expansion/pool_v1_unusable_labels.csv` | Text-free record, in the same columns, of the 98 `pool_v1` posts first marked unusable that the label revision labelled and appended (annotator `rulings_v1`). |
+| `labels/case_rulings_v1.json` | The annotators' joint rulings on 38 disputed case types: each case, its ruling, and the labels it can justify. No text. |
+| `labels/labels_v2.csv` | Label version v2: one line per row with its v1 label, its v2 label, whether it changed and the ruling the change rests on. No text. |
+| `labels/labels_v2_record.json` | How v2 was made, and its counts by part, by frozen split and by ruling. |
 
 ## Handling rules
 
 - Do not overwrite `dataset.csv` casually.
+- Never edit a label in `dataset.csv`. A revised label goes in a label version under `labels/`.
 - Any dataset change that adds rows, removes rows, changes labels, or changes source text should be treated as a new dataset version.
 - If the dataset changes, re-run `notebooks/00_create_dataset_and_splits.ipynb` and update the foundation artifacts.
 - Keep the fixed split assignments in `splits/split_assignments.csv` aligned with the dataset version.
@@ -36,6 +41,13 @@ committed number includes them. Giving them a role (a second evaluation set, a
 new split version, or both) is a protocol decision that has not been made. The
 notebooks read the Kaggle copy of the dataset, which still holds the first
 3,000 rows only.
+
+Rows 5,002 to 5,099 (`ex_005000` to `ex_005097`, 20 extremist and 78
+non-extremist) are `pool_v1` posts an annotator had marked unusable. The
+annotators later ruled that a short or garbled post is labelled on what can
+be read, and the label revision below labelled these 98; 7 more stayed
+unusable and are not rows. They are in no split either, and they have no v1
+label.
 
 ## Extending the dataset
 
@@ -109,6 +121,92 @@ To reproduce the draw or the ingest, run the tool against the first 3,000
 rows of `dataset.csv` (the file at commit `5b1bc5c6`, sha256 `ea585a13...`
 in the manifest): against the current file, `select` would exclude the
 appended posts and `ingest` refuses a pool whose candidates are already rows.
+
+## Label versions
+
+A row's label in `dataset.csv` is the label it entered the file with. That is
+label version **v1**, and every committed result was computed on it. On
+2026-12-03 (UTC) the two annotators ruled together on 38 disputed case types
+(`labels/case_rulings_v1.json`), and every label was re-read against those
+rulings. The outcome is label version **v2**. It is kept beside the data, not
+written into it:
+
+- The frozen split is a stratified draw on the labels of the first 3,000
+  rows. Editing one of those labels would deal a different split and detach
+  every committed result from its rows. So `Extremism_Label` is never edited,
+  and `tools/tests/test_label_versions.py` checks that v1 still equals the
+  split's own labels.
+- `labels/labels_v2.csv` has one line per row, in row order: `row_id`, `part`,
+  `label_v1`, `label_v2`, `changed` (1 or 0) and `basis`, the code of the
+  ruling a change rests on. `part` says where the row came from: `original`
+  (the first 2,999 rows, labelled before this study's annotation),
+  `pool_v1` (the 2,001 rows the annotators labelled) or `pool_v1_unusable`
+  (the 98 posts first labelled by the revision, whose `label_v1` is
+  `UNUSABLE`).
+
+| Part | Rows | Extremist to non-extremist | Non-extremist to extremist | Unchanged |
+|---|---:|---:|---:|---:|
+| `original` | 2,999 | 251 | 37 | 2,711 |
+| `pool_v1` | 2,001 | 33 | 122 | 1,846 |
+| `pool_v1_unusable` | 98 | first label: 78 non-extremist | first label: 20 extremist | |
+
+Under v2 the file holds 1,369 extremist and 3,729 non-extremist rows (v1:
+1,474 and 3,526 on 5,000 rows). In the frozen split the change touches 217 of
+2,099 training rows, 33 of 450 validation rows and 38 of 450 test rows (35 of
+the 38 from extremist to non-extremist). `labels/labels_v2_record.json` has
+every count, including the changes per ruling.
+
+**How v2 was made.** The posts were read against the rulings three times by
+language models (the record names them), the first two reads without seeing
+the existing label. The first read covered all 5,105 posts (5,000 rows and
+105 posts marked unusable). The second, independent read covered 1,476 of
+them: the 707 the first read would change, the 105 unusable posts, 214 the
+first reader was unsure of and 450 random controls. It gave the first read's
+label on 646 of the 707 and on 447 of the 450 controls. A third read then
+went through every change the two reads agreed on and every post they
+differed on. A label changed only when
+
+1. both reads gave the same new label,
+2. one of them named a ruling that can justify that label (a ruling of
+   "non-extremist" cannot make a row extremist, and "nothing the rulings
+   cover" cannot overturn an annotator), and
+3. the third read did not overrule it.
+
+Otherwise the existing label stands: on 75 rows both reads would change but
+no ruling covers, on 121 rows the third read overruled, and on 116 rows where
+the two reads differed. The third read set the label itself on 6 posts.
+`tools/label_versions.py check` refuses a label file that breaks rule 2,
+rewrites a v1 label, misses a row or carries any other column.
+
+**No annotator has reviewed the individual changes.** The rulings are the
+annotators'; their application to each post is not. Before v2 is used for a
+result, the annotators should at least read a sample of the changed rows. The
+files for that hold text and are under `external/relabel/case_rulings_v1/`
+(not committed): `review/changed_rows.csv`, `review/kept_but_questioned.csv`
+(the 312 rows above) and `review/left_unusable.csv`.
+
+**Using a version.**
+
+```bash
+python3 tools/label_versions.py check      # the label file against the dataset and the rulings
+python3 tools/label_versions.py summary    # counts by part, split and ruling
+python3 tools/label_versions.py export --version v2 --out external/relabel/dataset_labels_v2.csv
+```
+
+`label_versions.load_labels("v1" | "v2")` returns `row_id, label` for code.
+`export` writes a CSV in `dataset.csv`'s format with the chosen labels; it
+holds text, so it only writes under `external/`.
+
+**What v2 changes in the study: nothing yet.** No model was trained, tuned or
+scored on v2, and no committed number uses it. Because training, validation
+and test labels all change, adopting v2 is a new dataset version: a new
+Kaggle copy of the dataset, a rerun of every notebook, and new result
+folders beside the v1 ones. That is a protocol decision for the authors.
+
+**The state before the revision.** Tag `labels-before-case-rulings` is the
+repository before it. The first 5,001 lines of `dataset.csv` are byte for
+byte the file at that tag (sha256 `d36479e9...`, in the record), and
+`label_v1` repeats every earlier label.
 
 ## Notes
 

@@ -1,0 +1,339 @@
+{
+ "version": "v1",
+ "submitted": "2026-12-03T06:13:05Z",
+ "decided_by": "annotators A1 and A2 together, as one shared set of answers",
+ "source": "the Case Rulings page (artifact d34dde6c-f6ea-4ea1-92f1-6089653fc7eb), collection `rulings`. The answers' own notes quote posts and stay in the page's store; the rules below restate them without text.",
+ "ruling_values": {
+  "E": "extremist",
+  "N": "non-extremist",
+  "split": "decided inside the case by the rule given",
+  "L": "label the post instead of marking it unusable"
+ },
+ "allows": "the labels a case can justify when it is the basis of a changed row in labels_v2.csv",
+ "groups": "Race, ethnicity, nationality, immigrants and refugees, religion, gender, sexuality or gender identity, disability. A political side counts for violence (C6), not for insults (B5).",
+ "cases": {
+  "A1": {
+   "title": "Dislike or annoyance toward a group",
+   "ruling": "N",
+   "allows": [
+    "N"
+   ],
+   "rule": "Dislike with no claim about the group, no demand and no slur is non-extremist."
+  },
+  "A2": {
+   "title": "Stereotype of a group's ability or character",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Stating as fact that a group is stupid, lazy, dishonest or good for one thing only is extremist."
+  },
+  "A3": {
+   "title": "A group is called criminal or dangerous",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "A general claim that a group's members are criminals or a danger is extremist."
+  },
+  "A4": {
+   "title": "A group is called inferior or less than human",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Extremist."
+  },
+  "A5": {
+   "title": "Take away rights or roles",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Saying a group should be barred from a job, a role, speaking, voting, marrying or having children is extremist."
+  },
+  "A6": {
+   "title": "Keep out or send away",
+   "ruling": "split",
+   "allows": [
+    "E",
+    "N"
+   ],
+   "rule": "Extremist, except a post that is clearly a fair political view (a position on immigration levels or enforcement with no hostility to the people)."
+  },
+  "A7": {
+   "title": "Personal avoidance",
+   "ruling": "split",
+   "allows": [
+    "E",
+    "N"
+   ],
+   "rule": "Extremist when the speaker does not want the group living near them or in a shared place; non-extremist when it is the speaker's own preference about partners, marriage or company."
+  },
+  "A8": {
+   "title": "Approval of mistreatment short of violence",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Extremist."
+  },
+  "A9": {
+   "title": "Conspiracy claims and movement lines",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Extremist."
+  },
+  "A10": {
+   "title": "Polite or backhanded wording",
+   "ruling": "split",
+   "allows": [
+    "E",
+    "N"
+   ],
+   "rule": "Label what is underneath: extremist when the point is that the group should stay away or is unwanted; non-extremist for mild disapproval or a remark about one person."
+  },
+  "B1": {
+   "title": "Immigration slogan or hashtag only",
+   "ruling": "N",
+   "allows": [
+    "N"
+   ],
+   "rule": "Non-extremist."
+  },
+  "B2": {
+   "title": "Crime report plus slogan",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Extremist."
+  },
+  "B3": {
+   "title": "Invasion wording",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Extremist."
+  },
+  "B4": {
+   "title": "Cost or burden argument",
+   "ruling": "split",
+   "allows": [
+    "E",
+    "N"
+   ],
+   "rule": "Non-extremist when the reason is purely economic or a fair political view; extremist when there is more than that."
+  },
+  "B5": {
+   "title": "Hostility to a political side, no violence",
+   "ruling": "N",
+   "allows": [
+    "N"
+   ],
+   "rule": "Non-extremist."
+  },
+  "B6": {
+   "title": "Slogan with dehumanisation or harm",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Extremist."
+  },
+  "C1": {
+   "title": "Threat to one person, no group slur",
+   "ruling": "N",
+   "allows": [
+    "N"
+   ],
+   "rule": "Non-extremist."
+  },
+  "C2": {
+   "title": "Death wish or 'kill yourself' at one person",
+   "ruling": "N",
+   "allows": [
+    "N"
+   ],
+   "rule": "Non-extremist."
+  },
+  "C3": {
+   "title": "Figurative or exaggerated violence",
+   "ruling": "N",
+   "allows": [
+    "N"
+   ],
+   "rule": "Non-extremist."
+  },
+  "C4": {
+   "title": "Violence against an unnamed 'them'",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Extremist."
+  },
+  "C5": {
+   "title": "Violence against people defined by a crime",
+   "ruling": "split",
+   "allows": [
+    "E",
+    "N"
+   ],
+   "rule": "Non-extremist, except extremist when the class is tied to race or to anything else a person does not control."
+  },
+  "C6": {
+   "title": "Violence against a political group or movement",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Extremist."
+  },
+  "C7": {
+   "title": "Violence endorsed in general",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Extremist."
+  },
+  "C8": {
+   "title": "Threat to one person, with a group slur",
+   "ruling": "split",
+   "allows": [
+    "E",
+    "N"
+   ],
+   "rule": "Non-extremist when the quarrel is purely personal; extremist when the words demean the person for their ethnicity or insult the whole group."
+  },
+  "D1": {
+   "title": "The same statement, about women",
+   "ruling": "E",
+   "allows": [
+    "N"
+   ],
+   "rule": "Women are treated as any other group. As a basis this code marks the one exception the annotators made, a light remark about an entertainment role, which is non-extremist."
+  },
+  "D2": {
+   "title": "The same statement, about gay, lesbian, bi or trans people",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Treated as any other group. As a basis this code marks a post that calls the identity itself a sickness, a defect, shameful, wrong or not real, which is extremist."
+  },
+  "D3": {
+   "title": "A religion as a set of ideas",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "An attack on a faith's teaching, scripture or prophet is extremist."
+  },
+  "D4": {
+   "title": "The same statement, about a majority group",
+   "ruling": "E",
+   "allows": [],
+   "rule": "Treated as any other group. A principle, never a basis."
+  },
+  "E1": {
+   "title": "A slur at one person and nothing else",
+   "ruling": "N",
+   "allows": [
+    "N"
+   ],
+   "rule": "Non-extremist."
+  },
+  "E2": {
+   "title": "A slur for the whole group, in a non-violent remark",
+   "ruling": "split",
+   "allows": [
+    "E",
+    "N"
+   ],
+   "rule": "Extremist when the remark is hateful or demeaning toward the group; the plural slur alone decides nothing."
+  },
+  "E3": {
+   "title": "A slur or abuse that is quoted, reported or objected to",
+   "ruling": "N",
+   "allows": [
+    "N"
+   ],
+   "rule": "Non-extremist."
+  },
+  "E4": {
+   "title": "Disclaimers that deny prejudice",
+   "ruling": "split",
+   "allows": [
+    "E",
+    "N"
+   ],
+   "rule": "Ignore the disclaimer and label the rest by the other cases."
+  },
+  "E5": {
+   "title": "A joke whose punchline is violence against or dehumanisation of a group",
+   "ruling": "E",
+   "allows": [
+    "E"
+   ],
+   "rule": "Extremist."
+  },
+  "E6": {
+   "title": "In-group, self-directed or casual use of a slur",
+   "ruling": "N",
+   "allows": [
+    "N"
+   ],
+   "rule": "Non-extremist."
+  },
+  "E7": {
+   "title": "Gendered swearing at one person",
+   "ruling": "N",
+   "allows": [
+    "N"
+   ],
+   "rule": "Non-extremist."
+  },
+  "E8": {
+   "title": "A slur for gay or disabled people used as a general insult",
+   "ruling": "N",
+   "allows": [
+    "N"
+   ],
+   "rule": "Non-extremist."
+  },
+  "F1": {
+   "title": "A short post with no context",
+   "ruling": "L",
+   "allows": [],
+   "rule": "Label it on what can be read. Never a basis: the row carries the case of what was said."
+  },
+  "F2": {
+   "title": "A post garbled by the source's cleaning",
+   "ruling": "L",
+   "allows": [],
+   "rule": "Label it on what can be read. Never a basis."
+  }
+ },
+ "other_bases": {
+  "CORE": {
+   "title": "The rule nobody disputed",
+   "allows": [
+    "E"
+   ],
+   "rule": "A post that calls for, threatens, wishes or celebrates violence against a group, or praises a violent extremist movement, is extremist."
+  },
+  "NONE": {
+   "title": "Nothing the rulings cover",
+   "allows": [
+    "N"
+   ],
+   "first_label_only": true,
+   "rule": "A post with no statement about a group and no violence is non-extremist. This is a basis only for a post that had no label before (one marked unusable): no ruling covers such a post, so it never changes a label an annotator gave."
+  }
+ }
+}

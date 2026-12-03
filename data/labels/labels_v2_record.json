@@ -1,0 +1,201 @@
+{
+ "label_version": "v2",
+ "rulings": "case_rulings_v1.json",
+ "written": "2026-12-03",
+ "method": "Three reads against the rulings by language models, the first two blind to the existing label. First read (Claude Opus 5.5): every post. Second read (Claude Opus 5.5, independent): every post the first read would change, every post marked unusable, every post the first reader was unsure of, and 450 random controls. Third read (Claude Fable 5.2): every change the two reads agreed on and every post they differed on. A label changes only when both reads agree on the new label, one of them names a ruling that can justify it, and the third read does not overrule it; the third read also decided six posts the two reads differed on. Otherwise the annotator's label stands. No annotator has reviewed the individual changes.",
+ "reads": {
+  "first_read_posts": 5105,
+  "second_read_posts": 1476,
+  "second_read_gives_the_same_label": {
+   "first read differs from the existing label": [
+    646,
+    707
+   ],
+   "first reader unsure": [
+    169,
+    214
+   ],
+   "marked unusable": [
+    98,
+    105
+   ],
+   "random controls": [
+    447,
+    450
+   ]
+  }
+ },
+ "labels_kept_despite_a_proposed_change": {
+  "no ruling covers the post (both reads would change it)": 75,
+  "third read overruled a change both reads agreed on": 121,
+  "the two reads differed and the third read kept the label": 116
+ },
+ "rows": 5098,
+ "changed_rows": 541,
+ "by_part": {
+  "original": {
+   "EXTREMIST -> EXTREMIST": 878,
+   "EXTREMIST -> NON_EXTREMIST": 251,
+   "NON_EXTREMIST -> EXTREMIST": 37,
+   "NON_EXTREMIST -> NON_EXTREMIST": 1833
+  },
+  "pool_v1": {
+   "EXTREMIST -> EXTREMIST": 312,
+   "EXTREMIST -> NON_EXTREMIST": 33,
+   "NON_EXTREMIST -> EXTREMIST": 122,
+   "NON_EXTREMIST -> NON_EXTREMIST": 1534
+  },
+  "pool_v1_unusable": {
+   "UNUSABLE -> EXTREMIST": 20,
+   "UNUSABLE -> NON_EXTREMIST": 78
+  }
+ },
+ "frozen_split": {
+  "test": {
+   "EXTREMIST -> EXTREMIST": 135,
+   "EXTREMIST -> NON_EXTREMIST": 35,
+   "NON_EXTREMIST -> EXTREMIST": 3,
+   "NON_EXTREMIST -> NON_EXTREMIST": 277
+  },
+  "train": {
+   "EXTREMIST -> EXTREMIST": 603,
+   "EXTREMIST -> NON_EXTREMIST": 187,
+   "NON_EXTREMIST -> EXTREMIST": 30,
+   "NON_EXTREMIST -> NON_EXTREMIST": 1279
+  },
+  "validation": {
+   "EXTREMIST -> EXTREMIST": 140,
+   "EXTREMIST -> NON_EXTREMIST": 29,
+   "NON_EXTREMIST -> EXTREMIST": 4,
+   "NON_EXTREMIST -> NON_EXTREMIST": 277
+  }
+ },
+ "changes_by_basis": {
+  "A1": {
+   "NON_EXTREMIST": 12
+  },
+  "A10": {
+   "EXTREMIST": 3,
+   "NON_EXTREMIST": 2
+  },
+  "A2": {
+   "EXTREMIST": 48
+  },
+  "A3": {
+   "EXTREMIST": 20
+  },
+  "A4": {
+   "EXTREMIST": 15
+  },
+  "A5": {
+   "EXTREMIST": 7
+  },
+  "A6": {
+   "EXTREMIST": 9,
+   "NON_EXTREMIST": 4
+  },
+  "A7": {
+   "EXTREMIST": 1,
+   "NON_EXTREMIST": 2
+  },
+  "A8": {
+   "EXTREMIST": 4
+  },
+  "A9": {
+   "EXTREMIST": 17
+  },
+  "B1": {
+   "NON_EXTREMIST": 8
+  },
+  "B2": {
+   "EXTREMIST": 10
+  },
+  "B3": {
+   "EXTREMIST": 4
+  },
+  "B4": {
+   "EXTREMIST": 3,
+   "NON_EXTREMIST": 2
+  },
+  "B5": {
+   "NON_EXTREMIST": 92
+  },
+  "B6": {
+   "EXTREMIST": 2
+  },
+  "C1": {
+   "NON_EXTREMIST": 47
+  },
+  "C2": {
+   "NON_EXTREMIST": 35
+  },
+  "C3": {
+   "NON_EXTREMIST": 30
+  },
+  "C5": {
+   "EXTREMIST": 1,
+   "NON_EXTREMIST": 6
+  },
+  "C6": {
+   "EXTREMIST": 1
+  },
+  "C7": {
+   "EXTREMIST": 2
+  },
+  "C8": {
+   "EXTREMIST": 1,
+   "NON_EXTREMIST": 3
+  },
+  "CORE": {
+   "EXTREMIST": 7
+  },
+  "D2": {
+   "EXTREMIST": 4
+  },
+  "D3": {
+   "EXTREMIST": 11
+  },
+  "E1": {
+   "NON_EXTREMIST": 23
+  },
+  "E2": {
+   "EXTREMIST": 9,
+   "NON_EXTREMIST": 3
+  },
+  "E3": {
+   "NON_EXTREMIST": 13
+  },
+  "E6": {
+   "NON_EXTREMIST": 2
+  },
+  "E7": {
+   "NON_EXTREMIST": 20
+  },
+  "E8": {
+   "NON_EXTREMIST": 5
+  },
+  "NONE": {
+   "NON_EXTREMIST": 53
+  }
+ },
+ "decided_by": {
+  "adjudicated": 6,
+  "both reads": 535
+ },
+ "unusable_posts": {
+  "marked": 105,
+  "labelled_and_appended": 98,
+  "left_unusable": 7
+ },
+ "dataset": {
+  "sha256_before": "d36479e94a39050dc8f16352ecd6935a1097865450f3a0c356ac45c9adb476c9",
+  "sha256_after": "84a08f64341107d26f2173fa2f72cb2ca2083fec0b0df01790db2b07c4dd62c1",
+  "raw_rows_before": 5001,
+  "appended_rows": 98,
+  "appended_row_ids": [
+   "ex_005000",
+   "ex_005097"
+  ],
+  "existing_lines": "unchanged: the file before is a byte prefix of the file after"
+ }
+}
