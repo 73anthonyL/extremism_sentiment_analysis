@@ -42,9 +42,15 @@ python kaggle_job.py fetch <candidate>  # download, ingest, screen, decide
 * A fine-tune of a base encoder takes hours on this Mac (8 GB, shared), so
   they go to Kaggle. `python -m msearch train-local <candidate>` exists for
   small models.
-* Kaggle allows two GPU sessions at a time and a weekly GPU quota, both
-  shared with the notebook reruns. On 2026-12-03 both sessions were in use.
-  Push one job at a time and do not queue behind the notebooks.
+* **GPU jobs are on hold (2026-12-03).** The account's weekly GPU allowance is
+  6 hours (`get_accelerator_quota_statistics`: 21600 s, refresh 2026-12-05
+  00:00 UTC), shared with the paper's notebook reruns, which need more than
+  what is left. The loop pushes no GPU kernel before the refresh unless the
+  author says so, and the paper's notebooks go first after it. Kaggle also
+  allows only two GPU sessions at a time, and a queued kernel holds one.
+  CPU kernels do not count against the allowance.
+* The training file is uploaded: private dataset `esa-model-search-data`
+  (dataset v2, split v2, the loop's folds).
 * The training file holds dataset text and training labels only. Validation
   and test labels stay on this machine.
 * `python kaggle_job.py selftest push --cpu`, then `selftest fetch`, runs the

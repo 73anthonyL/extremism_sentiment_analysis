@@ -7,7 +7,7 @@
     "split_sha256": "67f2f405e594e159a4ad9683a62092ae047a33d03ddeb61870564a7d97e728f9",
     "split_version": "split_v2_keep_v1_extend_70_15_15_seed30"
   },
-  "leader": "tfidf_wordchar_svm",
+  "leader": "emb_mpnet_lr",
   "leaders": [
     {
       "name": "tfidf_word_lr",
@@ -20,9 +20,13 @@
     {
       "name": "tfidf_wordchar_svm",
       "round": 1
+    },
+    {
+      "name": "emb_mpnet_lr",
+      "round": 2
     }
   ],
-  "promotions_this_round": 0,
+  "promotions_this_round": 1,
   "round": 2,
   "rounds_without_promotion": 0,
   "stop_reason": null,
