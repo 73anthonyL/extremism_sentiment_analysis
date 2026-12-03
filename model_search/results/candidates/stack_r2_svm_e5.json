@@ -115,7 +115,7 @@
     "tfidf_wordchar_svm",
     "emb_e5_base_lr"
   ],
-  "status": "leader",
+  "status": "former_leader",
   "validation": {
     "accuracy": 0.869281045751634,
     "balanced_accuracy": 0.8121438807192329,
