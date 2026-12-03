@@ -143,7 +143,10 @@ def feature_settings(names):
 
     settings = []
     for name in names:
-        steps = [step for _, step in loop.load_candidate(name).build(0).steps if isinstance(step, FrozenFeatures)]
+        steps = []
+        for _, step in loop.load_candidate(name).build(0).steps:  # a pipeline step, or a union of them
+            parts = [part for _, part in getattr(step, "transformer_list", [("", step)])]
+            steps.extend(part for part in parts if isinstance(part, FrozenFeatures))
         if not steps:
             raise LoopError(f"{name!r} uses no frozen features")
         for step in steps:

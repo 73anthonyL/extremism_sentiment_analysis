@@ -118,7 +118,7 @@
     "emb_e5_base_lr",
     "feat_dynabench_hate_lr"
   ],
-  "status": "leader",
+  "status": "former_leader",
   "validation": {
     "accuracy": 0.8836601307189542,
     "balanced_accuracy": 0.8540849227199836,
