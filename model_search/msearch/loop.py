@@ -16,10 +16,13 @@ A candidate goes through these stages, each a function here:
 """
 
 import importlib.util
+import json
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 from . import data, evaluate
 from .store import (CANDIDATE_SOURCE_DIR, MAX_ROUNDS, MS_DIR, P_CONFIRM_MIN, P_SCREEN_MIN, STALL_ROUNDS, LoopError,
@@ -47,8 +50,10 @@ def load_candidate(name):
     for field in ("FAMILY", "DESCRIPTION"):
         if not getattr(module, field, None):
             raise LoopError(f"{path.name}: {field} is missing")
-    if hasattr(module, "STACK_OF") == hasattr(module, "build"):
-        raise LoopError(f"{path.name}: define either build(seed) or STACK_OF with build_meta(seed)")
+    kinds = [k for k in ("build", "STACK_OF", "TRAINER_CONFIG") if hasattr(module, k)]
+    if len(kinds) != 1:
+        raise LoopError(f"{path.name}: define exactly one of build(seed), STACK_OF with build_meta(seed), "
+                        "or TRAINER_CONFIG (a fine-tune run by components/transformer_train.py)")
     setattr(module, "SOURCE_SHA256", source_sha256(path))
     return module
 
@@ -84,13 +89,9 @@ def _context(store, allow_other_split=False):
 # ------------------------------------------------------------------ stage 1
 def run_cv(store, name, frame=None):
     """Repeated grouped 5-fold CV on train. Writes the candidate's result with a `cv` block."""
-    candidate = load_candidate(name)
-    store.check_source(name, candidate.SOURCE_SHA256)
-    if store.has_result(name):
-        raise LoopError(f"{name!r} already has a cross-validation result")
-    state = store.state()
-    if state["stopped"]:
-        raise LoopError("the loop has stopped; no further candidate is scored in it")
+    candidate = _unscored(store, name)
+    if hasattr(candidate, "TRAINER_CONFIG"):
+        raise LoopError(f"{name!r} is a fine-tune: run it with `train-local` or the Kaggle job, then `ingest`")
     frame = _context(store) if frame is None else frame
     train = data.part(frame, "train")
     texts, y = train["text"].tolist(), train["label"].to_numpy()
@@ -114,8 +115,23 @@ def run_cv(store, name, frame=None):
             else:
                 model = candidate.build(seed).fit([texts[i] for i in fit_rows], y[fit_rows])
                 oof[r, held_out] = _positive_probability(model, [texts[i] for i in held_out])
-    seconds = time.time() - started
+    return _write_cv_record(store, candidate, train, oof, time.time() - started)
 
+
+def _unscored(store, name):
+    candidate = load_candidate(name)
+    store.check_source(name, candidate.SOURCE_SHA256)
+    if store.has_result(name):
+        raise LoopError(f"{name!r} already has a cross-validation result")
+    if store.state()["stopped"]:
+        raise LoopError("the loop has stopped; no further candidate is scored in it")
+    return candidate
+
+
+def _write_cv_record(store, candidate, train, oof, seconds, extra=None):
+    name, state = candidate.NAME, store.state()
+    texts, y = train["text"].tolist(), train["label"].to_numpy()
+    repeats = oof.shape[0]
     threshold = evaluate.choose_threshold(np.tile(y, repeats), oof.ravel())
     has_identity = evaluate.identity_mask(texts)
     per_repeat = [evaluate.score(y, oof[r], threshold, has_identity) for r in range(repeats)]
@@ -142,8 +158,73 @@ def run_cv(store, name, frame=None):
             "seconds": round(seconds, 1),
         },
     }
+    record.update(extra or {})
     store.write_result(record)
     return record
+
+
+# ------------------------------------------------------- fine-tuned candidates
+def export_training_csv(store, frame=None):
+    """The one file a fine-tune job reads: text, split, fold and group for every row, and the
+    label for training rows only. It holds dataset text, so it is written under external/."""
+    frame = _context(store) if frame is None else frame
+    out = frame[["row_id", "text", "split", "group"]].copy()
+    out["fold"] = -1
+    train_rows = out["split"] == "train"
+    out.loc[train_rows, "fold"] = data.fold_ids(data.part(frame, "train"), repeat=0)
+    out["label"] = frame["label"].where(train_rows).astype("Int64")
+    path = store.private / "kaggle_data" / "model_search_data.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(path, index=False)
+    return path
+
+
+def ingest(store, name, run_dir, frame=None):
+    """Take in a fine-tune job's predictions: score the out-of-fold part, store validation
+    unscored and test sealed. The job's row ids must be exactly the current split's."""
+    candidate = _unscored(store, name)
+    if not hasattr(candidate, "TRAINER_CONFIG"):
+        raise LoopError(f"{name!r} is not a fine-tune candidate")
+    frame = _context(store) if frame is None else frame
+    run_dir = Path(run_dir)
+    log = json.loads((run_dir / "run_log.json").read_text())
+    expected = {**log["config"], **candidate.TRAINER_CONFIG}
+    if log["config"] != expected:
+        raise LoopError(f"{run_dir} was not produced with {name!r}'s TRAINER_CONFIG")
+    from components import transformer_train
+
+    exported = pd.read_csv(export_training_csv(store, frame), dtype={"row_id": str})
+    if log.get("data_fingerprint") != transformer_train.fingerprint(exported):
+        raise LoopError(f"{run_dir} was trained on other data than the current dataset, split and folds")
+    with np.load(run_dir / "predictions.npz", allow_pickle=False) as stored:
+        arrays = {k: stored[k] for k in stored.files}
+    parts = {s: data.part(frame, s) for s in data.SPLITS}
+    for key, split in (("oof", "train"), ("validation", "validation"), ("test", "test")):
+        if arrays[f"{key}_row_ids"].astype(str).tolist() != parts[split]["row_id"].tolist():
+            raise LoopError(f"{run_dir}: the {key} predictions are not for the current {split} rows")
+        if not np.isfinite(arrays[f"{key}_probs"]).all():
+            raise LoopError(f"{run_dir}: the {key} predictions are incomplete")
+    store.save_full(name, parts["validation"]["row_id"].tolist(), arrays["validation_probs"],
+                    parts["test"]["row_id"].tolist(), arrays["test_probs"])
+    extra = {"trainer": {
+        "config": log["config"], "device": log["device"], "torch": log["torch"],
+        "transformers": log["transformers"],
+        "best_epochs": [f["best_epoch"] for f in log["fits"]],
+    }}
+    return _write_cv_record(store, candidate, parts["train"], arrays["oof_probs"][None, :], log["seconds"], extra)
+
+
+def train_local(store, name, frame=None):
+    """Run a fine-tune candidate on this machine, then ingest it."""
+    candidate = _unscored(store, name)
+    if not hasattr(candidate, "TRAINER_CONFIG"):
+        raise LoopError(f"{name!r} is not a fine-tune candidate")
+    frame = _context(store) if frame is None else frame
+    from components import transformer_train
+
+    run_dir = store.private / "trainer_runs" / name
+    transformer_train.run(candidate.TRAINER_CONFIG, export_training_csv(store, frame), run_dir)
+    return ingest(store, name, run_dir, frame)
 
 
 # ------------------------------------------------------------------ stage 2
@@ -155,6 +236,8 @@ def fit_full(store, name, frame=None):
         raise LoopError(f"{name!r} has no cross-validation result yet")
     if store.has_full(name):
         return
+    if hasattr(candidate, "TRAINER_CONFIG"):
+        raise LoopError(f"{name!r}: a fine-tune's validation and test predictions come from `ingest`")
     frame = _context(store) if frame is None else frame
     train, validation, test = (data.part(frame, s) for s in data.SPLITS)
     y = train["label"].to_numpy()

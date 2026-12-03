@@ -4,6 +4,9 @@
     python -m msearch run <candidate> [<candidate> ...]   # cv, then screening and the decision
     python -m msearch cv <candidate>                      # cross-validation only
     python -m msearch advance <candidate>                 # screening and the decision only
+    python -m msearch train-local <candidate>             # a fine-tune candidate, on this machine
+    python -m msearch ingest <candidate> <run folder>     # a fine-tune job's predictions
+    python -m msearch export-data                         # the file a fine-tune job reads
     python -m msearch analyze <candidate> [--against <other>]
     python -m msearch close-round
     python -m msearch leaderboard
@@ -45,6 +48,11 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("run", "cv", "advance"):
         commands.add_parser(name).add_argument("candidates", nargs="+")
+    commands.add_parser("train-local").add_argument("candidate")
+    ingest = commands.add_parser("ingest")
+    ingest.add_argument("candidate")
+    ingest.add_argument("run_dir")
+    commands.add_parser("export-data")
     analyze = commands.add_parser("analyze")
     analyze.add_argument("candidate")
     analyze.add_argument("--against")
@@ -64,6 +72,17 @@ def main(argv=None):
                     record = loop.advance(store, name, frame)
                 print(_line(record), flush=True)
             report.write_leaderboard(store)
+        elif args.command in ("train-local", "ingest"):
+            frame = data.load(allow_other_split=args.smoke)
+            store.check_pin(data.data_pin())
+            if args.command == "train-local":
+                loop.train_local(store, args.candidate, frame)
+            else:
+                loop.ingest(store, args.candidate, args.run_dir, frame)
+            print(_line(loop.advance(store, args.candidate, frame)), flush=True)
+            report.write_leaderboard(store)
+        elif args.command == "export-data":
+            print(loop.export_training_csv(store, data.load(allow_other_split=args.smoke)))
         elif args.command == "analyze":
             frame = data.load(allow_other_split=args.smoke)
             print(json.dumps(report.error_breakdown(store, args.candidate, frame, args.against), indent=2))
