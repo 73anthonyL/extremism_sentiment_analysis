@@ -1,3 +1,5 @@
 # Dev-only additions on top of requirements-lock.txt (see CLAUDE.md).
 # Runs the toolkit's tests: python3 -m pytest tools/tests/ -q
 pytest==9.1.1
+# Lints tools/ for dead code and undefined names: python3 -m ruff check tools
+ruff==0.17.6

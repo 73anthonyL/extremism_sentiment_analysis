@@ -113,6 +113,7 @@ extremism_sentiment_analysis/
 │   ├── validate_results_folder.py
 │   ├── render_tables.py          # regenerates every doc results table
 │   ├── scan_text_leakage.py      # dataset text in committed files
+│   ├── run_checks.py             # every check that reads committed files only, in one command (CI runs it)
 │   ├── model_loaders.py          # restores each notebook's predictor from external weights
 │   ├── curated_examples.py       # explains hand-curated texts with every technique
 │   ├── curated_plots.py          # SHAP waterfalls and beeswarms for those texts
@@ -134,7 +135,8 @@ extremism_sentiment_analysis/
 ├── README.md
 ├── requirements.txt
 ├── requirements-lock.txt
-└── requirements-dev.txt
+├── requirements-dev.txt
+└── requirements-ci.txt       # the pinned subset the CI checks install
 ```
 
 `docs/RESEARCH_PLAN.md` is the working plan for the paper: the four research
@@ -173,6 +175,13 @@ python3 tools/scan_text_leakage.py              # dataset text, hashes, row ids 
 python3 tools/run_manifest.py check --all       # committed vs external assets
 python3 -m pytest tools/tests/ -q               # the toolkit's own tests
 ```
+
+`python3 tools/run_checks.py` runs the checks that read committed files only
+(all of the above except `run_manifest.py check`, which needs the external
+assets, plus `tools/check_claims.py` for the paper draft and a lint of
+`tools/` for unused imports and undefined names) and reports every one that
+fails. It needs `pip install -r requirements-dev.txt`. `.github/workflows/checks.yml` runs the same command on each
+pull request, from the pinned packages in `requirements-ci.txt`.
 
 Notebooks run on Kaggle and are never executed locally, so
 `tools/check_notebook.py` verifies them statically: the section structure,
