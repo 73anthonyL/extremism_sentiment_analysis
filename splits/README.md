@@ -17,6 +17,8 @@ split_v1_stratified_70_15_15_seed30
 
 ## Split policy
 
+The split covers the first 3,000 rows of `data/dataset.csv` (2,999 after cleaning). Rows appended after them are in no split; `tools/split_protocol.py` reads only the first block, so appending rows does not change an assignment.
+
 All model notebooks should use the same split assignments. This makes model comparisons more reliable because each technique is evaluated on the same train, validation, and test examples.
 
 Do not regenerate splits unless the dataset is intentionally revised or a new experimental split version is being created.

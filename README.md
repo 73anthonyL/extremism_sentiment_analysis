@@ -215,7 +215,7 @@ records in `research_loop/` are kept as data.
 
 ## Dataset and fixed splits
 
-The processed dataset is created from `data/dataset.csv` using `notebooks/00_create_dataset_and_splits.ipynb`.
+The processed dataset is created from the first 3,000 rows of `data/dataset.csv` using `notebooks/00_create_dataset_and_splits.ipynb`. The table and every result in this repository describe those rows. Rows 3,001 to 5,001 were labelled later and appended on 2026-12-02; they are in no split and no result uses them (`data/README.md`).
 
 | Item | Value |
 |---|---:|
