@@ -2,11 +2,27 @@
 
 Updated 2026-12-03.
 
-**Status: round 2 closed, round 3 next.** The loop runs on dataset v2 and
-split v2 (merged from `631d0b0d`). Leader after round 2: `stack_r2_svm_e5`
-(a TF-IDF SVM stacked with a frozen e5 sentence-embedding model), 0.8519
-out-of-fold accuracy, 0.8693 on validation. `LEADERBOARD.md` has every
-candidate; `rounds/round_02.md` says why it leads and what round 3 tries.
+**Status: round 3 is open and paused.** Leader: `stack_r2_svm_e5`, 0.8519
+out-of-fold accuracy, 0.8693 on validation (`rounds/round_02.md`).
+
+Round 3 so far: `feat_dynabench_hate_lr` is scored (0.8552 out-of-fold,
+screened out at 71% against the 75% line). The run was then stopped by the
+system for low memory on 2026-12-03, during `feat_hatebert_lr`; nothing was
+left half-written. Still to run in round 3, one at a time to keep memory
+down, and only when the author says the machine is free:
+
+```bash
+python -m msearch run feat_hatebert_lr
+python -m msearch run feat_toxicbert_lr
+python -m msearch run feat_twroberta_large_hate_lr   # the largest: a 355M-parameter encoder
+```
+
+Then stacks that add the frozen-feature members to `tfidf_wordchar_svm` and
+`emb_e5_base_lr`, the round notes, and `close-round`.
+
+Checkpoints must publish safetensors weights: this environment (torch 2.2)
+refuses pickle-format weights. Twitter-RoBERTa-base and BERTweet-base are
+pickle-only, so they can be fine-tuned on Kaggle but not here.
 
 To continue: run the next row of the queue below with
 `python -m msearch run ...`, analyse the leader or the most interesting
