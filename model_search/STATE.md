@@ -2,11 +2,11 @@
 
 Updated 2026-12-03.
 
-**Status: round 1 closed, round 2 next.** The loop runs on dataset v2 and
-split v2 (merged from `631d0b0d`). Leader after round 1: `tfidf_wordchar_svm`,
-0.8335 out-of-fold accuracy, 0.8405 on validation. `LEADERBOARD.md` has every
-candidate; `rounds/round_01.md` says what the leader gets wrong and why round
-2 is what it is.
+**Status: round 2 closed, round 3 next.** The loop runs on dataset v2 and
+split v2 (merged from `631d0b0d`). Leader after round 2: `stack_r2_svm_e5`
+(a TF-IDF SVM stacked with a frozen e5 sentence-embedding model), 0.8519
+out-of-fold accuracy, 0.8693 on validation. `LEADERBOARD.md` has every
+candidate; `rounds/round_02.md` says why it leads and what round 3 tries.
 
 To continue: run the next row of the queue below with
 `python -m msearch run ...`, analyse the leader or the most interesting
@@ -18,14 +18,13 @@ candidate with `python -m msearch analyze`, write `rounds/round_NN.md`, then
 From the literature survey in `rounds/survey.md`, in order of expected gain
 per unit of compute. The candidate files exist; none is scored.
 
-| Round | Candidates | Where |
-|---|---|---|
-| 1 | `tfidf_word_lr`, `tfidf_wordchar_lr`, `tfidf_wordchar_svm`, `nbsvm_word`, `stack_classical` | Mac, minutes |
-| 2 | `emb_bge_small_lr`, `emb_bge_base_lr`, `emb_e5_base_lr`, `emb_gte_base_lr`, `emb_mpnet_lr`, then a stack of the best classical and embedding members | Mac, about a minute each once the encoder is downloaded |
-| 3 | `ft_twitter_roberta`, `ft_bertweet_base`, `ft_roberta_base`, `ft_twitter_roberta_hate` | Kaggle GPU |
-| 4 | Cross-fit stack of classical, embedding and fine-tuned members | Mac |
-| 5 | The best fine-tune with re-initialised top layers, with R-Drop, with more seeds | Kaggle GPU |
-| 6 | Large encoders (`vinai/bertweet-large`) | Kaggle GPU |
+| Round | Candidates | Where | State |
+|---|---|---|---|
+| 1 | Classical TF-IDF models and their stack | Mac | Done |
+| 2 | Five frozen sentence-embedding encoders; stacks with TF-IDF | Mac | Done |
+| 3 | `feat_twroberta_lr`, `feat_twroberta_hate_lr`, `feat_dynabench_hate_lr`, `feat_hatexplain_lr` (frozen features from tweet- and hate-pretrained checkpoints), then stacks that add them | Mac | Next |
+| 4 | One fine-tune on the Mac if a timing run says it fits overnight; otherwise more frozen encoders (large sizes) | Mac | |
+| later | `ft_twitter_roberta`, `ft_bertweet_base`, `ft_roberta_base`, `ft_twitter_roberta_hate`; re-initialised top layers, R-Drop; large encoders | Kaggle GPU, on hold | |
 
 Rounds after 1 are a plan, not a commitment: each round's notes say what the
 previous results suggest and the queue changes with them.

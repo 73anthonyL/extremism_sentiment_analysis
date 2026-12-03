@@ -112,7 +112,7 @@
   },
   "source_sha256": "0b3dc7b77ab52e9ad445f0203281d8deecd220390e84a9aa95db25bbdd2f029f",
   "stack_of": [],
-  "status": "leader",
+  "status": "former_leader",
   "validation": {
     "accuracy": 0.8627450980392157,
     "balanced_accuracy": 0.7916254392848613,
