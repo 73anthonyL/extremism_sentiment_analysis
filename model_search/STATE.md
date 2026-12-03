@@ -2,21 +2,16 @@
 
 Updated 2026-12-03.
 
-**Status: harness built and tested; no candidate scored yet.** Training waits
-for the commit that adopts dataset v2 and split v2 (the author's choice). This
-branch (`research/model-search-loop`) was cut from `839db499`, which is still
-on split v1, so `python -m msearch run ...` refuses here until that commit is
-merged in.
+**Status: round 1 closed, round 2 next.** The loop runs on dataset v2 and
+split v2 (merged from `631d0b0d`). Leader after round 1: `tfidf_wordchar_svm`,
+0.8335 out-of-fold accuracy, 0.8405 on validation. `LEADERBOARD.md` has every
+candidate; `rounds/round_01.md` says what the leader gets wrong and why round
+2 is what it is.
 
-## To start round 1
-
-1. Merge the branch that carries the dataset-v2 commit into this one. Check
-   `python -m msearch duplicates` runs (it loads the data and applies every
-   check) and `python -m pytest tests -q` passes.
-2. Run the classical baselines, which set the first leader:
-   `python -m msearch run tfidf_word_lr tfidf_wordchar_lr tfidf_wordchar_svm nbsvm_word stack_classical`
-3. `python -m msearch analyze <leader>` and write `rounds/round_01.md`.
-4. `python -m msearch close-round`, commit.
+To continue: run the next row of the queue below with
+`python -m msearch run ...`, analyse the leader or the most interesting
+candidate with `python -m msearch analyze`, write `rounds/round_NN.md`, then
+`python -m msearch close-round` and commit.
 
 ## Queue after round 1
 

@@ -1,0 +1,31 @@
+{
+  "data_pin": {
+    "dataset_sha256": "84a08f64341107d26f2173fa2f72cb2ca2083fec0b0df01790db2b07c4dd62c1",
+    "dataset_version": "extremism_dataset_clean_v2",
+    "label_version": "v2",
+    "labels_sha256": "36bc416a1a2ba44681c6c0389f75b4512f6b463e19225db2e98c4854d00cfa27",
+    "split_sha256": "67f2f405e594e159a4ad9683a62092ae047a33d03ddeb61870564a7d97e728f9",
+    "split_version": "split_v2_keep_v1_extend_70_15_15_seed30"
+  },
+  "leader": "tfidf_wordchar_svm",
+  "leaders": [
+    {
+      "name": "tfidf_word_lr",
+      "round": 1
+    },
+    {
+      "name": "tfidf_wordchar_lr",
+      "round": 1
+    },
+    {
+      "name": "tfidf_wordchar_svm",
+      "round": 1
+    }
+  ],
+  "promotions_this_round": 0,
+  "round": 2,
+  "rounds_without_promotion": 0,
+  "stop_reason": null,
+  "stopped": false,
+  "test_unsealed": false
+}
