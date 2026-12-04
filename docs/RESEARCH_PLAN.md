@@ -43,8 +43,8 @@ Three framing rules follow from this and are non-negotiable in the prose:
 2. Labels are post-level and features are text-only. We detect extremist
    content in a post. We do not detect accounts, intent, or radicalisation
    over time, and the paper says so as a limitation.
-3. A higher accuracy is not a better model. The 450-row test split needs
-   about 14 rows of difference for McNemar significance. "Better" and
+3. A higher accuracy is not a better model. The 765-row test split needs
+   about 19 rows of difference for McNemar significance. "Better" and
    "outperforms" are reserved for gaps that clear that floor.
 
 ## 2. Research questions
@@ -152,9 +152,9 @@ of the runs being compared.
 that mention an identity term higher than on those that do not?
 
 *Hypothesis.* Yes for every model, and the ratio is largest for the models
-whose RQ2 share on identity terms is largest. Notebook 11 already shows a
-ratio of 4.2 (0.119 versus 0.028, Fisher exact p = 0.006, 67 posts with
-identity terms among 280 negatives).
+whose RQ2 share on identity terms is largest. When this was written,
+notebook 11 showed a ratio of 4.2 on dataset v1 (0.119 versus 0.028, Fisher
+exact p = 0.006, 67 posts with identity terms among 280 negatives).
 
 *Artifact.* The probability artifact plus the locked threshold, read by
 `tools/identity_fpr.py`, which writes `identity_fpr_test.json`, the per-term
@@ -178,172 +178,183 @@ Techniques in the controlled comparison and what each one has today.
 
 | Technique | Result folder | Probability artifact | Attribution run | Coefficients | RQ2 | RQ3 | RQ4 |
 |---|---|---|---|---|---|---|---|
-| `01_LOG-REG_TF-IDF` | yes, derived | yes | 2 whole-model | yes, check PASS | **yes** | **yes** | **yes** |
+| `01_LOG-REG_TF-IDF` | yes, derived | yes | 2 whole-model | yes, check PASS on the test run (the gate); validation run below the bar | **yes** | **yes** | **yes** |
 | `02_LIN-SVM_TF-IDF` | yes, derived | yes | 2 whole-model | n/a | **yes** | **yes** | **yes** |
 | `03_SLP_TF-IDF` | yes, derived | yes | 2 whole-model | n/a | **yes** | **yes** | **yes** |
 | `04_CHAR-TF-IDF_LIN-SVM` | yes, derived | yes | 2 whole-model | n/a | **yes** | **yes** | **yes** |
 | `05_WORD-CHAR-TF-IDF_LIN-SVM` | yes, derived | yes | 2 whole-model | n/a | **yes** | **yes** | **yes** |
-| `06_FASTTEXT-EMB_LOG-REG` | yes, derived | yes | 2 whole-model | yes, check FAIL (calibration point) | **yes** | **yes** | **yes** |
+| `06_FASTTEXT-EMB_LOG-REG` | yes, derived | yes | 2 whole-model | yes, check PASS (calibration point) | **yes** | **yes** | **yes** |
 | `07_TWITTER-ROBERTA_FINE-TUNE` | yes, derived | yes | 2 whole-model | n/a | **yes** | **yes** | **yes** |
 | `11_MULTI-CHECKPOINT_LOGIT-POOL` | yes, derived | yes | 2 whole-model + 4 member (test) | n/a | **yes** | **yes** | **yes** |
+| `12_ROBERTA-BASE_FINE-TUNE` | yes, derived | yes | 2 whole-model | n/a | **yes** | **yes** | **yes** |
 
-Every result folder is now derived from a committed probability artifact
+Every result folder is derived from a committed probability artifact
 (`provenance: derived_from_probs`, `recomputable: true`), from the Kaggle
-reruns of 2026-10-08. The notebook 00 rerun reproduced the frozen split and
-the committed mirror is byte-identical. RQ2 and RQ3 are "yes" since the
-WP3 lexicon freeze (2026-11-04) and the re-run of the categorisation tools;
-RQ3's pretraining-lineage contrast still waits for notebook 12.
+runs on dataset v2 of 2026-12-03 (the dataset v1 results are at tag
+`results-labels-v1`). The notebook 00 run reproduced split v2 and verified
+it against the committed mirror. RQ2 to RQ4 use the lexicons frozen at WP3
+(2026-11-04). RQ3's pretraining-lineage contrast has its control: notebook
+12 ran for the first time on dataset v2.
 
 Other facts that shape the order of work:
 
-* **The RQ1 significance table exists** (2026-10-28). `tools/mcnemar_pairs.py`
-  reads the eight test artifacts and locked thresholds. Seven of 28 pairs
-  clear Holm-corrected significance: the ensemble (11) against every
-  classical technique, and 07 against 04. No classical-versus-classical
-  gap clears it, and neither does 07 versus 11 (9 rows). Twelve of the 450
-  test posts are wrong for all eight techniques, eleven of them extremist
-  posts; shared errors are mostly false negatives, while false positives
-  are mostly made by one or two techniques.
-* **Cross-technique word agreement exists** (2026-10-28).
+* **The RQ1 significance table exists** (dataset v2, 2026-12-03).
+  `tools/mcnemar_pairs.py` reads the nine test artifacts and locked
+  thresholds. 11 of 36 pairs clear Holm-corrected significance: the
+  ensemble (11) against every classical technique, 07 against 01, 03 and
+  06, and 12 against 03 and 06. No classical-versus-classical gap clears
+  it, and the three transformer techniques are not resolved from one
+  another (07 versus 11: 17 rows, Holm p 0.35; 11 versus 12: 22 rows, Holm
+  p 0.15; 07 versus 12: 5 rows). 21 of the 765 test posts are wrong for all
+  nine techniques, 17 of them extremist posts, and 522 are right for all
+  nine. Before correction the smallest gap that reaches p < 0.05 is 17 rows
+  and the largest that does not is 19, so "about 19 rows" is the working
+  floor on this split.
+* **Cross-technique word agreement exists** (dataset v2, 2026-12-03).
   `tools/word_agreement.py` compares the committed whole-model test tables
   word by word, with no lexicon. Three words are in every technique's
-  top-50 by positive attribution (a racial slur, kill, genocide), and 73 of
-  the 168 words in any top-50 belong to one technique only. The word
-  TF-IDF models agree with each other (Spearman 0.90, top-50 Jaccard 0.67)
-  and the two transformers with each other (0.76, 0.54); across families
-  agreement is 0.2 to 0.3. On their own runs, 56% (07) and 52% (11) of the
-  transformers' top-50 positive words occur in a single explained post,
-  against 22 to 40% for the classical models, but on 200 versus 450 posts.
-  On the same 200 test posts (`rq2_same_post_support.csv`) the classical
-  shares rise to 32 to 52%: char TF-IDF (04) reaches 52% and FastText (06)
-  48%, while the word TF-IDF models (01, 02, 03, 05) stay 12 to 24 points
-  below 07. Under a post-level bootstrap the single-post share is a
-  replicate spread, not an interval: resampling shifts it upward and the
-  point for 01 falls outside its own spread (`rq2_bootstrap_same_post.csv`).
-  On paired draws 07's excess over the word TF-IDF models has a lower bound
-  of only 0.02 to 0.04, and its difference from 04 spans -0.10 to 0.14. The
-  comparison stays descriptive.
-* **The identity counterfactual exists** (WP7, 2026-11-04).
-  `tools/identity_counterfactual.py` re-scores the 150 test posts that
-  contain an identity-lexicon match (67 non-extremist, 83 extremist) with
-  the matches removed, using each technique's restored predictor at its
-  locked threshold. On the original texts every restored predictor matches
-  its committed test probabilities to within 0.0016. On the 67
-  non-extremist posts, removal lowers p(extremist) for 7 of 8 techniques
-  (Holm-adjusted Wilcoxon p <= 0.0014). 03_SLP_TF-IDF shows no detectable
-  shift (mean delta +0.001, Wilcoxon p = 0.48), which is not evidence that
-  the effect is absent. For 07 and 11 the mean shift is 0.099 and 0.095 but
-  the median is 0.001 and 0.003, so the shift sits in a minority of posts.
-  Removal clears 7 of 9 original false positives for 07 and 7 of 8 for 11,
-  against 0 to 5 of 5 to 11 for the classical techniques. These counts are
-  small, no false-positive flip test survives Holm over the 32 rows
-  (smallest 0.33), and they are descriptive, not a ranking. On the 83
-  extremist posts the same edit unflags 15 of 71 flagged posts for 07 and
-  22 of 74 for 11 (Holm-adjusted McNemar p = 0.016 and 1.5e-5); no
-  classical drop survives Holm. Removal therefore trades false positives for
-  recall. Substitution with a control panel is the stricter control: there
-  the recall loss is Holm-significant for 01, 04, 05 and 06 and not for 07
-  or 11, so the classical models weight the identity term itself as
-  evidence of extremism, while the transformers' removal effect may partly
-  reflect deleting a noun rather than the term specifically. The
-  per-model counts, the panel and the limits are under WP7. On the 59
-  extremist posts that keep an unambiguous identity match, only the 11 drop
-  stays Holm-significant (see the sensitivity bullet below).
-* **The SHAP attributions pass a deletion test** (2026-11-04).
+  top-50 by positive attribution ("muslims", "muslim" and the hashtag
+  "deportthemall"), six more are in eight of the nine lists, and 75 of the
+  168 words in any top-50 belong to one technique only. 01 and 02 agree
+  closely (Spearman 0.93, top-50 Jaccard 0.67) and the transformers
+  moderately (07 with 11 0.69; 12 with them 0.49 and 0.57); across families
+  agreement is 0.2 to 0.3. On their own runs, 60% (07), 70% (11) and 74%
+  (12) of the transformers' top-50 positive words occur in a single
+  explained post, against 16 to 34% for the classical models, but on 200
+  versus 765 posts. On the same 200 test posts
+  (`rq2_same_post_support.csv`) the classical shares rise to 34 to 48% and
+  stay below every transformer's. Under a post-level bootstrap the
+  single-post share is a replicate spread, not an interval
+  (`rq2_bootstrap_same_post.csv`). On paired draws 07's excess over 01, 02
+  and 05 has lower bounds of 0.14, 0.10 and 0.02, and its difference from 04
+  spans 0.00 to 0.20. The comparison stays descriptive.
+* **The identity counterfactual exists** (WP7; dataset v2, 2026-12-04).
+  `tools/identity_counterfactual.py` re-scores the 257 test posts that contain
+  an identity-lexicon match (135 non-extremist, 122 extremist) with the
+  matches removed, using each technique's restored predictor at its locked
+  threshold. On the original texts every restored predictor matches its
+  committed test probabilities to within 0.0066. On the 135 non-extremist
+  posts, removal lowers p(extremist) for all nine techniques (Holm-adjusted
+  Wilcoxon p <= 2.7e-10 over the 36 rows). For 07 and 11 the mean shift is
+  0.120 and 0.104 but the median is 0.008 and 0.014, so the shift sits in a
+  minority of posts; 12's mean is 0.166 and its median 0.080. Removal clears
+  18 of 22 original false positives for 07, 11 of 13 for 11 and 20 of 28 for
+  12 (Holm-adjusted McNemar p = 0.0060, 0.013 and 4.2e-4), against 6 to 10 of
+  11 to 31 for the classical techniques, none of whose flip tests survives
+  Holm (smallest 0.070). On the 122 extremist posts the same edit unflags 32
+  of 100 flagged posts for 07, 44 of 99 for 11 and 49 of 105 for 12, and 17 to
+  24 for the classical techniques; every technique's loss survives Holm
+  (largest p 0.0026). Removal therefore trades false positives for recall.
+  Substitution with a control panel is the stricter control, and on dataset v2
+  it reproduces removal for every technique: p(extremist) falls on the
+  non-extremist posts for all nine (Holm p <= 5.3e-6), and every technique
+  loses flagged extremist posts (Holm-adjusted McNemar p <= 0.0044). So for
+  all nine techniques the identity term itself behaves as evidence of
+  extremism. On dataset v1 substitution did not reproduce the transformers'
+  removal effect, and the authors adopted a cautious reading on that basis
+  (`docs/DECISIONS_NEEDED.md`, decision 5); that reading has not yet been
+  confirmed against the dataset v2 result (section 7). The per-model counts,
+  the panel and the limits are under WP7.
+* **The SHAP attributions pass a deletion test** (dataset v2, 2026-12-04).
   `tools/faithfulness.py` deletes each test post's top-k words by positive
   attribution toward extremist (k = 1, 3, 5, 10) and compares the drop in
   p(extremist) with deleting as many random words (5 seeds), using each
   restored predictor at its locked threshold (largest difference from the
-  committed probabilities 1.9e-3). On the 196 to 200 test posts every
-  technique explained, top-k deletion lowers p(extremist) more than random
-  deletion for all eight techniques at every k (Holm-adjusted Wilcoxon p <=
-  7.6e-21 over the 32 rows). Deletion recovers 0.46 to 0.80 of the summed
-  SHAP of the deleted words. For 07 and 11 the effect sits in the flagged
-  posts. Their median paired difference is 0.001 to 0.010 and 0.005 to
-  0.024, against 0.034 to 0.177 for 01, 02 and 04 to 06. On flagged posts at
-  k = 1 their margin over random is 0.231 and 0.204, against 0.016 to 0.091
-  for the classical techniques. No cross-technique test was run, so these
-  differences are descriptive. The test shows that SHAP finds the words the
-  models need, not that the models are right to need them
-  (`rq2_faithfulness.csv`).
+  committed probabilities 0.0066). The comparison is on the 200 test posts
+  every technique explained; a post in which a technique gives no word a
+  positive attribution is left out for that technique, which leaves 194 to 200
+  posts per technique. Top-k deletion lowers p(extremist) more than random
+  deletion for all nine techniques at every k (Holm-adjusted Wilcoxon p <=
+  8.9e-17 over the 36 rows). Deletion recovers 0.44 to 0.80 of the summed SHAP
+  of the deleted words. For the transformers the effect sits in the flagged
+  posts. Their median paired difference is 0.002 to 0.011 (07), 0.005 to 0.008
+  (11) and 0.011 to 0.061 (12), against 0.019 to 0.158 for the classical
+  techniques. On flagged posts at k = 1 their margin over random is 0.198,
+  0.206 and 0.177, against 0.022 to 0.104 for the classical techniques. No
+  cross-technique test was run, so these differences are descriptive. The test
+  shows that SHAP finds the words the models need, not that the models are
+  right to need them (`rq2_faithfulness.csv`).
   On the validation split's whole-model run
-  (`rq2_faithfulness_validation.csv`; 195 to 200 shared posts, every
-  predictor verified against its validation artifact at the locked
-  threshold, Holm over the 32 shared validation rows) the result replicates:
-  all eight techniques lose more probability with their top-k words than
-  with random words at every k (Holm p <= 2.6e-25), and for 07 and 11 the
-  margin again sits in the flagged posts (flagged margin about twice the
-  all-post margin; median paired difference 0.002 to 0.055). Validation is
-  not the test split, so this spends nothing of the test budget.
-* **RQ4 and WP7 are robust to ambiguous identity words, except for 07's
-  significance** (2026-11-04). `tools/identity_sensitivity.py` sets aside 13
-  ambiguous lexicon entries (white, black, man, men, boy, boys, girl, girls,
-  english, native, trans, asylum, indian); the lexicon is unchanged.
-  Excluding the 14 non-extremist and 24 extremist test posts whose only
-  matches are those words, every FPR ratio stays above 1 (1.61 to 5.02, 53
-  identity-term negatives). The same three techniques have Fisher p < 0.05
-  (04 0.031, 05 0.017, 11 0.0056). 03 falls to 1.61 (p = 0.49) and 06 to
-  1.83 (p = 0.33); at this n that is not evidence that the effect is absent.
-  On the 59 extremist posts that keep an unambiguous match, removal unflags
-  15 of 51 flagged posts for 11 (Holm p = 0.002 over 32 rows) and 10 of 48
-  for 07 (raw p = 0.012, Holm p = 0.33). 07's rate, about 21%, equals its
-  full-population rate (15 of 71); with fewer discordant pairs the test
-  loses power. 07's result is therefore the same effect size, not
-  significant at the reduced n. Removing only the unambiguous matches
-  unflags 11 of 51 for 11 (Holm p = 0.030) and 6 of 48 for 07. Only 11's
-  recall loss is Holm-significant under every family tried. No non-extremist
-  flip survives Holm (`rq4_identity_fpr_sensitivity.csv`,
+  (`rq2_faithfulness_validation.csv`; 190 to 200 shared posts per technique,
+  every predictor verified against its validation artifact at the locked
+  threshold, Holm over the 36 shared validation rows) the result replicates:
+  all nine techniques lose more probability with their top-k words than with
+  random words at every k (Holm p <= 2.8e-24), and for the transformers the
+  margin again sits in the flagged posts (flagged margin two to three and a
+  half times the all-post margin; median paired difference 0.003 to 0.037).
+  Validation is not the test split, so this spends nothing of the test budget.
+* **RQ4 and WP7 are robust to ambiguous identity words** (dataset v2,
+  2026-12-04). `tools/identity_sensitivity.py` sets aside 13 ambiguous lexicon
+  entries (white, black, man, men, boy, boys, girl, girls, english, native,
+  trans, asylum, indian); the lexicon is unchanged. Excluding the 39
+  non-extremist and 33 extremist test posts whose only matches are those words
+  raises every FPR ratio (2.80 to 12.51, 96 identity-term negatives), and
+  every Fisher p is at most 1.3e-4. On the 89 extremist posts that keep an
+  unambiguous match, removal unflags 36 of 72 flagged posts for 11, 39 of 77
+  for 12 and 25 of 73 for 07, and 12 to 17 for the classical techniques; every
+  technique's loss survives Holm (largest p 0.011 over the 36 rows). Removing
+  only the unambiguous matches unflags 29, 29 and 21 of the same flagged
+  posts, and the loss survives Holm for every technique except 06 (0.066). On
+  the 96 non-extremist posts the cleared false positives survive Holm for 12
+  (0.0039) and 11 (0.039), and not for 07 (0.067) or any classical technique
+  (0.16 to 0.34). On dataset v1 only 11's recall loss was Holm-significant on
+  the unambiguous posts (`rq4_identity_fpr_sensitivity.csv`,
   `rq4_identity_counterfactual_sensitivity.csv`).
-* **The RQ2-to-RQ4 relation is computed** (WP5, 2026-11-04; re-run on the frozen WP3
-  lexicons, which leave it unchanged: the slur list does not enter it). `tools/rq2_rq4_relation.py` ranks the eight
-  techniques by test identity-term share of positive mass and by RQ4 FPR
-  ratio: Spearman 0.83 (exact permutation p = 0.017; |rho| >= 0.73 is needed
-  for p <= 0.05; leave-one-out 0.74 to 0.95). Under section 5 this is
-  descriptive at n = 8. It does not show that identity reliance goes with
-  identity-term false positives. Identity share against FPR on identity-term
-  negatives is -0.22, and the ratio ordering follows low FPR on the other
-  negatives (05: 4 of 213, 11: 6 of 213). The WP7 removal shift shows no
-  relation to the ratio (rho 0.06). Among the six classical techniques the
-  correlation is 0.60 (p = 0.24). The ranking is unstable under resampling.
-  Resampling explained posts for the shares and test rows for the FPR ratios
-  (`rq2_rq4_bootstrap_relation.csv`, 2000 replicates) gives a replicate
-  median of 0.48 against the point 0.83; rho is positive in about 90% of
-  replicates and below the point in 94%, with replicates spread from -0.29
-  to 0.89. The instability comes mainly from the FPR ratios: resampling test
-  rows alone gives a median of 0.43, posts alone 0.80. Each ratio rests on 4
-  to 18 false positives, and only 04 [1.06, 6.37] and 11 [1.40, 16.1] keep
-  their ratio above 1 across 95% of replicates. Resampling noisy ratios also
-  pulls a rank correlation toward zero, so these figures describe how
-  fragile the ordering is, not a confidence interval for rho. The relation
-  stays descriptive at n = 8.
+* **The RQ2-to-RQ4 relation is computed** (WP5; dataset v2, 2026-12-03).
+  `tools/rq2_rq4_relation.py` ranks the nine techniques by test
+  identity-term share of positive mass and by RQ4 FPR ratio: Spearman 0.45
+  (exact permutation p = 0.22; |rho| >= 0.69 is needed for p <= 0.05;
+  leave-one-out 0.22 to 0.67). Under section 5 this is descriptive at
+  n = 9, and it does not show that identity reliance goes with
+  identity-term false positives: identity share against FPR on
+  identity-term negatives is -0.08, and against FPR on the other negatives
+  -0.24. Among the six classical techniques the correlation is 0.49
+  (p = 0.36). Resampling explained posts for the shares and test rows for
+  the FPR ratios (`rq2_rq4_bootstrap_relation.csv`, 2000 replicates) gives
+  a replicate median of 0.37, with replicates spread from -0.06 to 0.77.
+  Resampling noisy ratios pulls a rank correlation toward zero, so these
+  figures describe how fragile the ordering is, not a confidence interval
+  for rho. On dataset v1 the same correlation was 0.83 at n = 8; it did not
+  survive the larger split. The WP7 mean removal shift against the FPR
+  ratio gives 0.31 (p = 0.42). The share of posts whose p(extremist) falls
+  under removal gives 0.74 (p = 0.026): the one row above 0.69, and one of
+  several uncorrected sensitivity rows. Identity share against the mean
+  removal shift gives 0.72 (p = 0.037, descriptive).
 * **Transformer attributions agree less across post samples.** On the same
   200 posts, the test-versus-validation Spearman of mean absolute
-  attribution is 0.43 (07) and 0.49 (11), against 0.62 to 0.74 for the
-  classical techniques (`rq3_same_post_split_agreement.csv`). A post-level
-  bootstrap that resamples each split's posts independently
-  (`rq3_bootstrap_split_agreement.csv`) gives 07 0.43 [0.34, 0.48] and 11
-  0.49 [0.41, 0.54]; FastText gives 0.62 [0.57, 0.68] and the other
-  classical techniques 0.69 to 0.74, each with a lower bound of at least
-  0.63. On paired draws (`rq2_rq3_bootstrap_paired_differences.csv`) every
-  transformer-minus-classical difference has an interval that excludes zero
-  (07: upper bound <= -0.13; 11: <= -0.08); 07 and 11 do not separate from
-  each other (-0.06 [-0.13, 0.005]). This is descriptive: it covers post
-  sampling only, not the SHAP seed or another split, and it is not the
+  attribution is 0.33 (07), 0.38 (11) and 0.42 (12), against 0.66 to 0.74
+  for the classical techniques (`rq3_same_post_split_agreement.csv`). A
+  post-level bootstrap that resamples each split's posts independently
+  (`rq3_bootstrap_split_agreement.csv`) gives 07 0.33 [0.28, 0.42], 11
+  0.38 [0.32, 0.47] and 12 0.42 [0.35, 0.49]; every classical technique has
+  a lower bound of at least 0.59. On paired draws
+  (`rq2_rq3_bootstrap_paired_differences.csv`) every difference of 07 or 11
+  from a classical technique has an interval that excludes zero (07: upper
+  bound <= -0.21; 11: <= -0.17), and the three transformers do not separate
+  from one another (07 minus 11 -0.06 [-0.11, 0.02]; 07 minus 12
+  [-0.14, 0.01]; 11 minus 12 [-0.10, 0.05]). This is descriptive: it covers
+  post sampling only, not the SHAP seed or another split, and it is not the
   section 5 difference criterion. Lower agreement may reflect attributions
   that depend on context, which a word-level mean over different posts reads
   as instability, rather than less reliable explanations. Top-50 Jaccard by
-  absolute attribution (07 0.18, 11 0.22, 06 0.19; the others 0.32 to 0.47)
-  is a replicate spread under the bootstrap and does not separate the
-  transformers from 06 or 04.
+  absolute attribution (07 0.19, 11 0.21, 12 0.16, 06 0.19; the others 0.25
+  to 0.37) is a replicate spread under the bootstrap and does not separate
+  the transformers from 06. These comparisons use validation runs, which the
+  pipeline check does not cover (RQ2 amendment, 2026-12-03).
 * **Identity shares carry more post-sampling spread than the two runs
-  show.** Post-level bootstrap SDs of the identity share
-  (`rq2_bootstrap_category_shares.csv`) are 0.016 to 0.036, against 0.002 to
-  0.023 across the two runs in `rq3_stability.csv`. On the common posts,
-  paired draws put 11 (0.17 [0.11, 0.24]) above 01, 02, 03 and 06 but not
-  above 04 or 05; 07 (0.07 [0.04, 0.17]) does not separate from any
-  classical technique. These intervals cover post sampling only and do not
-  replace the section 5 rule; whether section 5 should use them is an author
-  decision.
+  show, for the classical techniques.** Their post-level bootstrap SDs of
+  the identity share (`rq2_bootstrap_category_shares.csv`) are 0.023 to
+  0.056, against 0.001 to 0.040 across the two runs in `rq3_stability.csv`;
+  for the three transformers the two are of the same size (0.055 to 0.060
+  against 0.030 to 0.068). On the common posts, paired draws put 07 above
+  01 and 03, and 11 above 03 and below 05; every other difference of 07 or
+  11 from a classical technique includes zero. 07 and 11 do not differ from
+  each other (0.02 [-0.05, 0.14]) and both are below the general-domain
+  control 12 (07: -0.16 [-0.23, -0.02]; 11: -0.18 [-0.27, -0.07]), the
+  opposite of the RQ3 hypothesis, on one seed per side. These intervals
+  cover post sampling only and do not replace the section 5 rule, which
+  stays the primary criterion (author decision; the paper says which
+  differences pass both).
 * **The framework has one entry point** (WP8, 2026-11-04).
   `tools/audit.py` checks a technique against the contract
   (`check-contract`), runs the documented tool chain in order and stops at
@@ -352,15 +363,14 @@ Other facts that shape the order of work:
   `01_LOG-REG_TF-IDF` against the committed state reproduces every committed
   table, coefficient check and card byte for byte, so the chain is
   deterministic. The coefficient checks cover every whole-model run of 01
-  and 06 (test and validation, four files); each now also records the
-  Spearman over words with support >= 2 as a diagnostic (01: 0.932 / 0.939,
-  06: 0.873 / 0.864), with the preregistered pass rule unchanged, so 01
-  passes and 06 stays the WP2 calibration point. A FAIL on the anchor 01
-  stops the chain; a FAIL on any other technique is recorded on its card,
+  and 06 (test and validation, four files); each also records the
+  Spearman over words with support >= 2 as a diagnostic (dataset v2: 01
+  0.898 / 0.885, 06 0.933 / 0.931), with the preregistered pass rule
+  unchanged. A FAIL on the anchor 01's test run stops the chain; a FAIL on any other technique is recorded on its card,
   whose RQ2 section then rules out a cross-model claim on its words. A
   technique with `in_comparison: false` gets its own Holm family and is kept
   out of the comparison tables and the rendered docs, so auditing a new
-  classifier leaves the eight-technique results unchanged. The user guide
+  classifier leaves the nine-technique results unchanged. The user guide
   is `docs/FRAMEWORK.md`. The chain now also runs the ambiguous-term
   sensitivity, the lexicon-gap candidates, the same-post tables and the
   RQ2-RQ4 relation, and, with `--with-perturbation`, the two counterfactuals
@@ -380,49 +390,66 @@ Other facts that shape the order of work:
   small notebook edit if RQ3 prose needs it. Before priming, no notebook
   used SHAP for a committed artifact (07, 08, 10 and 11 computed
   gradient-times-embedding at subword level).
-* **The SHAP pipeline is validated** (WP2). On notebook 01 the test run
-  reaches Spearman 0.873 and the validation run 0.865 against the
-  coefficients, with top-50 sign agreement 1.00 on both. Notebook 06 reaches
-  Spearman 0.745 and sign agreement 1.00, below the 0.80 bar as expected
-  for coefficients over embedding dimensions; it is recorded as the
-  calibration point, not a failure.
-* **External assets are recorded** (2026-11-06). Each technique's
-  `external/<TECHNIQUE>/` folder (weights, tokenizers, logs, per-post
-  predictions and attributions; 6.2 GB for 11) is in a private Kaggle
-  Dataset, `anthony73/esa-<NN>-<technique>-external` (v1), and every file is
-  listed in the technique's `run_manifest.json` with its sha256. The local
-  weights of 06, 07 and 11 were removed after a hash-checked download.
-  `tools/run_manifest.py fetch` restores a folder from its manifest and
-  keeps a file only if its hash matches. 07 restored this way reproduces its
-  committed test probabilities on all 450 posts (largest difference 0.0053
-  on MPS, tolerance 0.01). The datasets are private, so a reader outside the
-  author team cannot fetch them; making them public is an author decision.
+* **The SHAP pipeline check passes on the gate run** (WP2; dataset v2,
+  2026-12-03). On notebook 01 the test run reaches Spearman 0.801 against
+  the coefficients and passes; the validation run reaches 0.775 and does
+  not; top-50 sign agreement is 1.00 on both. Under the RQ2 amendment of
+  2026-12-03 the gate is the anchor's test run, the validation miss is
+  printed on every report card, and comparisons that use validation runs
+  are reported as not covered by the check. `tools/exact_contributions.py`
+  compares SHAP with the model's exact per-word contributions post by post
+  (median within-post Spearman 0.946 on test, 0.939 on validation): the
+  explainer follows the model equally closely on both splits, and the miss
+  is confined to weakly weighted words. Notebook 06, the calibration
+  point, reaches 0.890 and 0.882 with sign agreement 1.00 and passes on
+  both runs.
+* **External assets are recorded** (dataset v2, 2026-12-03). Each
+  technique's `external/<TECHNIQUE>/` folder (weights, tokenizers, logs,
+  per-post predictions and attributions; 6.2 GB for 11) is in a private
+  Kaggle Dataset, `anthony73/esa-<NN>-<technique>-external` (version 2 for
+  01 to 07 and 11, version 1 for 12; version 1 of the first eight holds the
+  dataset v1 files), and every file is listed in the technique's
+  `run_manifest.json` with its sha256. `tools/run_manifest.py fetch`
+  restores a folder from its manifest and keeps a file only if its hash
+  matches. The restored predictors reproduce their committed test
+  probabilities within the 0.01 tolerance (largest difference across the
+  perturbation stages 0.0066 for 07, 0.0021 for 12 and 0.0013 for 11,
+  below 1e-6 for the six classical techniques). The identity edits (WP7,
+  WP7b) of 01 to 07 and 12 were scored on the local CPU. The deletion
+  tests of all nine techniques and every perturbation stage of 11 were
+  scored with the committed tools in a Kaggle GPU session (2026-12-04),
+  after a first attempt on Kaggle's CPU reached the 12-hour session limit
+  before 11 finished. The datasets
+  are private, so a reader outside the author team cannot fetch them;
+  making them public is an author decision.
 * **Every notebook follows the primed template** (WP0). Each loads
-  `tools/notebook_kit.py` and passes `tools/check_notebook.py`. 00 to 07 and
-  11 carry their Kaggle outputs. 08 to 10 are empty (closed lines). 12 is
-  primed and not yet run. The earlier outputs, which contained text, are at
-  tag `notebooks-pre-priming`.
-* **Notebook 11 already fine-tunes the lineages RQ3 needs.** Its admitted
+  `tools/notebook_kit.py` and passes `tools/check_notebook.py`. 00 to 07,
+  11, 12 and 14 carry their Kaggle outputs from the dataset v2 runs. 08 to
+  10 are empty (closed lines). 13 (WP9) is primed and its results are
+  added separately. The earliest outputs,
+  which contained text, are at tag `notebooks-pre-priming`.
+* **The lineages RQ3 needs are all fine-tuned.** Notebook 11's admitted
   members are `cardiffnlp/twitter-roberta-base-hate-latest`,
   `cardiffnlp/twitter-roberta-large-hate-latest`,
   `facebook/roberta-hate-speech-dynabench-r4-target`, and `GroNLP/hateBERT`;
   `microsoft/deberta-v3-base` was excluded by the prespecified 0.84
-  validation floor. Per-member attribution runs from notebook 11 cover the
-  hate-speech and Twitter lineages. The plain RoBERTa control is written but
-  not run. `notebooks/12_ROBERTA-BASE_FINE-TUNE.ipynb` uses 07's recipe with
-  only the checkpoint changed; its head starts from the seed, while 07's
-  checkpoint brings a pretrained two-class head. It passes
-  `check_notebook.py --primed` and has no result folder yet. Adding it grows
-  the RQ1 Holm family from 28 to 36 pairs. 01 vs 11 (Holm p 0.049 now) stays
-  significant only if all eight new pairs are themselves Holm-significant
-  (with equal raw p, below about 0.0017). Otherwise it rises to at most
-  0.067 and the significant count falls from 7 to 6.
+  validation floor (0.8157 on dataset v2). Per-member attribution runs
+  from notebook 11 cover the hate-speech and Twitter lineages. The plain
+  RoBERTa control, `notebooks/12_ROBERTA-BASE_FINE-TUNE.ipynb`, ran on
+  dataset v2: 07's recipe with only the checkpoint changed (its head starts
+  from the seed, while 07's checkpoint brings a pretrained two-class head).
+  It is in the comparison, so the RQ1 Holm family is 36 pairs. Its identity
+  share of positive mass is above 07's (0.558 against 0.396), a difference
+  that passes the section 5 rule and the paired bootstrap check; the
+  hypothesis expected the opposite.
 * **The lexicons are frozen** (WP3, 2026-11-04). `data/lexicons/slurs.txt`
   holds 58 HurtLex entries (ethnic and sexual-orientation slurs,
   conservative level); the identity list is unchanged (`aliens` was added at
-  the freeze and dropped on 2026-11-05, see section 7). Every test top-50
-  list except 03's now holds one slur (the same racial slur, two explained
-  posts), at most 0.026 of positive mass, so the slur-versus-identity
+  the freeze and dropped on 2026-11-05, see section 7). On dataset v2, seven
+  of the nine test top-50 lists hold one racial slur, in one or both of two
+  forms, with a positive mean attribution (each from at most 3 explained
+  posts), at most 0.033 of positive mass; the slur entries in the lists of
+  03 and 06 have a negative mean attribution. The slur-versus-identity
   distinction is measurable but thin.
 * **`tools/scan_text_leakage.py` passes.** The outputs that contained dataset
   text, hashes and row ids were cleared by priming, and the scanner now also
@@ -620,7 +647,7 @@ Notebook 07 keeps gradient-times-embedding as a supplementary comparison,
 aggregated to words and written to external storage, because the paper's
 comparison must use one attribution method everywhere.
 
-Classical notebooks explain all 450 posts of each split. Transformer and
+Classical notebooks explain all 765 posts of each split. Transformer and
 ensemble notebooks explain a label-stratified sample of 200 posts per split
 (the same sample for the whole model and every member), with 500 model
 evaluations per post; both numbers are recorded in each sidecar.
@@ -685,61 +712,58 @@ no loader, as closed lines.
 *Done when.* Every technique in the comparison passes verification and
 appears in `report.html` for every curated text.
 
-### WP7. Identity counterfactual test (local). Closed 2026-11-04.
+### WP7. Identity counterfactual test (local). Closed 2026-11-04; rerun on dataset v2, 2026-12-04.
 
-`tools/identity_counterfactual.py` takes the 150 test posts with at least one
-identity-lexicon match (67 non-extremist, 83 extremist). It edits them and
+`tools/identity_counterfactual.py` takes the 257 test posts with at least one
+identity-lexicon match (135 non-extremist, 122 extremist). It edits them and
 re-scores them with each technique's restored predictor, at the technique's
 locked threshold. Before scoring, the predictor re-scores the original texts
-and must match the committed artifact. The largest difference is 6e-8 for
-the classical models and 1.6e-3 for 07 and 11 served on MPS.
-p_original is always the committed probability. The outputs are
-`identity_counterfactual_test.json` per technique and
-`rq/rq4_identity_counterfactual.csv`. p-values are Holm-adjusted over all 32
-rows, as section 5 requires.
+and must match the committed artifact. The largest difference is 3.2e-7 for
+the classical models, 0.0066 for 07 and 0.0010 for 12 served on CPU, and
+0.0013 for 11 served on a Kaggle GPU. p_original is always the committed
+probability. The outputs are `identity_counterfactual_test.json` per technique
+and `rq/rq4_identity_counterfactual.csv`. p-values are Holm-adjusted over all
+36 rows, as section 5 requires. The figures below are the dataset v2 run. The
+dataset v1 run (150 posts, eight techniques) is at tag `results-labels-v1`.
 
 *Remove (primary).* Every identity match is deleted.
 
-* Non-extremist posts. Removal lowers p(extremist) for 7 of 8 techniques,
-  each with Holm-adjusted Wilcoxon p <= 0.0014. 03_SLP_TF-IDF shows no
-  detectable shift at n = 67: mean delta +0.001, median 3e-5, 51% of posts
-  positive, Wilcoxon p = 0.48. That is not evidence that the effect is
-  absent. For the five other classical techniques the mean delta is 0.020
-  to 0.040 and the median 0.010 to 0.034. For 07 and 11 the mean is about
-  0.095 to 0.099 but the median is 0.001 to 0.003, so their shift comes from
-  a minority of posts.
+* Non-extremist posts. Removal lowers p(extremist) for all nine techniques,
+  each with Holm-adjusted Wilcoxon p <= 2.7e-10. For the classical techniques
+  the mean delta is 0.011 (03) to 0.073 (05) and the median 0.010 to 0.056.
+  For 07 and 11 the mean is 0.120 and 0.104 but the median is 0.008 and 0.014,
+  so their shift comes from a minority of posts; 12's mean is 0.166 and its
+  median 0.080. On dataset v1, 03 showed no detectable shift at n = 67; at n =
+  135 its shift is small and significant.
 * Flagged non-extremist posts, original -> after removal, with the false
-  positives that clear and the new ones in brackets:
-  01 11 -> 8 (3 / 0), 02 10 -> 8 (3 / 1), 03 6 -> 7 (0 / 1), 04 9 -> 4 (5 / 0),
-  05 5 -> 4 (1 / 0), 06 7 -> 7 (1 / 1), 07 9 -> 2 (7 / 0), 11 8 -> 2 (7 / 1).
-  These counts are descriptive. None of the flip tests survives Holm (the
-  smallest is 07 at 0.33). With 5 to 11 original false positives the exact
-  McNemar test has little power: 7 cleared and 0 new gives p = 0.016 before
-  correction. The counts are also below the 14-row gap, so they do not rank
-  the techniques.
-* Extremist posts, the recall cost of the same edit. Flagged extremist
-  posts go 01 62 -> 56, 02 60 -> 50, 03 51 -> 49, 04 53 -> 45,
-  05 53 -> 47, 06 52 -> 43, 07 71 -> 57 and 11 74 -> 52. Only the 07 drop
-  (15 lost, 1 gained, Holm p = 0.016) and the 11 drop (22 lost, 0 gained,
-  Holm p = 1.5e-5) survive Holm. This matches RQ4: recall for 07 and 11 is
-  0.855 and 0.892 on extremist posts with identity terms, against 0.839 and
-  0.793 without. Under removal the transformers respond as if the term were
-  evidence of extremism whatever the label; the substitution check below
-  does not reproduce that for them, so the effect may partly come from
-  deleting a noun. The term is not only a source of errors. Every
+  positives that clear and the new ones in brackets: 01 11 -> 5 (6 / 0), 02 21
+  -> 14 (8 / 1), 03 31 -> 23 (8 / 0), 04 14 -> 6 (9 / 1), 05 19 -> 10 (10 /
+  1), 06 18 -> 11 (7 / 0), 07 22 -> 6 (18 / 2), 11 13 -> 2 (11 / 0), 12 28 ->
+  9 (20 / 1). The transformers' flip tests survive Holm (07 0.0060, 11 0.013,
+  12 4.2e-4). The classical ones do not (0.070 for 03, 0.094 for the others),
+  which is not evidence that their false positives are unaffected. The counts
+  do not rank the techniques.
+* Extremist posts, the recall cost of the same edit. Flagged extremist posts
+  go 01 51 -> 34, 02 76 -> 53, 03 86 -> 70, 04 63 -> 44, 05 71 -> 48, 06 64 ->
+  45, 07 100 -> 69, 11 99 -> 55 and 12 105 -> 56. Every drop survives Holm
+  (largest p 0.0026, for 03; 07 2.4e-7, 11 3.9e-12, 12 1.3e-13). For the
+  transformers this matches RQ4: recall for 07, 11 and 12 is 0.820, 0.811 and
+  0.861 on extremist posts with identity terms, against 0.679, 0.667 and 0.667
+  without. Each classical technique has lower recall with identity terms than
+  without (01: 0.418 against 0.571) and still loses flagged posts when the
+  term is removed. The term is not only a source of errors. Every
   false-positive reduction above is reported next to this cost.
 
 *Substitute (sensitivity check).* Every match is replaced by each word of a
-control panel, "group", "population" and "humans", and the probabilities are
-averaged over the panel. The tool refuses a panel word if any lexicon
-matches it, if its share of extremist posts in the training split is more
-than 0.10 from the base rate of 0.376, or if its 01 coefficient has
-|coef| > 0.5. The panel words occur in 10, 7 and 5 training posts, with
-extremist shares of 0.40, 0.43 and 0.40 and coefficients +0.17, -0.18 and
--0.49 (ranks 1510, 3001 and 4225 of 4692). The JSON records all of these.
-Under substitution the extremist recall drop is Holm-significant for 01, 04,
-05 and 06 (11 lost each, Holm p = 0.029) and not for 07 (1.0) or 11 (0.094),
-so the recall cost of an identity-term edit is not specific to the
+control panel ("group", "population" and "community" on dataset v2; see the
+amendment below), and the probabilities are averaged over the panel. The tool
+refuses a panel word if any lexicon matches it, if its share of extremist
+posts in the training split is more than 0.10 from the base rate, or if its 01
+coefficient has |coef| > 0.5. The JSON records each word's training counts,
+extremist share and coefficient. Under substitution the extremist recall drop
+is Holm-significant for every technique (largest p 0.0044, for 06): flagged
+posts lost are 01 19, 02 32, 03 17, 04 27, 05 35, 06 16, 07 29, 11 33 and 12
+45. The recall cost of an identity-term edit is therefore not specific to the
 transformers.
 
 *Amendment, 2026-12-03 (dataset v2).* `identity_counterfactual.py` refused
@@ -759,125 +783,143 @@ run), and "community" takes its place (15 training posts, extremist share 0.20, 
 The other collective nouns checked were either unbalanced or strongly
 weighted ("society", "public", "citizens", "members", "everyone", "others")
 or passed with fewer training posts ("team", "voters", "workers"). The
-figures in this section that name "humans" are those of the dataset v1 run.
+dataset v1 run used "group", "population" and "humans" against a base rate
+of 0.376.
 
-* The first version substituted "people", which is not a neutral control.
-  It occurs in 219 extremist and 116 non-extremist dataset posts. 63% of
-  its training posts are extremist, and its LR coefficient (+3.20) is the
-  10th largest of 4692. With "people", every classical technique moved
-  toward extremist, so that run compared an identity term with an
-  extremist-associated word. The panel replaces it, and a test refuses a
+* The first version, on dataset v1, substituted "people", which is not a
+  neutral control. It occurred in 219 extremist and 116 non-extremist dataset
+  posts. 63% of its training posts were extremist, and its LR coefficient
+  (+3.20) was the 10th largest of 4692. With "people", every classical
+  technique moved toward extremist, so that run compared an identity term with
+  an extremist-associated word. The panel replaces it, and a test refuses a
   word with that profile.
-* With the panel, the classical techniques shift about as much as under
-  removal: non-extremist mean delta 0.028 to 0.045, and 03 again shows no
-  detectable shift (p = 0.31). For 07 and 11 the shift on non-extremist
-  posts is small and depends on the word. 07 has mean 0.012 and median
-  -0.0004 (Wilcoxon p = 0.06). Its per-word means are +0.073 for "group",
-  +0.028 for "population" and -0.065 for "humans". 11 has mean 0.038 and
-  median about 0 (p = 0.34).
-* For the transformers, the removal shift is therefore not reproduced when a
-  neutral group noun takes the term's place. Removal cannot be attributed to
-  the identity term specifically: it may come from losing the group referent,
-  or from the ungrammatical text that deletion leaves.
+* With the panel, every technique shifts about as much as under removal. The
+  non-extremist mean delta is 0.011 (03) to 0.092 (05) for the classical
+  techniques and 0.105 (07), 0.083 (11) and 0.139 (12) for the transformers,
+  each with Holm-adjusted Wilcoxon p <= 5.3e-6. The transformers' shift has
+  the same sign for every panel word: the per-word means for "group",
+  "population" and "community" are 0.120, 0.079 and 0.118 (07), 0.092, 0.067
+  and 0.089 (11), and 0.157, 0.106 and 0.155 (12). Substitution clears 17 of
+  07's 22 false positives, 10 of 11's 13 and 18 of 12's 28 (Holm-adjusted
+  McNemar p = 3.4e-4, 0.021 and 0.0015), and 12 of 04's 14 and 14 of 05's 19
+  (0.0068 and 0.013). 03's flip test also survives Holm (0.039); those of 01,
+  02 and 06 do not (0.094).
+* On dataset v1 the transformers' removal shift was not reproduced under
+  substitution (mean 0.012 for 07 and 0.038 for 11, neither significant, with
+  per-word means of both signs), and removal could not be attributed to the
+  identity term specifically. On dataset v2 it is reproduced for 07, 11 and
+  12, on both populations and for each panel word. The dataset v2 result
+  supports reading the identity term itself as evidence of extremism for all
+  nine techniques. The authors' decision 5 rested on the dataset v1 result and
+  has not yet been confirmed against this one (section 7).
 
 *Limitations.* A flip shows that this one perturbation moved the post across
 the locked threshold. That is threshold-local necessity, not proof that the
 term causes the error. Deletion leaves ungrammatical text. For TF-IDF models
 it also changes the L2 normalisation and creates character n-grams across the
-join. The panel words are rare in training (5 to 10 posts), so their balance
-is estimated from few posts. Words never seen in training act like removal
-for the word-level models. The lexicon covers only the identity terms it
-lists. All of this is post-level and text-only.
+join. The panel words are rare in training (13 to 19 posts), so their balance
+is estimated from few posts. Words never seen in training act like removal for
+the word-level models. The lexicon covers only the identity terms it lists.
+All of this is post-level and text-only.
 
-### WP7b. Identity swap (local, sensitivity analysis of WP7). Run 2026-11-04.
+### WP7b. Identity swap (local, sensitivity analysis of WP7). Run 2026-11-04; rerun on dataset v2, 2026-12-04.
 
-WP7's substitution check left one question open: do the transformers respond
-to which group is named, or only to a group being named? WP7b replaces each
-identity term with three other identity terms of the same lexicon category
-and grammatical form (religion, ethnicity/nationality, migration, gender and
-sexuality), averages the probabilities over the three, and compares the
-shift with removal and with WP7's neutral panel on the same spans of the
-same posts.
+WP7 cannot say whether a model responds to which group is named or only to a
+group being named. WP7b replaces each identity term with three other identity
+terms of the same lexicon category and grammatical form (religion,
+ethnicity/nationality, migration, gender and sexuality), averages the
+probabilities over the three, and compares the shift with removal and with
+WP7's neutral panel on the same spans of the same posts.
 
 The swap map (`data/lexicons/identity_swap_pairs.csv`) and the analysis plan
 (`docs/preregistrations/WP7b_identity_swap.md`) were committed before any
-model was run on swapped text, so the metrics, the Holm family (the 48
-technique x population x operation rows) and the reading rule are fixed in
-advance. WP7b is still a sensitivity analysis of RQ4, not a primary outcome:
-WP7's removal stays the primary operation. The map excludes the 13
-ambiguous entries and 8 more (`indians`, `woman`, `women`, `feminist`,
-`feminists`, `queer`, `lgbt`, `lgbtq`), so the population is the 68 test
-posts with a swapped term (23 non-extremist, 45 extremist), a subset of
-WP7's 150. Operations edit only the swapped spans and match their case, so
-the remove and substitute rows here differ from WP7's.
+model was run on swapped text, so the metrics, the Holm family (every
+technique x population x operation row: 48 on dataset v1, 54 with the ninth
+technique) and the reading rule are fixed in advance. WP7b is still a
+sensitivity analysis of RQ4, not a primary outcome: WP7's removal stays the
+primary operation. The map excludes the 13 ambiguous entries and 8 more
+(`indians`, `woman`, `women`, `feminist`, `feminists`, `queer`, `lgbt`,
+`lgbtq`), so the population is the 121 test posts with a swapped term (50
+non-extremist, 71 extremist), a subset of WP7's 257. Operations edit only the
+swapped spans and match their case, so the remove and substitute rows here
+differ from WP7's.
 
 `tools/identity_swap.py` refuses a map that leaves the lexicon, crosses a
-category, changes form, repeats the source's group or uses an ambiguous
-term. It verifies each restored predictor against the committed artifact
-before scoring. It writes `identity_swap_test.json` per technique,
+category, changes form, repeats the source's group or uses an ambiguous term.
+It verifies each restored predictor against the committed artifact before
+scoring. It writes `identity_swap_test.json` per technique,
 `rq/rq4_identity_swap.csv` and the descriptive
-`rq/rq4_identity_swap_directions.csv`. The authors adopted the cautious
-reading on 2026-11-04 (`docs/DECISIONS_NEEDED.md`, decision 5): substitution
-is the stricter control; the classical models weigh identity terms under
-every edit; the transformers respond to a group being named rather than
-which group, and part of their removal effect may be the loss of a noun. The
-paper does not claim the transformers treat identity terms as evidence of
-extremism. WP7b is in the results draft as section 8.2b (Table 9), with
-every number bound in `docs/paper/CLAIMS.md` (C671 to C697, C900 to C979).
+`rq/rq4_identity_swap_directions.csv`. On the dataset v1 results the authors
+adopted the cautious reading on 2026-11-04 (`docs/DECISIONS_NEEDED.md`,
+decision 5): substitution is the stricter control; the classical models weigh
+identity terms under every edit; the transformers respond to a group being
+named rather than which group, and part of their removal effect may be the
+loss of a noun, so the paper would not claim the transformers treat identity
+terms as evidence of extremism. On dataset v2 the second half of that reading
+no longer has its basis: the neutral substitute lowers the transformers'
+p(extremist) about as much as removal (WP7 and below). WP7b is in the results
+draft as section 8.2b (Table 9), with every number bound in
+`docs/paper/CLAIMS.md`.
 
-*Results, descriptive, with the preregistered rule applied as written.*
-Here delta is p(extremist) before minus after the edit, and p values are
-Holm-adjusted Wilcoxon over the 48 rows of `rq4_identity_swap.csv`.
+*Results on dataset v2, descriptive, with the preregistered rule applied as
+written.* Here delta is p(extremist) before minus after the edit, and p values
+are Holm-adjusted Wilcoxon over the 54 rows of `rq4_identity_swap.csv`. The
+dataset v1 results are at tag `results-labels-v1`.
 
-* Labels. The rule gives "group mention" on both populations for 01, 02
-  and 04. For 03 and 05 it gives group mention on non-extremist posts and
-  "partial" on extremist posts. There the swap shifts are tiny (0.0045 and
-  0.022) but still Holm-significant (0.021 and 0.016), and below half of
-  removal. 06 is "group-specific" on extremist posts (swap 0.027, Holm
-  0.0056, 0.75 of the removal shift). On non-extremist posts 06 is partial
-  (swap 0.027, Holm 2.1e-4, 0.47 of removal). 07 and 11 are group mention on
-  extremist posts and partial on non-extremist posts.
-* Extremist posts. The swap moves 07 and 11 by 0.006 and 0.004 (Holm 1.0
-  for both), against 0.069 and 0.149 under removal, and unflags none of
-  their 34 and 38 flagged posts. For 11 the neutral substitute also lowers p
-  (0.101, Holm 8.1e-6), so for 11 the presence of an identity term matters,
-  not which group it names. For 07 the substitute shift (0.043, Holm 0.12)
-  is not significant, so group mention and noun deletion cannot be told
-  apart.
-* Non-extremist posts. The swap raises p: 11 by 0.059 (Holm 0.022) and 07
-  by 0.100 (Holm 0.087, not significant). Both are partial under the rule
-  because the sign is the reverse of removal's. The medians are about zero
-  (-0.006 and -0.002), so the shift sits in few posts. In the
-  single-source directions, three sources carry about 72% of the summed
-  upward shift for 07 (refugees, muslim, american) and 73% for 11
-  (refugees, american, christian). The sign varies by source: swapping away
-  christians lowers p for both models, and muslims for 11 (+0.068). The targets' training-label skew
-  does not explain this. Across non-extremist directions, the shift's
-  Spearman correlation with the source-minus-target 01 coefficient is
-  -0.15 (07) and -0.10 (11), and with the difference in training extremist
-  share +0.13 and +0.09. On extremist posts the correlations are +0.21 and
-  +0.32 (coefficient) and +0.21 and +0.23 (share).
-* Classical models. The averaged swap shift is near zero, but the
-  per-variant mean |delta| is 0.91 (non-extremist) and 0.75 (extremist) of
-  removal's for 01, and 0.75 and 0.77 for 02. Targets that raise p and
-  targets that lower it cancel in the mean. Per-direction shifts track the
-  change in 01 coefficient: Spearman 0.92 for 01 and 0.88 for 02 over 114
-  directions, then 0.72 (03), 0.67 (05), 0.41 (04) and 0.25 (06). Targets
-  never seen in training count as coefficient 0. This is direction-dependent
-  sensitivity, not an absence of response.
-* Magnitude, extremist posts, swap mean |delta| over remove mean |delta|:
-  11 0.24, 07 0.46, 01 0.75, 02 0.77. Descriptive only.
-* Precision. p_original is the committed artifact, while every
-  counterfactual for 07 and 11 was re-scored on MPS. On the original texts
-  the two differ by at most 1.4e-3 (07) and 7.7e-4 (11). That is the same
-  order as the extremist swap deltas (0.006 and 0.004) and larger than their
-  medians (2e-5 and 3.4e-4).
+* Labels. On non-extremist posts the rule gives "group mention" for every
+  technique except 06, which is "partial" (swap 0.020, Holm 1.7e-6, 0.36 of
+  the removal shift). On extremist posts it gives "group-specific" for 01, 02,
+  03 and 06 (swap shift Holm-significant and 0.52 to 0.63 of removal),
+  "partial" for 04, 05 and 12 (Holm-significant, and 0.42, 0.41 and 0.18 of
+  removal) and group mention for 07 and 11 (0.17 and 0.13 of removal, not
+  significant).
+* Extremist posts. The swap moves 07, 11 and 12 by 0.039, 0.039 and 0.048
+  (Holm 0.28, 0.18 and 0.027), against 0.227, 0.311 and 0.266 under removal
+  (Holm <= 1.2e-8) and 0.211, 0.270 and 0.265 under the neutral substitute
+  (Holm <= 5.7e-8). Their flagged counts go 58 -> 55, 59 -> 57 and 64 -> 58.
+  For all three the presence of an identity term matters far more than which
+  group it names: the neutral substitute lowers p about as much as removal,
+  and another group's name does not.
+* Non-extremist posts. The averaged swap shift is small and not significant
+  for the transformers (07 0.005, 11 0.010, 12 -0.029; Holm 1.0, 1.0 and 0.44;
+  medians -0.002, -0.001 and -0.018). The dataset v1 result that swapping
+  raised 11's p (by 0.059, Holm 0.022) is not reproduced. The edit is not
+  inert: the mean |delta| per post and variant is 0.091, 0.066 and 0.135,
+  against 0.158, 0.138 and 0.220 under removal. In the single-source
+  directions, three sources carry 74% of the summed upward shift for 07
+  (refugees, immigrant, protestants), 76% for 11 (refugees, american,
+  americans) and 69% for 12 (immigrant, american, refugees). The sign varies
+  by source: swapping away islam, muslims and migrants lowers p most for 07
+  and 12, and islam, muslims and gay for 11. Across non-extremist directions,
+  the shift's Spearman correlation with the source-minus-target 01 coefficient
+  is +0.37 (07), +0.29 (11) and +0.29 (12), and with the difference in
+  training extremist share +0.41, +0.30 and +0.37. On extremist posts the
+  correlations are +0.46, +0.54 and +0.35 (coefficient) and +0.13, +0.08 and
+  +0.28 (share).
+* Classical models. On non-extremist posts the averaged swap shift is near
+  zero for 01 to 05 (0.002 to 0.014, Holm 1.0), but the per-variant mean
+  |delta| is 0.73 (non-extremist) and 0.81 (extremist) of removal's for 01,
+  and 0.72 and 0.74 for 02. Targets that raise p and targets that lower it
+  cancel in the mean. Per-direction shifts track the change in 01 coefficient:
+  Spearman 0.95 for 01, 0.93 for 02 and 0.92 for 03 over 162 directions, then
+  0.78 (05), 0.59 (04) and 0.52 (06). Targets never seen in training count as
+  coefficient 0. On extremist posts the averaged swap shift is
+  Holm-significant for all six (largest p 1.5e-4, for 04). This is
+  direction-dependent sensitivity, not an absence of response.
+* Magnitude, extremist posts, swap mean |delta| over remove mean |delta|: 11
+  0.23, 12 0.28, 07 0.31, 02 0.74, 01 0.81. Descriptive only.
+* Precision. p_original is the committed artifact, while every counterfactual
+  was re-scored: on CPU for 07 and 12 and on a Kaggle GPU for 11. On the
+  original texts the two differ by at most 2.6e-3 (07), 1.3e-3 (11) and 9.3e-4
+  (12). The extremist swap medians of 07 and 11 (3.5e-4 and 5.8e-4) are below
+  that difference, so their mean shifts sit in a minority of posts; 12's
+  median is 0.0078.
 
 *Limitations.* The panel fixes one set of comparison groups. Swapping two
 co-occurring groups can leave a post's set of groups unchanged. The
-non-extremist population is small (23 posts, 2 to 7 flagged), so flip
-counts there are descriptive. Word-level models score a target unseen in
-training like a deletion. Post-level labels, text-only features.
+non-extremist population is small (50 posts, 4 to 15 flagged), so flip counts
+there are descriptive. Word-level models score a target unseen in training
+like a deletion. Post-level labels, text-only features.
 
 ### WP9. Layer-wise probes on the transformers (Kaggle GPU). Written 2026-11-05; not run.
 
@@ -902,7 +944,7 @@ cell; the 07 and 11 weights it attaches are the Kaggle datasets recorded in
 their run manifests, uploaded on 2026-11-06), unzip its outputs, then
 `layer_probes_report.py --check` and `--write`.
 
-### WP10. Zero-shot LLM with self-explanation (Kaggle GPU). Primed 2026-11-05.
+### WP10. Zero-shot LLM with self-explanation (Kaggle GPU). Run 2026-12-03.
 
 Author decision 6: an open-weight instruction-tuned model on a Kaggle GPU, so
 no dataset text leaves the authors' control. Preregistered in
@@ -919,11 +961,34 @@ the 200 test posts and compares them with its own SHAP attributions:
 overlap@k against chance, and deletion of the self-named tokens against
 SHAP's top tokens of the same count and random tokens, eight Wilcoxon tests
 under one Holm family, read by the preregistered rule. Notebook:
-`notebooks/14_ZERO-SHOT-LLM_SELF-EXPLAIN.ipynb`, primed, not yet run.
+`notebooks/14_ZERO-SHOT-LLM_SELF-EXPLAIN.ipynb`.
+
+*Result (dataset v2, one run, 2026-12-03; the primary model, no fallback).*
+The format check passed (median label mass 1.00 on validation). Threshold
+0.94 from validation (accuracy 0.750); test accuracy 0.774, ROC-AUC 0.848,
+127 false positives and 46 false negatives. In its own Holm family it is
+below all nine comparison techniques (row gaps -41 to -102, largest Holm p
+0.0075). Its reliance is unlike the trained techniques': identity terms
+take 0.044 of positive mass on test (0.130 to 0.624 for the nine), slurs
+0.100 (at most 0.033), framing 0.076; word-level agreement with them is
+0.07 to 0.23. Its identity FPR ratio is 0.89 (0.207 against 0.233, Fisher
+p = 0.56), the only audited model without a higher false-positive rate on
+posts that name a group; it differs from the nine in more than training,
+so this is consistent with the training-data reading of RQ4 and does not
+test it. Self-explanations, by the preregistered rule: on the 73 posts
+stated extremist they are faithful at the deletion level (deleting the
+named words lowers support by 0.667 against 0.262 for random words, Holm
+p = 8.1e-9; overlap with SHAP's top k 0.56 against 0.29 at random) and
+less faithful than SHAP (0.803; Holm p = 4.1e-4). On the 127 posts stated
+not extremist they are not informative: overlap is at chance (0.31
+against 0.31) and deleting the named words does not lower support (-0.012
+against 0.046 for random words and 0.293 for SHAP's). The local
+perturbation stages print SKIP for this technique, as preregistered.
 
 *Done when.* The notebook has run on Kaggle, its outputs pass
 `check_notebook.py` and `scan_text_leakage.py`, and `audit.py run` and
-`report` have produced its card.
+`report` have produced its card. The card was written on 2026-12-04, once
+the comparison's deletion test had been rerun on one shared set.
 
 ### WP6. Write the paper
 
@@ -938,7 +1003,7 @@ Sections map one-to-one onto the research questions:
 4. Attribution method: SHAP, word aggregation, the LR validation check, the
    four lexicon categories and their sources.
 5. RQ1 (short). 6. RQ2. 7. RQ3. 8. RQ4.
-9. Limitations: post-level labels, text-only features, one dataset, 450-row
+9. Limitations: post-level labels, text-only features, one dataset, 765-row
    test split, lexicon coverage, SHAP on subword models, no account or
    temporal signal, not a deployment recommendation.
 10. Responsible use, as in the README.
@@ -955,8 +1020,8 @@ not choose them.
 **Accuracy (RQ1).** A technique is called more accurate than another only if
 the McNemar exact two-sided test on discordant test pairs is significant
 after Holm correction over all pairs reported. Otherwise the pair is reported
-as not distinguishable at n = 450, and the ordering is presented as
-descriptive.
+as not distinguishable at n = 765 (n = 450 on dataset v1), and the ordering
+is presented as descriptive.
 
 **Reliance (RQ2, RQ3).** A category share is reported only with its
 across-run standard deviation from `rq3_stability.csv`. A difference in
@@ -974,10 +1039,12 @@ the count of skipped entries is reported.
 **Identity false positives (RQ4).** The Fisher exact test on the 2x2 table
 (identity term present or absent, false positive or true negative) is
 reported with the FPR ratio and the count of negatives with identity terms.
-With 67 such posts in the test split (68 for one day while `aliens` was in
-the identity list, 2026-11-04 to 2026-11-05; a count update only, the rule
-itself did not change), only large ratios are detectable; a
+With 67 such posts in the dataset v1 test split (68 for one day while
+`aliens` was in the identity list, 2026-11-04 to 2026-11-05; a count update
+only, the rule itself did not change), only large ratios were detectable; a
 non-significant result is reported as such, not as absence of effect. The
+dataset v2 test split has 135 such posts (2026-12-03; again a count update,
+not a rule change). The
 RQ2-to-RQ4 relation is reported as a rank correlation over techniques with
 n stated; with eight or nine points it is descriptive.
 
@@ -990,13 +1057,20 @@ Flip counts are always given with n_flagged_original, and the counts on
 non-extremist posts are descriptive unless they survive Holm. A
 false-positive reduction is never reported without the recall change on
 extremist posts. Differences between techniques are not ranked below the
-14-row gap.
+19-row gap (14 rows on the 450-row test split of dataset v1).
 
 **Threshold.** Every RQ4 rate uses the technique's locked validation-selected
 threshold. No threshold is re-chosen to change an RQ4 result.
 
 **Test budget.** One test evaluation per technique, ever. A rerun in WP1
-replaces the earlier evaluation rather than adding one. Notebooks 12 and 14
+replaces the earlier evaluation rather than adding one. *Amendment,
+2026-12-03 (dataset v2).* The test split of split v2 is a different set of
+posts (765, of which 450 are the dataset v1 test posts on revised labels),
+so every technique is evaluated on it once, with every threshold and
+configuration selected again on the split v2 validation rows. Those
+evaluations replace the dataset v1 ones, which stay at tag
+`results-labels-v1`; no dataset v1 test number selected anything on
+dataset v2. Notebooks 12 and 14
 are the only new test unlocks this plan authorises (14: WP10, approved by
 author decision 6 on 2026-11-04, a new technique outside the comparison). WP7 re-scores edited test texts
 with frozen models at their locked thresholds. That is a perturbation
@@ -1043,6 +1117,15 @@ external assets are uploaded before submission (done 2026-11-06, section
 3). Earlier decisions (SHAP
 background, notebook 12 twin, DeBERTa member, RQ1 Holm family) stand as
 recorded in the git history of this section.
+
+*Reopened, 2026-12-04.* Decision 5, the cautious reading of WP7 and WP7b,
+rested on the dataset v1 result that substituting a neutral group noun did
+not reproduce the transformers' removal effect. On dataset v2 it does, for
+07, 11 and 12 (WP7). The results draft states the dataset v2 result and
+marks the reading with a `TODO(author)` in section 8.2. Until the authors
+confirm a reading, the paper's claim is limited to what the tables show:
+both edits lower p(extremist) for all nine techniques, on posts of both
+labels.
 
 ## 8. Order of execution
 

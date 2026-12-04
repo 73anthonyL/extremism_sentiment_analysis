@@ -18,7 +18,9 @@ results_summary/
 ├── 05_WORD-CHAR-TF-IDF_LIN-SVM/
 ├── 06_FASTTEXT-EMB_LOG-REG/
 ├── 07_TWITTER-ROBERTA_FINE-TUNE/
-└── 11_MULTI-CHECKPOINT_LOGIT-POOL/
+├── 11_MULTI-CHECKPOINT_LOGIT-POOL/
+├── 12_ROBERTA-BASE_FINE-TUNE/
+└── 14_ZERO-SHOT-LLM_SELF-EXPLAIN/   # outside the comparison (in_comparison: false)
 ```
 
 Notebooks `08`, `09`, and `10` have no folder here. For `09` that is correct —
@@ -35,11 +37,11 @@ files listed in `docs/RESULTS_SCHEMA.md`; it also exports the probability
 artifact those numbers came from. Never hand-copy a number out of a notebook
 into one of these files.
 
-The primed notebooks write these files through `tools/notebook_kit.py`, in
-one layout for every model family, and stamp them `provenance:
-derived_from_probs`. The folders here were committed before priming, so some
-use older layouts and none carries that stamp yet; each is replaced when its
-notebook is rerun.
+The notebooks write these files through `tools/notebook_kit.py`, in one
+layout for every model family, and stamp them `provenance:
+derived_from_probs`. Every folder here comes from a run on dataset v2
+(2026-12-03) and carries that stamp; the results on the earlier dataset are
+at git tag `results-labels-v1`.
 
 Validate every folder, including its attribution runs and manifest, with:
 
@@ -65,7 +67,7 @@ The `foundation/` folder stores dataset-level artifacts such as label counts, sp
 
 ## Model result artifacts
 
-Most classical and embedding model folders should contain:
+Every model folder contains the same files, whatever the model family:
 
 ```text
 ablation_results.csv
@@ -74,18 +76,13 @@ classification_report_test.json
 confusion_matrix_test.csv
 metrics_validation.json
 metrics_test.json
-```
-
-The RoBERTa folder currently uses a compact transformer-specific summary:
-
-```text
-ablation_results.csv
-best_config.json
-confusion_matrix_test.png
-metrics_validation.json
-metrics_test.json
 threshold_sweep_validation.csv
 ```
+
+The local tools add `identity_fpr_test.json`, `identity_fpr_terms_test.csv`,
+`identity_counterfactual_test.json`, `identity_swap_test.json`,
+`faithfulness_test.json`, `faithfulness_validation.json` and
+`run_manifest.json`; `docs/RESULTS_SCHEMA.md` defines each.
 
 Raw predictions, per-post attribution files, and trained model weights are never committed; they go to external storage and are recorded in the technique's `run_manifest.json`.
 
@@ -100,14 +97,15 @@ not edit it by hand — edits inside the marker pair are clobbered on the next
 <!-- RENDERED-TABLE:BEGIN id=test-detail -->
 | Technique | Accuracy | Positive F1 | Positive precision | Positive recall | ROC-AUC | PR-AUC | Threshold |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `01_LOG-REG_TF-IDF` | 0.8556 | 0.8048 | 0.8221 | 0.7882 | 0.9137 | 0.8914 | 0.48 |
-| `02_LIN-SVM_TF-IDF` | 0.8533 | 0.7963 | 0.8377 | 0.7588 | 0.9065 | 0.8887 | 0.485 |
-| `03_SLP_TF-IDF` | 0.8400 | 0.7600 | 0.8769 | 0.6706 | 0.9042 | 0.8787 | 0.52 |
-| `04_CHAR-TF-IDF_LIN-SVM` | 0.8311 | 0.7500 | 0.8507 | 0.6706 | 0.9147 | 0.8873 | 0.5 |
-| `05_WORD-CHAR-TF-IDF_LIN-SVM` | 0.8556 | 0.7782 | 0.9268 | 0.6706 | 0.9198 | 0.9016 | 0.56 |
-| `06_FASTTEXT-EMB_LOG-REG` | 0.8333 | 0.7508 | 0.8626 | 0.6647 | 0.8986 | 0.8721 | 0.5 |
-| `07_TWITTER-ROBERTA_FINE-TUNE` | 0.8889 | 0.8521 | 0.8571 | 0.8471 | 0.9510 | 0.9320 | 0.555 |
-| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 0.9089 | 0.8746 | 0.9108 | 0.8412 | 0.9682 | 0.9553 | 0.5 |
+| `01_LOG-REG_TF-IDF` | 0.8379 | 0.6149 | 0.8534 | 0.4806 | 0.8987 | 0.8047 | 0.51 |
+| `02_LIN-SVM_TF-IDF` | 0.8562 | 0.7059 | 0.7857 | 0.6408 | 0.8923 | 0.7929 | 0.5 |
+| `03_SLP_TF-IDF` | 0.8275 | 0.6887 | 0.6697 | 0.7087 | 0.8843 | 0.7595 | 0.5 |
+| `04_CHAR-TF-IDF_LIN-SVM` | 0.8497 | 0.6647 | 0.8321 | 0.5534 | 0.8981 | 0.8145 | 0.505 |
+| `05_WORD-CHAR-TF-IDF_LIN-SVM` | 0.8601 | 0.6986 | 0.8322 | 0.6019 | 0.8963 | 0.8066 | 0.49 |
+| `06_FASTTEXT-EMB_LOG-REG` | 0.8327 | 0.6384 | 0.7635 | 0.5485 | 0.8826 | 0.7583 | 0.5 |
+| `07_TWITTER-ROBERTA_FINE-TUNE` | 0.8850 | 0.7811 | 0.8010 | 0.7621 | 0.9376 | 0.8701 | 0.52 |
+| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 0.9072 | 0.8136 | 0.8857 | 0.7524 | 0.9649 | 0.9184 | 0.605 |
+| `12_ROBERTA-BASE_FINE-TUNE` | 0.8784 | 0.7759 | 0.7703 | 0.7816 | 0.9334 | 0.8646 | 0.57 |
 
 Rendered by tools/render_tables.py from results_summary/ — do not edit by hand.
 <!-- RENDERED-TABLE:END id=test-detail -->
@@ -119,10 +117,13 @@ Results in this folder are baseline research metrics. They should not be interpr
 
 ## Interpretation caution: statistical power
 
-The test split is 450 rows. Distinguishing two techniques at McNemar exact
-significance needs roughly 14 rows of difference, and most gaps in the table
-above are far smaller. The ordering of the classical baselines carries no
-statistical weight. A higher number in this table is not, by itself, a better
+The test split is 765 rows. Distinguishing two techniques at McNemar exact
+significance needs roughly 19 rows of difference before correction, and after
+Holm correction over the 36 pairs 11 are distinguishable
+(`rq/rq1_mcnemar_pairs.csv`): the pooled ensemble against each classical
+baseline, and the two single transformers against some of them. The ordering
+of the classical baselines carries no statistical weight, and neither does the
+ordering of the three transformer techniques. A higher number in this table is not, by itself, a better
 model; RQ1 is kept brief for that reason.
 
 ## Update rule

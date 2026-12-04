@@ -1,7 +1,7 @@
 # Auditing a new classifier
 
 This guide is for researchers who want to compare what a text classifier for
-violent-extremist content relies on with the eight techniques already in this
+violent-extremist content relies on with the nine techniques already in this
 repository. It is not a moderation tool: nothing here decides about a post,
 an account or a community, and a report card is not evidence that a model is
 safe to deploy. The contribution it serves is contribution C1 in
@@ -17,7 +17,7 @@ analysis of its own; every number comes from a tool described in
 
 | Item | Where it lives | Required | Checked by |
 |---|---|---|---|
-| Test and validation probabilities on the frozen split: exactly `row_id, split, y_true, y_prob`, 450 rows each with the frozen class counts | `research_loop/probs/<TECHNIQUE>__{test,validation}.csv` | yes | `probs_artifact.load_probs` |
+| Test and validation probabilities on the frozen split: exactly `row_id, split, y_true, y_prob`, 765 rows each with the frozen class counts | `research_loop/probs/<TECHNIQUE>__{test,validation}.csv` | yes | `probs_artifact.load_probs` |
 | A threshold selected on validation only | `results_summary/<TECHNIQUE>/best_config.json`, key `selected_threshold` | yes | `audit.py check-contract`, then `validate_results_folder.py` |
 | At least one whole-model word-level SHAP run on test posts | `results_summary/<TECHNIQUE>/attributions/<run_id>.csv` + `<run_id>.json`, `split: test`, `member: null` | yes | `attributions.load_run` |
 | At least one whole-model word-level SHAP run on validation posts | as above, `split: validation` | yes | `attributions.load_run` |
@@ -46,8 +46,8 @@ other technique's numbers. Two analyses have no outside family and skip it:
 is outside the comparison.
 
 Setting `in_comparison: true` adds the technique to the paper's comparison, and
-that changes other techniques' results. The Holm family grows (from 28 pairs
-for eight techniques to 36 for nine), so pairs near alpha can flip in the other
+that changes other techniques' results. The Holm family grows (from 36 pairs
+for nine techniques to 45 for ten), so pairs near alpha can flip in the other
 cards. The error-overlap and shared-top-word counts change too, and so do the
 counterfactual and faithfulness Holm p values, the common post set of the
 same-post tables and the RQ2-RQ4 rank relation. Faithfulness has to be re-run
@@ -56,8 +56,8 @@ techniques its `shared` population came from, and `report` refuses every card
 until they all name the new comparison. Only do it as a decision recorded in
 `docs/RESEARCH_PLAN.md`. Then recheck the prose claims that quote these
 numbers, because `render_tables.py --check` cannot see them:
-`RESEARCH_PLAN.md` section 3 (the McNemar bullet, "Seven of 28 pairs", and
-the WP7 bullet), `docs/POSITIONING.md` (the two "7 of 28 pairs" sentences) and
+`RESEARCH_PLAN.md` section 3 (the McNemar bullet, "11 of 36 pairs", and
+the WP7 bullet), `docs/POSITIONING.md` (the two "11 of 36 pairs" sentences) and
 the WP7 work package in the plan.
 
 ## From a notebook to the contract
@@ -89,7 +89,7 @@ kit functions into the notebook.
 
 **How many posts to explain.** `CONFIG["explainer"]["n_posts_per_split"]` sets
 it. `None` explains every post of the split (the classical notebooks here,
-450 per split); an integer explains a label-stratified sample of that size,
+765 per split); an integer explains a label-stratified sample of that size,
 drawn by `nk.sample_for_explanation` (200 in the transformer notebooks, the
 default in `notebooks/README.md`). The choice changes the support counts in
 RQ2, the RQ3 stability numbers and the coefficient check, so report it: every
@@ -207,7 +207,7 @@ one that fails, naming it:
    before trusting the RQ2 identity share; nothing is added to the lexicon.
 10. `same_post_stability.py`: support, category shares and test-versus-
     validation agreement recomputed on the posts every comparison technique
-    explained, so a 450-post run and a 200-post run are compared on the same
+    explained, so a 765-post run and a 200-post run are compared on the same
     posts. Skipped, with the reason, when any comparison technique's per-post
     files are absent, and for a technique outside the comparison.
 11. `identity_counterfactual.py --technique T` (WP7)
@@ -265,12 +265,9 @@ detect (below).
 
 The chain is deterministic: on the committed state, `run --technique
 01_LOG-REG_TF-IDF` rewrites every table, coefficient check and card byte for
-byte. With `--with-perturbation` every table and card is reproduced too, but
-the run rewrites the `holm_adjusted_p` note in the technique's
-`identity_counterfactual_test.json`. All eight committed WP7 JSONs carry an
-older wording of that note, written before the tool changed it; the numbers
-are identical. A `--with-perturbation` run therefore changes that line in each
-technique it runs, and the eight have not been regenerated. The coefficient
+byte. With `--with-perturbation` every table and card is reproduced too: the
+nine committed WP7 JSONs were all written by the current tool on dataset v2.
+The coefficient
 checks cover every whole-model run of 01 and 06 (test and validation); all
 four are committed.
 
@@ -359,7 +356,7 @@ numbers in `<TECHNIQUE>.json`. Each section names the file it was read from.
   McNemar p and its Holm adjustment. The card names the Holm family: the
   comparison's pairs, or the technique's own pairs when it is outside the
   comparison. A gap that does not clear Holm reads "not distinguishable at
-  n = 450". A gap that does is a measured difference on this split, not a
+  n = 765". A gap that does is a measured difference on this split, not a
   ranking; the card never says "better".
 * **SHAP pipeline check.** Whether the anchor passes on its test run, any
   miss of the anchor on another split's run, and for a technique with
@@ -417,7 +414,7 @@ read from the lexicons when the card is written.
   radicalization over time.
 * One dataset and one frozen split. Nothing here shows how a model behaves on
   another platform or period.
-* The test split has 450 rows. About 14 rows is the rough floor for an
+* The test split has 765 rows. About 19 rows is the rough floor for an
   uncorrected McNemar test; after Holm correction over the family the floor is
   higher, and only the Holm column decides. Most gaps between similar models
   will not clear it.
