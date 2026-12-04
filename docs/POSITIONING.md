@@ -157,8 +157,9 @@ Avenues for progress, each tied to the item it addresses: a larger test split
 (1); multi-annotator labels with agreement (2); counterfactual data
 augmentation or identity-term-balanced training (3); explanation stability and
 deletion faithfulness as reported metrics (4); hand-annotated top words
-instead of lexicons (5); probing and LLM self-explanation (WP9, WP10) for
-context (6).
+instead of lexicons (5); a curated functional test set and probes aimed at
+context (6; WP9 and WP10 are first steps and do not test context
+directly).
 
 ## 5. New work packages
 
@@ -180,7 +181,11 @@ context (6).
   Approved 2026-11-04: the notebook is written locally and run on Kaggle.
   Preregistered and written 2026-11-05
   (`docs/preregistrations/WP9_layer_probes.md`,
-  `notebooks/13_TRANSFORMER-LAYER-PROBES.ipynb`); waiting for the Kaggle run.
+  `notebooks/13_TRANSFORMER-LAYER-PROBES.ipynb`). Run 2026-12-03 on dataset
+  v2: the label is linearly decodable from layer 0 on, fine-tuning adds to
+  it in the upper layers for three of the four checkpoints, identity-term
+  presence stays decodable at every depth, and removing the final-layer
+  identity direction moves no prediction (`RESEARCH_PLAN.md`, WP9).
 * **WP10. Zero-shot LLM comparison with self-explanation.** Approved
   2026-11-04 with an open-weight model on a Kaggle GPU; no dataset text is
   sent to a hosted API. Preregistered in

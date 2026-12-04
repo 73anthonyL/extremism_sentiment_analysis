@@ -424,9 +424,8 @@ Other facts that shape the order of work:
   making them public is an author decision.
 * **Every notebook follows the primed template** (WP0). Each loads
   `tools/notebook_kit.py` and passes `tools/check_notebook.py`. 00 to 07,
-  11, 12 and 14 carry their Kaggle outputs from the dataset v2 runs. 08 to
-  10 are empty (closed lines). 13 (WP9) is primed and its results are
-  added separately. The earliest outputs,
+  11, 12, 13 and 14 carry their Kaggle outputs from the dataset v2 runs. 08
+  to 10 are empty (closed lines). The earliest outputs,
   which contained text, are at tag `notebooks-pre-priming`.
 * **The lineages RQ3 needs are all fine-tuned.** Notebook 11's admitted
   members are `cardiffnlp/twitter-roberta-base-hate-latest`,
@@ -921,7 +920,7 @@ non-extremist population is small (50 posts, 4 to 15 flagged), so flip counts
 there are descriptive. Word-level models score a target unseen in training
 like a deletion. Post-level labels, text-only features.
 
-### WP9. Layer-wise probes on the transformers (Kaggle GPU). Written 2026-11-05; not run.
+### WP9. Layer-wise probes on the transformers (Kaggle GPU). Written 2026-11-05; run 2026-12-03.
 
 Preregistered in `docs/preregistrations/WP9_layer_probes.md` before the
 notebook was written. `notebooks/13_TRANSFORMER-LAYER-PROBES.ipynb` loads
@@ -939,10 +938,56 @@ over 07 and 11 pooled (RQ4). The notebook role `probe` was added to the kit
 and the checker, with its helpers in `tools/probe_kit.py`;
 `tools/layer_probes_report.py` checks and summarises the tables locally.
 
-*Author action.* Run notebook 13 on a Kaggle GPU (instructions in its first
-cell; the 07 and 11 weights it attaches are the Kaggle datasets recorded in
-their run manifests, uploaded on 2026-11-06), unzip its outputs, then
-`layer_probes_report.py --check` and `--write`.
+*Run.* Notebook 13 ran once on a Kaggle GPU on 2026-12-03, on dataset v2 (run
+`13_TRANSFORMER-LAYER-PROBES_20261203T195010Z`). The restored 07 and the
+pooled 11 reproduced their committed validation and test probabilities
+(largest difference 1.1e-16) before any probe was read.
+`layer_probes_report.py --check` passes on 1,692 probe rows over 18 model
+runs, 2,358 contrast rows and 56 ablation rows, and `--write` derived
+`rq3_layer_probes_summary.csv` and `rq4_identity_direction_reading.csv`. The
+two probe checkpoints the notebook saved (21.4 MB, per-post) are resumable
+intermediates that no tool reads. They stay under
+`external/13_TRANSFORMER-LAYER-PROBES/` and are not uploaded or recorded in a
+manifest.
+
+*Results, descriptive (test split, 765 posts).*
+
+* Label. A probe on layer 0, the mean of the token embeddings, already reaches
+  a test AUC of 0.879 to 0.895 for every model. At the final layer the
+  pretrained checkpoints reach 0.884 to 0.911 and the fine-tuned runs 0.917 to
+  0.943. The fine-tuned-minus-pretrained difference at the final layer has a
+  paired 95% interval above zero for 07 (+0.029, 0.011 to 0.050) and for 11's
+  `A_anchor`, `B_dynabench` and `E_twitter_large` at all three seeds (seed 30:
+  +0.028, +0.052 and +0.038). For `C_hatebert` it includes zero at two of
+  three seeds (seed 30: +0.006, -0.008 to 0.021), which is no detectable
+  change. The intervals above zero sit mostly in the upper layers, and no
+  label contrast of any run lies below zero at any layer. What fine-tuning
+  adds is small next to what the checkpoints already carry; three of the four
+  were themselves trained on hate-speech data.
+* Control. The word-type control's AUC falls with depth in every model (0.82
+  to 0.85 at layer 0, 0.58 to 0.75 at the final layer), and the label's
+  selectivity over it has an interval above zero at every layer of every run.
+* Identity-term presence. Layer 0 recovers it almost exactly (0.957 to 0.970),
+  and it stays decodable beyond the control at every layer of every run.
+  Fine-tuning made it more decodable at the final layer for 07 (+0.045, 0.026
+  to 0.067) and, at seed 30, for `A_anchor`, `B_dynabench` and `C_hatebert`;
+  for `E_twitter_large` the interval includes zero at every seed.
+* Identity-direction ablation (RQ4). On the 257 test posts with an identity
+  term, removing the final-layer identity direction shifts p(extremist) by at
+  most 0.00065 on average and moves no post across a locked threshold, for 07
+  and for the pooled 11. Every Wilcoxon test is significant after Holm over
+  the four rows, because the shifts share a sign. 07's shift is below the
+  random-direction reference (the preregistered label is "partial"). 11's is
+  above it by 0.00018 and 0.00008, which amendment 7 of the preregistration
+  reads as no margin. The ablation rules out one account, that the decision
+  reads a single final-layer identity direction. It does not show that the
+  transformers ignore identity terms: WP7 shows that editing the text moves
+  them.
+
+A probe measures what is decodable, not what the classification head uses, so
+none of this is a statement about reliance. The results are in the draft as
+sections 7.3 (Table 7b) and 8.2c (Table 9b), bound in `docs/paper/CLAIMS.md`
+(C1000 onwards).
 
 ### WP10. Zero-shot LLM with self-explanation (Kaggle GPU). Run 2026-12-03.
 

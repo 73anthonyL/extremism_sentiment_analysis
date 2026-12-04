@@ -5,7 +5,8 @@
     | id | artifact | selector | column | value | decimals |
 
 id
-    `C` followed by three digits, unique.
+    `C` followed by three digits, or by four digits that do not start with 0
+    (so `C0123` cannot stand next to `C123`), unique.
 artifact
     A repository-relative path to a committed CSV or JSON file.
 selector
@@ -62,9 +63,10 @@ from repo_paths import REPO_ROOT  # noqa: E402
 DEFAULT_CLAIMS = REPO_ROOT / "docs" / "paper" / "CLAIMS.md"
 DEFAULT_DRAFT = REPO_ROOT / "docs" / "paper" / "RESULTS_DRAFT.md"
 HEADER = ("id", "artifact", "selector", "column", "value", "decimals")
-ID_PATTERN = re.compile(r"^C\d{3}$")
-ANY_ID_PATTERN = re.compile(r"\bC\d{3}\b")
-BOUND_PATTERN = re.compile(r"(?P<value>[^\s(|\[\]]+) \[(?P<id>C\d{3})\]")
+ID = r"C(?:[1-9]\d{3}|\d{3})"
+ID_PATTERN = re.compile(rf"^{ID}$")
+ANY_ID_PATTERN = re.compile(rf"\b{ID}\b")
+BOUND_PATTERN = re.compile(rf"(?P<value>[^\s(|\[\]]+) \[(?P<id>{ID})\]")
 AGGREGATE_PATTERN = re.compile(r"(?P<how>\w+)\((?P<target>[^()]*)\)(?:@(?P<n>\d+))?")
 ROW_AGGREGATES = {"min": min, "max": max, "sum": sum}
 JSON_SEGMENT = r"(?:[A-Za-z0-9_-]+|\[[A-Za-z0-9_-]+=[^\]]*\])"
@@ -109,7 +111,8 @@ def parse_claims(path):
     seen = set()
     for row in rows:
         if not ID_PATTERN.match(row["id"]):
-            raise ClaimError(f"line {row['line']}: id {row['id']!r} is not C followed by three digits")
+            raise ClaimError(f"line {row['line']}: id {row['id']!r} is not C followed by three digits, "
+                             "or by four that do not start with 0")
         if row["id"] in seen:
             raise ClaimError(f"line {row['line']}: duplicate id {row['id']}")
         seen.add(row["id"])

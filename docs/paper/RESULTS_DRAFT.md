@@ -1,7 +1,7 @@
 # Results, challenges and framework: first draft
 
-Status: revised 2026-12-03 for dataset v2 (5,098 posts on label version
-v2), written from the committed artifacts on branch `protocol/dataset-v2`.
+Status: revised 2026-12-04 for dataset v2 (5,098 posts on label version
+v2), written from the committed artifacts.
 The first draft (2026-11-04) described the 2,999-post dataset on the
 original labels; its text and results are at tag `results-labels-v1`, and
 no number from it is carried over. It covers the paper's Results (RQ1 to RQ4),
@@ -705,6 +705,118 @@ from the single transformer's and sits at its members' mean. Per-word
 claims about any of the three transformers are fragile across post
 samples.
 
+### 7.3 Inside the transformers: layer-wise probes (WP9)
+
+SHAP reads a model's inputs and outputs. WP9 looks at the representations in
+between, with linear probes (Alain and Bengio, 2017) read against a control
+task (Hewitt and Liang, 2019). It was preregistered before notebook 13 was
+written (`docs/preregistrations/WP9_layer_probes.md`) and ran once, on
+dataset v2. The probed models are the 13 [C1001] fine-tuned runs the
+preregistration names (07, and the twelve runs that 11 pools: four
+components, three seeds each) and, as the reference for fine-tuning, the
+5 [C1002] pretrained checkpoints they started from, loaded without a
+classification head and never trained here (07 and 11's `A_anchor` start
+from the same checkpoint, which is probed once under each one's text
+normalisation). 12 is not in the preregistered set, so WP9 has no probe of a
+general-purpose base. For every layer of every model, the mean of a post's
+token states is the input of an L2 logistic regression, fitted on the train
+split and scored once on the 765 [C1004] test posts, for three targets: the
+extremist label, whether the post has an identity-lexicon match
+(257 [C1005] test posts do), and a control label that depends only on which
+word types the post contains. Before any probe was read, the restored 07 and
+the pooled 11 reproduced their committed probabilities on validation and on
+test, within the 0.01 [C1003] tolerance. Probe metrics are descriptive, with paired
+bootstrap intervals; no test is run on them.[^t73]
+
+**Table 7b.** Test ROC-AUC of the label probe and of the identity-term probe
+at the final layer, for the pretrained checkpoint and for the run fine-tuned
+from it, with the paired 95% interval of the difference. The rows of 11's
+components are the seed-30 runs.[^t73]
+
+| Fine-tuned run (pretrained checkpoint) | Label, pretrained | Label, fine-tuned | Difference (95% interval) | Identity term, pretrained | Identity term, fine-tuned | Difference (95% interval) |
+|---|---|---|---|---|---|---|
+| 07 (twitter-roberta-base-hate) | 0.911 [C1026] | 0.940 [C1027] | 0.029 [C1028] (0.011 [C1029], 0.050 [C1030]) | 0.874 [C1031] | 0.919 [C1032] | 0.045 [C1033] (0.026 [C1034], 0.067 [C1035]) |
+| 11 `A_anchor` (twitter-roberta-base-hate) | 0.911 [C1037] | 0.940 [C1038] | 0.028 [C1039] (0.010 [C1040], 0.049 [C1041]) | 0.874 [C1045] | 0.921 [C1046] | 0.047 [C1047] (0.028 [C1048], 0.069 [C1049]) |
+| 11 `B_dynabench` (roberta-hate-speech-dynabench-r4) | 0.884 [C1054] | 0.935 [C1055] | 0.052 [C1056] (0.032 [C1057], 0.074 [C1058]) | 0.857 [C1062] | 0.920 [C1063] | 0.063 [C1064] (0.038 [C1065], 0.089 [C1066]) |
+| 11 `C_hatebert` (HateBERT) | 0.911 [C1071] | 0.917 [C1072] | 0.006 [C1073] (-0.008 [C1074], 0.021 [C1075]) | 0.910 [C1079] | 0.923 [C1080] | 0.012 [C1081] (0.002 [C1082], 0.024 [C1083]) |
+| 11 `E_twitter_large` (twitter-roberta-large-hate) | 0.896 [C1088] | 0.934 [C1089] | 0.038 [C1090] (0.015 [C1091], 0.063 [C1092]) | 0.939 [C1096] | 0.926 [C1097] | -0.013 [C1098] (-0.032 [C1099], 0.005 [C1100]) |
+
+[^t73]: `results_summary/rq/rq3_layer_probes.csv`,
+    `results_summary/rq/rq3_layer_probe_contrasts.csv` and the run record
+    `results_summary/rq/rq3_layer_probes_run.json`, checked by
+    `tools/layer_probes_report.py --check`. Final-layer values and layer
+    ranges are in `results_summary/rq/rq3_layer_probes_summary.csv`, which
+    `tools/layer_probes_report.py --write` derives from them.
+
+*The label.* The label is linearly decodable from the first representation
+on. A probe on layer 0, the mean of the token embeddings before any
+attention, has a test AUC of 0.879 [C1006] to 0.895 [C1007] across the
+18 [C1000] model runs. At the final layer the pretrained checkpoints reach
+0.884 [C1008] to 0.911 [C1009] and the fine-tuned runs
+0.917 [C1010] to 0.943 [C1011]. By the preregistered rule,
+fine-tuning added decodable label information at a layer where the paired
+interval of the difference lies above zero. At the final layer it does for
+07 and, at seed 30, for 11's `A_anchor`, `B_dynabench` and
+`E_twitter_large` (Table 7b), and for each of those three components the
+lower bound is above zero at all three seeds (smallest 0.010 [C1042],
+0.030 [C1059] and 0.014 [C1093]). For `C_hatebert` the seed-30
+interval includes zero, which is no detectable change, and two of its three
+seeds agree: the lower bounds run from -0.008 [C1076] to
+0.001 [C1077], so the third seed's interval clears zero by a
+thousandth. The
+seed-30 intervals lie above zero at layers 2,8-12 [C1036] for 07,
+2,8-12 [C1053] for `A_anchor`, 0,8-12 [C1070] for `B_dynabench`,
+4-5,17-18,22-24 [C1104] (of 24) for `E_twitter_large`, and at layer
+8 [C1087] alone for `C_hatebert`; no label contrast of any run lies
+below zero at any layer. So what fine-tuning on this dataset adds sits
+mostly in the upper layers, and it is small next to what the checkpoints
+already carry: the largest final-layer gain in Table 7b is 0.052 [C1056], on a
+checkpoint that already reaches 0.884 [C1054]. "Pretrained" here means
+"before fine-tuning on this dataset". Three of the four checkpoints were
+themselves trained on hate-speech data and the fourth, HateBERT, on text
+from communities banned for abuse, so none of them is naive about the
+domain.
+
+*The control.* The control label can be learned only by memorising which
+words a post contains. Its probe's AUC falls with depth in every model, from
+0.822 [C1015] to 0.847 [C1016] at layer 0 to 0.582 [C1017] to
+0.746 [C1018] at the final layer. The label's selectivity (label AUC minus
+control AUC on the same run and layer, paired) has an interval above zero at
+every layer of every run (smallest lower bound 0.009 [C1012]) and is
+0.165 [C1013] to 0.356 [C1014] at the final layer. The upper
+layers keep the label while word identity fades from the pooled state, so
+the label probes there are not reading memorised words alone.
+
+*Identity terms.* Whether a post contains an identity term is a lexical
+property, and the layer-0 probe recovers it almost exactly (AUC
+0.957 [C1019] to 0.970 [C1020]). It stays decodable beyond the control at every
+layer of every run (smallest lower bound of the selectivity interval
+0.079 [C1025]). At the final layer the pretrained checkpoints keep
+0.857 [C1021] to 0.939 [C1022] and the fine-tuned runs
+0.878 [C1023] to 0.937 [C1024]. Fine-tuning on this dataset does not
+remove it. At the final layer it made identity-term presence more decodable
+for 07 and, at seed 30, for `A_anchor`, `B_dynabench` and `C_hatebert`
+(Table 7b). The lower bound is above zero at all three seeds of
+`B_dynabench` and `C_hatebert` (smallest 0.006 [C1067] and
+0.002 [C1084]) and at two of `A_anchor`'s three (its lower bounds run
+from -0.016 [C1050] to 0.028 [C1051]). For `E_twitter_large` the
+interval includes zero at every seed (lower bounds at most
+-0.019 [C1102], upper bounds at least 0.005 [C1103]).
+
+*What this adds to RQ3.* Section 7.1 compares what the models' attributions
+rely on. The probes say where the information is. Most of what a linear
+probe reads about the label at the final layer was there before fine-tuning
+on this dataset; fine-tuning adds to it in the upper layers for three of the
+four checkpoints; and the representations keep identity-term presence
+available at every depth, before and after fine-tuning. A probe measures
+what is decodable from a representation, not what the classification head
+uses, so none of this is a statement about reliance. Section 8.2c reports
+the one part of WP9 that intervenes. The preregistered limits apply: mean
+pooling is one choice of post representation, the word-type control adapts
+a token-level method to posts, the pretrained checkpoints were fetched from
+the Hub at run time (the run record lists their commits), and with 765 test
+posts the intervals are wide.
+
 ---
 
 ## 8. RQ4: Do identity terms drive false positives?
@@ -1054,6 +1166,67 @@ post's set of groups unchanged; the non-extremist population is small
 (50 [C672] posts), so nothing is read from its flip counts; and a word-level
 model scores a target unseen in training like a deletion.
 
+### 8.2c Removing the identity direction inside the model (WP9)
+
+WP7 and WP7b edit the text. The last part of WP9 edits the representation.
+For 07 and for each of 11's twelve runs, the identity-term probe at the
+final layer (section 7.3) defines one direction in the hidden space. A hook
+removes that component from every token's state on the way to the unchanged
+classification head, and the posts are scored again, 11 by pooling its runs
+as notebook 11 does. The population is the 257 [C1005] test posts with an
+identity term, by label. The reference is the same removal along ten random
+directions, and the Holm family is the 4 [C1136] rows of 07 and of the
+pooled 11 at their locked thresholds.[^t9b]
+
+**Table 9b.** Removing the identity direction at the final layer. Delta is
+p(extremist) before minus after. The reference is the 95th percentile of the
+mean delta over the random directions.[^t9b]
+
+| Technique | Population | n | Mean delta | Random-direction reference | Flagged, before -> after | Wilcoxon Holm p |
+|---|---|---|---|---|---|---|
+| 07 | non-extremist | 135 [C1106] | 0.00065 [C1107] | 0.00102 [C1108] | 22 [C1109] -> 22 [C1110] | 3.9e-20 [C1111] |
+| 07 | extremist | 122 [C1113] | 0.00064 [C1114] | 0.00124 [C1115] | 100 [C1116] -> 100 [C1117] | 5.4e-21 [C1118] |
+| 11 | non-extremist | 135 [C1120] | 0.00026 [C1121] | 0.00008 [C1122] | 13 [C1123] -> 13 [C1124] | 5.5e-19 [C1125] |
+| 11 | extremist | 122 [C1127] | 0.00029 [C1128] | 0.00021 [C1129] | 99 [C1130] -> 99 [C1131] | 1.7e-16 [C1132] |
+
+[^t9b]: `results_summary/rq/rq4_identity_direction_ablation.csv`
+    (`direction=identity_probe`, `threshold_kind=locked`); the reading of
+    each row is in `results_summary/rq/rq4_identity_direction_reading.csv`,
+    written by `tools/layer_probes_report.py --write`.
+
+Removing the direction changes almost nothing. The mean shift in
+p(extremist) is at most 0.00065 [C1137] in any of the four rows, and no
+post crosses its technique's locked threshold in either direction
+(0 [C1134] flagged posts unflagged and 0 [C1135] newly flagged
+over the four rows). The shifts have a consistent sign, so every Wilcoxon
+test is significant after Holm. The preregistered rule then looks at size.
+For 07 the mean shift is below the random-direction reference on both
+populations, which the rule labels partial [C1112] and
+partial [C1119]. For 11 it is above the reference on both, and the
+rule's label is identity_direction_carries_label_signal [C1126] and
+identity_direction_carries_label_signal [C1133]. The preregistration
+also fixed, before the run, that a margin over this coarse reference that is
+close to zero is read as no margin (amendment 7). A shift of three
+ten-thousandths of a probability that moves no post is that case. We read
+all four rows the same way: removing this direction has no practically
+relevant effect on either model's output.
+
+Set this against section 8.2. Deleting the identity terms from the text
+clears 18 [C577] of 07's 22 [C575] false positives on these posts and 11 [C589] of
+11's 13 [C587]. Removing the one direction that best separates identity-term
+posts in the final layer clears none. The two results are compatible. The
+direction is fitted on mean-pooled states, and the classification head
+reads the first token's state, which can carry identity information that is
+not aligned with it. Information about a word can also be spread over many
+directions, and a model's response to the term is built across its layers,
+not stored in one direction of the last one. So the ablation does not show
+that the transformers ignore identity terms (section 8.2 shows that the
+text edit moves them), and it does not locate where that effect arises. It
+rules out one simple account, that the decision reads a single final-layer
+"identity term present" direction. Its limits were stated in advance: one
+direction at one layer, the component set to zero rather than to its mean,
+and ten random directions as a coarse reference.
+
 ### 8.3 Does RQ2 reliance predict RQ4 false positives?
 
 This section is descriptive. Both sides depend on the lexicons, which are
@@ -1189,10 +1362,11 @@ remaining difficulty sits.
    support this item with evidence (for example a labelled sample of
    counter-speech among the false positives, kept outside the repository)
    or present it as a hypothesis. Avenue: a HateCheck-style curated set
-   (Röttger et al., 2021), layer-wise probes (WP9; Alain and Bengio, 2017)
-   checked against control tasks (Hewitt and Liang, 2019), and LLM
-   self-explanations, whose stated reasons can be unfaithful (Turpin et
-   al., 2023): in section 6.5 a zero-shot LLM's named words are necessary
+   (Röttger et al., 2021); probes for context, which the layer-wise probes
+   of section 7.3 do not target (they read the label and identity-term
+   presence against a control task; Alain and Bengio, 2017; Hewitt and
+   Liang, 2019); and LLM self-explanations, whose stated reasons can be
+   unfaithful (Turpin et al., 2023): in section 6.5 a zero-shot LLM's named words are necessary
    for its "extremist" answers and uninformative for its "not extremist"
    ones.
 
@@ -1359,8 +1533,8 @@ and cite it before submission.
 4. Validation-split member runs for 11, if RQ3 prose needs member SDs.
 5. (Done 2026-12-03: WP10, the zero-shot LLM, ran on a Kaggle GPU with an
    open-weight model, so no dataset text left the kernel; sections 5, 6.5,
-   8.1 and 10.) WP9 (layer-wise probes) is preregistered and its notebook
-   is primed; its results are added separately.
+   8.1 and 10. Done 2026-12-03: WP9, the layer-wise probes, ran once on a
+   Kaggle GPU; sections 7.3 and 8.2c.)
 6. A qualitative read of the shared errors, outside the repository; evidence
    or hypothesis status for C3 item 6.
 7. Redact slurs in any report-card figure.
