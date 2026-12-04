@@ -48,7 +48,7 @@ threshold and writes no probability artifact. Its role is `probe`.
 
 | Notebook | Analysis | Role in the research questions |
 |---|---|---|
-| `13_TRANSFORMER-LAYER-PROBES.ipynb` | WP9, preregistered in `docs/preregistrations/WP9_layer_probes.md`. Linear probes on the mean-pooled states of every layer of 07, the 12 runs of 11's admitted pool and their pretrained checkpoints, for the label, identity-term presence and a word-type control; fine-tuned-minus-base contrasts and selectivity with paired bootstrap intervals; a final-layer identity-direction ablation. Primed, not yet run. | RQ3 (where the label becomes decodable, and what fine-tuning adds over pretraining) and RQ4 (whether the identity direction carries label signal). Writes `results_summary/rq/rq3_layer_probes*.csv`, `rq3_layer_probe_contrasts.csv`, `rq4_identity_direction_ablation.csv` and a run record; checked with `tools/layer_probes_report.py`. |
+| `13_TRANSFORMER-LAYER-PROBES.ipynb` | WP9, preregistered in `docs/preregistrations/WP9_layer_probes.md`. Linear probes on the mean-pooled states of every layer of 07, the 12 runs of 11's admitted pool and their pretrained checkpoints, for the label, identity-term presence and a word-type control; fine-tuned-minus-base contrasts and selectivity with paired bootstrap intervals; a final-layer identity-direction ablation. Run once on dataset v2 (2026-12-03). | RQ3 (where the label becomes decodable, and what fine-tuning adds over pretraining) and RQ4 (whether the identity direction carries label signal). Writes `results_summary/rq/rq3_layer_probes*.csv`, `rq3_layer_probe_contrasts.csv`, `rq4_identity_direction_ablation.csv` and a run record; checked with `tools/layer_probes_report.py`. |
 
 ### Outside the comparison
 
