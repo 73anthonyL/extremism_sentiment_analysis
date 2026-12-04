@@ -1,7 +1,10 @@
 # Results, challenges and framework: first draft
 
-Status: first draft, 2026-11-04, written from the committed artifacts on
-branch `research/integration`. It covers the paper's Results (RQ1 to RQ4),
+Status: revised 2026-12-03 for dataset v2 (5,098 posts on label version
+v2), written from the committed artifacts on branch `protocol/dataset-v2`.
+The first draft (2026-11-04) described the 2,999-post dataset on the
+original labels; its text and results are at tag `results-labels-v1`, and
+no number from it is carried over. It covers the paper's Results (RQ1 to RQ4),
 the "Why this is hard" section (C3) and a short framework-usability section
 (C1). The Introduction, Data, Models and Attribution-method sections are not
 drafted here.
@@ -13,7 +16,7 @@ checks each value against its artifact and checks that the value printed
 next to each id here is the claim's value, so a number changed in this text
 without its claim fails. Footnotes give the artifact paths. Numbers that are
 protocol constants rather than results (top-50, k in {1, 3, 5, 10}, alpha
-0.05, the 14-row McNemar rule of thumb from the plan, section and technique
+0.05, the 19-row McNemar rule of thumb from the plan, section and technique
 numbers) are not claims. The bracketed labels are claim ids, not
 citations. Citations are author-year in parentheses and are listed under
 References at the end; every one is an entry of `docs/RELATED_WORK.md`.
@@ -36,9 +39,14 @@ Technique names used throughout: 01 word TF-IDF + logistic regression (LR);
 02 word TF-IDF + linear SVM; 03 word TF-IDF + single-layer perceptron (SLP);
 04 character TF-IDF + linear SVM; 05 word+character TF-IDF + linear SVM;
 06 FastText embeddings + LR; 07 fine-tuned Twitter-RoBERTa (one seed);
-11 a logit-pooled ensemble of four fine-tuned transformer members, each of
-which is itself the average of three seeds. 01 to 06 are "classical", 07 and
-11 "transformer". The classical techniques use the feature families
+11 a logit-pooled ensemble of fine-tuned transformer members, each of
+which is itself the average of three seeds; 12 fine-tuned RoBERTa-base (one
+seed), which repeats 07's recipe from the general-domain checkpoint and is
+the pretraining control for it. 01 to 06 are "classical", 07, 11 and 12
+"transformer". A tenth model, 14, is a zero-shot instruction-tuned LLM that
+was not trained on this dataset; it is audited outside the comparison, with
+Holm families of its own, and is not one of the nine (sections 5, 6.5, 8.1
+and 10). The classical techniques use the feature families
 surveyed by Schmidt and Wiegand (2017) (word and character n-grams,
 embeddings); character n-grams on tweets go back at least to Waseem and
 Hovy (2016). 07 fine-tunes cardiffnlp's twitter-roberta-base-hate-latest
@@ -50,92 +58,142 @@ et al. 2022 (TimeLMs) after adding a verified entry to
 `docs/RELATED_WORK.md`. **TODO(author):**
 `docs/RELATED_WORK.md` has no entry for TF-IDF, logistic regression, linear
 SVMs, the perceptron, FastText embeddings or logit pooling; add references
-there before citing them. The data are 2999 [C814] posts on one frozen split (2099 [C817]
-training posts); the test split has 450 [C818] posts (280 [C815] non-extremist,
-170 [C816] extremist) and is evaluated once per technique.[^data]
+there before citing them. The data are 5098 [C814] posts on one frozen split (3568 [C817]
+training posts); the test split has 765 [C818] posts (559 [C815] non-extremist,
+206 [C816] extremist) and is evaluated once per technique.[^data] The labels
+are the annotators' labels after one revision against written case rulings:
+541 [C770] labels were changed or assigned for the first time, 98 [C771] of
+them on posts first marked unusable, and the two annotators checked every
+one of them.[^labels]
 
 [^data]: `results_summary/foundation/dataset_manifest.json`,
     `results_summary/foundation/split_label_distribution.csv`.
+
+[^labels]: `data/labels/labels_v2_record.json` (keys `changed_rows`,
+    `unusable_posts`, `annotator_review`); the rulings are
+    `data/labels/case_rulings_v1.json`. The revision's proposals came from
+    three reads by language models; a label changed only where two reads
+    agreed, a ruling justified it and the third read did not overrule it.
+    The record holds the annotators' statement of their check, not a per-row
+    record of it.
 
 ---
 
 ## 5. RQ1: How accurate are the models, and which gaps are real?
 
 Table 1 gives the test metrics at each technique's validation-locked
-threshold. Accuracy runs from 0.831 [C016] (04) to 0.909 [C036] (11). We call one
+threshold. Accuracy runs from 0.827 [C011] (03) to 0.907 [C036] (11). We call one
 technique more accurate than another only when the exact McNemar test on
 discordant posts (McNemar, 1947), the test Dietterich (1998) recommends
 when each learner is trained once, is significant
-after Holm correction (Holm, 1979) over all 28 [C057] pairs.[^rq1]
+after Holm correction (Holm, 1979) over all 36 [C057] pairs.[^rq1]
 
 **Table 1.** Test metrics (one evaluation per technique).[^t1]
 
 | Technique | Accuracy | Balanced acc. | Macro F1 | ROC-AUC | PR-AUC | FP | FN |
 |---|---|---|---|---|---|---|---|
-| 01 LR word TF-IDF | 0.856 [C001] | 0.842 [C002] | 0.845 [C003] | 0.914 [C004] | 0.891 [C005] | 29 [C041] | 36 [C042] |
-| 02 SVM word TF-IDF | 0.853 [C006] | 0.835 [C007] | 0.841 [C008] | 0.907 [C009] | 0.889 [C010] | 25 [C043] | 41 [C044] |
-| 03 SLP word TF-IDF | 0.840 [C011] | 0.807 [C012] | 0.820 [C013] | 0.904 [C014] | 0.879 [C015] | 16 [C045] | 56 [C046] |
-| 04 SVM char TF-IDF | 0.831 [C016] | 0.800 [C017] | 0.811 [C018] | 0.915 [C019] | 0.887 [C020] | 20 [C047] | 56 [C048] |
-| 05 SVM word+char TF-IDF | 0.856 [C021] | 0.819 [C022] | 0.836 [C023] | 0.920 [C024] | 0.902 [C025] | 9 [C049] | 56 [C050] |
-| 06 LR FastText | 0.833 [C026] | 0.800 [C027] | 0.813 [C028] | 0.899 [C029] | 0.872 [C030] | 18 [C051] | 57 [C052] |
-| 07 Twitter-RoBERTa | 0.889 [C031] | 0.881 [C032] | 0.882 [C033] | 0.951 [C034] | 0.932 [C035] | 24 [C053] | 26 [C054] |
-| 11 Pooled ensemble | 0.909 [C036] | 0.896 [C037] | 0.902 [C038] | 0.968 [C039] | 0.955 [C040] | 14 [C055] | 27 [C056] |
+| 01 LR word TF-IDF | 0.838 [C001] | 0.725 [C002] | 0.756 [C003] | 0.899 [C004] | 0.805 [C005] | 17 [C041] | 107 [C042] |
+| 02 SVM word TF-IDF | 0.856 [C006] | 0.788 [C007] | 0.805 [C008] | 0.892 [C009] | 0.793 [C010] | 36 [C043] | 74 [C044] |
+| 03 SLP word TF-IDF | 0.827 [C011] | 0.790 [C012] | 0.785 [C013] | 0.884 [C014] | 0.760 [C015] | 72 [C045] | 60 [C046] |
+| 04 SVM char TF-IDF | 0.850 [C016] | 0.756 [C017] | 0.784 [C018] | 0.898 [C019] | 0.815 [C020] | 23 [C047] | 92 [C048] |
+| 05 SVM word+char TF-IDF | 0.860 [C021] | 0.779 [C022] | 0.804 [C023] | 0.896 [C024] | 0.807 [C025] | 25 [C049] | 82 [C050] |
+| 06 LR FastText | 0.833 [C026] | 0.743 [C027] | 0.765 [C028] | 0.883 [C029] | 0.758 [C030] | 35 [C051] | 93 [C052] |
+| 07 Twitter-RoBERTa | 0.885 [C031] | 0.846 [C032] | 0.852 [C033] | 0.938 [C034] | 0.870 [C035] | 39 [C053] | 49 [C054] |
+| 12 RoBERTa-base | 0.878 [C741] | 0.848 [C742] | 0.846 [C743] | 0.933 [C744] | 0.865 [C745] | 48 [C746] | 45 [C747] |
+| 11 Pooled ensemble | 0.907 [C036] | 0.858 [C037] | 0.876 [C038] | 0.965 [C039] | 0.918 [C040] | 20 [C055] | 51 [C056] |
 
 [^t1]: Metrics: `results_summary/<TECHNIQUE>/metrics_test.json`, keys
     `accuracy`, `balanced_accuracy`, `f1_macro`, `roc_auc`, `pr_auc`.
     FP and FN: `results_summary/rq/rq1_error_overlap.csv`.
 
-7 [C058] of the pairs clear Holm-corrected significance (Table 2): the
-ensemble (11) against each of the six classical techniques, and 07 against
-04. No pair of classical techniques is distinguishable on this split; the
-largest classical row gaps are 11 [C088] and -11 [C094] rows (01 vs 04 at
-11 [C096], 04 vs 05 at -11 [C095]). The ensemble and the single fine-tuned
-transformer are not distinguishable either (07 vs 11: row gap -9 [C080],
-27 [C081] discordant posts, Holm p = 1.00 [C082]). Against every classical
-technique except 04, 07 has more correct posts but the gap does not survive
-Holm (against 03, for example, row gap -22 [C084], Holm p = 0.21 [C083]). What
-decides is the discordant count, not the row gap alone: 06 vs 07 has row gap
--25 [C085] with 83 [C086] discordant posts (Holm p = 0.17 [C087]), while 04 vs 07
-has row gap -26 [C068] with 62 [C069] discordant posts (Holm p = 0.031 [C070]).[^rq1]
+Most errors are missed extremist posts. Of the 206 [C816] extremist test
+posts the classical techniques miss between 60 [C046] (03) and 107 [C042] (01),
+and the transformers between 45 [C747] (12) and 51 [C056] (11); only 03 and 12
+make more false positives than false negatives.
 
-**Table 2.** Holm-significant McNemar pairs, and the transformer pair.
-Row gap is the first technique's correct posts minus the second's.[^t2]
+11 [C058] of the pairs clear Holm-corrected significance (Table 2): the
+ensemble (11) against each of the six classical techniques, 07 against 01,
+03 and 06, and 12 against 03 and 06. No pair of classical techniques is
+distinguishable on this split; the largest classical row gaps are 22 [C088]
+and -25 [C094] rows (02 vs 03 at 22 [C096], 03 vs 05 at -25 [C095]), and the
+smallest Holm p among the 15 classical pairs is 0.20 [C097]. The three
+transformers are not distinguishable from one another either. The ensemble
+leads 07 by 17 rows and 12 by 22 (07 vs 11: row gap -17 [C080], 47 [C081]
+discordant posts; 11 vs 12: row gap 22 [C761], 60 [C762] discordant posts).
+Tested alone, both gaps would pass at 0.05 (p = 0.019 [C764] and
+0.0062 [C765]); in a family of 36 they do not (Holm p = 0.35 [C082] and
+0.15 [C763]). 07 and its pretraining control 12 differ by 5 [C758] rows
+(Holm p = 1.0 [C760]). Against the classical techniques a single transformer
+has more correct posts in every pair, but the gap survives Holm only in the
+five pairs above: 04 vs 07 does not (row gap -27 [C068], Holm p = 0.23 [C070]),
+nor does 05 vs 07 (row gap -19 [C768], Holm p = 1.0 [C769]) or 01 vs 12 (row
+gap -31 [C766], Holm p = 0.10 [C767]). The discordant count decides together
+with the row gap: 05 vs 11 and 01 vs 07 have the same row gap, -36 [C074] and
+-36 [C748], with 82 [C075] and 108 [C749] discordant posts, and Holm p =
+0.0026 [C076] and 0.018 [C750].[^rq1]
+
+**Table 2.** Holm-significant McNemar pairs, and the three transformer
+pairs. Row gap is the first technique's correct posts minus the second's.[^t2]
 
 | Pair | Row gap | Discordant | Holm p |
 |---|---|---|---|
-| 01 vs 11 | -24 [C059] | 58 [C060] | 0.049 [C061] |
-| 02 vs 11 | -25 [C062] | 51 [C063] | 0.016 [C064] |
-| 03 vs 11 | -31 [C065] | 61 [C066] | 0.0023 [C067] |
-| 04 vs 07 | -26 [C068] | 62 [C069] | 0.031 [C070] |
-| 04 vs 11 | -35 [C071] | 57 [C072] | 9.3e-5 [C073] |
-| 05 vs 11 | -24 [C074] | 54 [C075] | 0.034 [C076] |
-| 06 vs 11 | -34 [C077] | 72 [C078] | 0.0020 [C079] |
-| 07 vs 11 (not significant) | -9 [C080] | 27 [C081] | 1.00 [C082] |
+| 01 vs 07 | -36 [C748] | 108 [C749] | 0.018 [C750] |
+| 01 vs 11 | -53 [C059] | 91 [C060] | 6.7e-7 [C061] |
+| 02 vs 11 | -39 [C062] | 95 [C063] | 0.0025 [C064] |
+| 03 vs 07 | -44 [C084] | 122 [C751] | 0.0026 [C083] |
+| 03 vs 11 | -61 [C065] | 115 [C066] | 3.6e-7 [C067] |
+| 03 vs 12 | -39 [C752] | 119 [C753] | 0.012 [C754] |
+| 04 vs 11 | -44 [C071] | 84 [C072] | 5.2e-5 [C073] |
+| 05 vs 11 | -36 [C074] | 82 [C075] | 0.0026 [C076] |
+| 06 vs 07 | -40 [C085] | 120 [C086] | 0.0096 [C087] |
+| 06 vs 11 | -57 [C077] | 101 [C078] | 3.6e-7 [C079] |
+| 06 vs 12 | -35 [C755] | 115 [C756] | 0.037 [C757] |
+| 07 vs 11 (not significant) | -17 [C080] | 47 [C081] | 0.35 [C082] |
+| 07 vs 12 (not significant) | 5 [C758] | 67 [C759] | 1.0 [C760] |
+| 11 vs 12 (not significant) | 22 [C761] | 60 [C762] | 0.15 [C763] |
 
 [^t2]: `results_summary/rq/rq1_mcnemar_pairs.csv`, columns
-    `accuracy_gap_rows`, `n_discordant`, `holm_p`.
+    `accuracy_gap_rows`, `n_discordant`, `holm_p`; the uncorrected p is
+    `mcnemar_p`.
 
 [^rq1]: `results_summary/rq/rq1_mcnemar_pairs.csv`.
 
-308 [C091] test posts are classified correctly by all eight techniques and
-12 [C089] are misclassified by all eight, 11 [C090] of them extremist: the
-errors every technique shares are almost all false negatives. 06 has the
-most errors no other technique makes (17 [C092]; the maximum over techniques
-is 17 [C093]).[^err]
+522 [C091] test posts are classified correctly by all nine techniques and
+21 [C089] are misclassified by all nine, 17 [C090] of them extremist: the
+errors every technique shares are mostly false negatives. 03 has the
+most errors no other technique makes (21 [C092]; the maximum over techniques
+is 21 [C093]), and 02 has none (0 [C098]).[^err]
 
 [^err]: `results_summary/rq/rq1_shared_errors.csv`,
     `results_summary/rq/rq1_error_overlap.csv`.
 
+Outside the comparison. A zero-shot instruction-tuned LLM (14,
+Qwen/Qwen3-4B-Instruct-2507 [C996], preregistered as WP10) was audited through the same contract with
+a Holm family of its own. Nothing is trained: P(extremist) comes from the
+log-probabilities of its two answer tokens under one fixed prompt, and only
+the threshold is set on validation (0.94 [C871], validation accuracy 0.750 [C876]). On
+test it reaches accuracy 0.774 [C867] (ROC-AUC 0.848 [C877]), with 127 [C868] false
+positives and 46 [C869] false negatives (recall 0.777 [C870]). It is below every
+trained technique, with row gaps of -41 [C872] to -102 [C873], and all 9 [C875] of its
+pairs are Holm-significant (largest adjusted p 0.0075 [C874]).[^wp10a] This is one
+prompt, one model and one decoding setting, and a zero-shot result is not a
+statement about architectures.
+
+[^wp10a]: `results_summary/14_ZERO-SHOT-LLM_SELF-EXPLAIN/metrics_test.json`,
+    `metrics_validation.json`, `best_config.json`;
+    `results_summary/rq/rq1_mcnemar_pairs_outside_comparison.csv`;
+    `docs/preregistrations/WP10_zero_shot_llm.md`.
+
 RQ1 reading. The ensemble is more accurate than every classical technique on
-this split; 07 is more accurate than 04 and than no other technique. Every
-other ordering in Table 1 is descriptive, and all of them hold for this one
-split; cross-dataset evaluation of hate-speech detectors (Antypas and
-Camacho-Collados, 2023) is the setting in which they would have to be
-re-examined. **TODO(author):** adding notebook
-12 (plain RoBERTa control) adds 12's pairs to the Holm family. 01 vs 11
-(Holm p 0.049 [C061]) then stays significant only if every new pair is itself
-Holm-significant (RESEARCH_PLAN section 3). Rerun `mcnemar_pairs.py` and
-update Table 2 and this paragraph after 12 runs.
+this split; 07 is more accurate than 01, 03 and 06, and 12 than 03 and 06.
+No ordering among the three transformers and none among the six classical
+techniques is established. In particular the pretraining control is not
+distinguishable from 07, so on this split pretraining on hate-speech tweets
+buys no measurable accuracy; section 7 asks whether it changes what the
+model relies on. Every other ordering in Table 1 is descriptive, and all of
+them hold for this one split; cross-dataset evaluation of hate-speech
+detectors (Antypas and Camacho-Collados, 2023) is the setting in which they
+would have to be re-examined.
 
 ---
 
@@ -161,19 +219,50 @@ The check is motivated by SHAP's linear-model result (Lundberg and Lee,
 word masking, so a weaker property is tested. The
 preregistered bars are Spearman of at least 0.80 [C190] between mean
 attribution and coefficient, and top-50 sign agreement of at least
-0.90 [C191]. 01 reaches Spearman 0.873 [C100] on the test run and 0.865 [C101] on the
-validation run, with sign agreement 1.00 [C102] and 1.00 [C103]. Restricted to
-words seen in at least two explained posts the correlations are 0.932 [C104] and
-0.939 [C105] (a diagnostic, not the pass rule). The FastText LR (06), whose
-coefficients act on embedding dimensions rather than words, reaches
-0.745 [C106] and 0.757 [C107] with sign agreement 1.00 [C109]; it does not pass
-(passed: false [C108]) and is reported as the calibration point, as
-planned.[^wp2] This check is related to, but distinct from, the model- and
+0.90 [C191]. On the test run 01 reaches Spearman 0.801 [C100] with sign
+agreement 1.00 [C102] and passes (passed: true [C192]). On the validation
+run it reaches 0.775 [C101] with sign agreement 1.00 [C103] and does not pass
+(passed: false [C193]). Restricted to words seen in at least two explained
+posts the correlations are 0.898 [C104] and 0.885 [C105] (a diagnostic, not the
+pass rule). The bar was not moved and the anchor was not re-tuned. Under an
+amendment written before any cross-model attribution result on this dataset
+was computed, the gate is the anchor's test run, the validation miss is
+printed on every report card, and the comparisons that use validation runs
+(the stability results of Section 7.2) are reported as not covered by the
+pipeline check.[^wp2]
+
+The miss was examined against ground truth. A linear model's logit
+decomposes exactly into per-word contributions (coefficient times TF-IDF
+value, with an n-gram's contribution shared equally by its words), so the
+attributions can be compared with the model's own decomposition one post at
+a time. The median within-post Spearman between the two is 0.946 [C194] on the
+test run and 0.939 [C195] on the validation run: inside a post the explainer
+follows the model about equally closely on both splits. The coefficient
+check asks a different question, whether a word's mean attribution across
+posts tracks its unigram coefficient. In this model the n-grams, which are
+most of the features, carry 0.75 [C196] of the absolute weight, so a unigram
+coefficient describes less of what a word does. Among the words whose
+absolute coefficient is above the median, the correlation is 0.899 [C197] on
+the test run and 0.893 [C198] on the validation run. Below the median it is
+0.395 [C199] and 0.353 [C298]. The miss is therefore confined to weakly weighted
+words, whose mean attribution is dominated by the n-grams they occur in. It
+is a property of the check on this model and not a loss of explainer
+fidelity, and it does not reach the top-50 words that the category shares
+below are computed from.[^wp2x]
+
+The FastText LR (06), whose coefficients act on embedding dimensions rather
+than words, was planned as a calibration point and not as a gate. It reaches
+0.890 [C106] and 0.882 [C107] with sign agreement 1.00 [C109], and passes on both
+runs (passed: true [C108] and true [C299]). This check is related to, but distinct from, the model- and
 label-randomization sanity checks of Adebayo et al. (2018), which were not
 run.
 
 [^wp2]: `results_summary/01_LOG-REG_TF-IDF/attributions/shap-partition_{test,validation}_seed30__coefficient_check.json`;
-    `results_summary/06_FASTTEXT-EMB_LOG-REG/attributions/shap-partition_{test,validation}_seed30__coefficient_check.json`.
+    `results_summary/06_FASTTEXT-EMB_LOG-REG/attributions/shap-partition_{test,validation}_seed30__coefficient_check.json`;
+    the amendment is in `docs/RESEARCH_PLAN.md` (RQ2 precondition, 2026-12-03).
+
+[^wp2x]: `results_summary/01_LOG-REG_TF-IDF/attributions/shap-partition_{test,validation}_seed30__exact_contribution_check.json`,
+    written by `tools/exact_contributions.py`. It is a diagnostic and gates nothing.
 
 ### 6.2 The attributions name words the models need
 
@@ -187,13 +276,15 @@ deletion of the same number of words (the baseline below) partly controls
 for it, since both arms edit the post by the same amount. For
 each test post, the k words with the highest positive
 attribution toward extremist are deleted and the drop in p(extremist) is
-compared with deleting k random words of the same post (5 [C257] seeds). On
-the posts all eight techniques explained, top-k deletion lowers
-p(extremist) more than random deletion for every technique at every k
-(largest Holm-adjusted Wilcoxon p 7.6e-21 [C248] over the 32 [C251] rows; restored
-predictors match the committed probabilities within 0.0019 [C252]). Deletion
-recovers 0.46 [C249] to 0.80 [C250] of the summed SHAP value of the deleted words.
-Table 3 gives k = 1.[^faith]
+compared with deleting k random words of the same post (5 [C257] seeds). The
+comparison is on the test posts all nine techniques explained (194 [C386] to
+200 [C200] per technique, because a post in which a technique gives no word a
+positive attribution is left out for that technique). On these posts top-k
+deletion lowers p(extremist) more than random deletion for every technique
+at every k (largest Holm-adjusted Wilcoxon p 8.9e-17 [C248] over the 36 [C251] rows;
+restored predictors match the committed probabilities within 0.0066 [C252]).
+Deletion recovers 0.44 [C249] to 0.80 [C250] of the summed SHAP value of the deleted
+words. Table 3 gives k = 1.[^faith]
 
 **Table 3.** Deletion faithfulness at k = 1 on the shared test posts.
 Margin is mean drop (top-1) minus mean drop (random). These are descriptive
@@ -201,24 +292,27 @@ per technique; no test compares techniques.[^faith]
 
 | Technique | Posts | Margin | Median paired diff. | Margin, flagged posts (n) | Share top-1 > random |
 |---|---|---|---|---|---|
-| 01 | 199 [C200] | 0.065 [C201] | 0.045 [C202] | 0.091 [C203] (74 [C204]) | 0.98 [C205] |
-| 02 | 200 [C206] | 0.055 [C207] | 0.049 [C208] | 0.067 [C209] (70 [C210]) | 0.99 [C211] |
-| 03 | 198 [C212] | 0.018 [C213] | 0.016 [C214] | 0.016 [C215] (60 [C216]) | 0.98 [C217] |
-| 04 | 199 [C218] | 0.050 [C219] | 0.041 [C220] | 0.064 [C221] (61 [C222]) | 0.98 [C223] |
-| 05 | 199 [C224] | 0.052 [C225] | 0.043 [C226] | 0.064 [C227] (55 [C228]) | 0.99 [C229] |
-| 06 | 200 [C230] | 0.057 [C231] | 0.034 [C232] | 0.081 [C233] (59 [C234]) | 0.99 [C235] |
-| 07 | 199 [C236] | 0.109 [C237] | 0.001 [C238] | 0.231 [C239] (75 [C240]) | 0.80 [C241] |
-| 11 | 196 [C242] | 0.094 [C243] | 0.005 [C244] | 0.204 [C245] (72 [C246]) | 0.87 [C247] |
+| 01 | 200 [C200] | 0.051 [C201] | 0.038 [C202] | 0.087 [C203] (31 [C204]) | 0.99 [C205] |
+| 02 | 200 [C206] | 0.064 [C207] | 0.050 [C208] | 0.090 [C209] (48 [C210]) | 0.98 [C211] |
+| 03 | 200 [C212] | 0.021 [C213] | 0.019 [C214] | 0.022 [C215] (61 [C216]) | 0.99 [C217] |
+| 04 | 200 [C218] | 0.057 [C219] | 0.050 [C220] | 0.091 [C221] (32 [C222]) | 0.98 [C223] |
+| 05 | 200 [C224] | 0.061 [C225] | 0.048 [C226] | 0.094 [C227] (39 [C228]) | 0.99 [C229] |
+| 06 | 198 [C230] | 0.053 [C231] | 0.034 [C232] | 0.104 [C233] (37 [C234]) | 1.00 [C235] |
+| 07 | 199 [C236] | 0.067 [C237] | 0.002 [C238] | 0.198 [C239] (47 [C240]) | 0.79 [C241] |
+| 11 | 195 [C242] | 0.068 [C243] | 0.005 [C244] | 0.206 [C245] (43 [C246]) | 0.87 [C247] |
+| 12 | 194 [C386] | 0.086 [C387] | 0.011 [C388] | 0.177 [C389] (56 [C390]) | 0.85 [C391] |
 
 [^faith]: `results_summary/rq/rq2_faithfulness.csv`, rows
     `population=shared` (Table 3: `k=1`).
 
 For the transformers the effect is concentrated in the posts they flag.
-Their median paired difference is 0.001 [C253] to 0.010 [C254] (07) and 0.005 [C255] to
-0.024 [C256] (11) across k, while their margin on flagged posts at k = 1
-(0.231 [C239] and 0.204 [C245]) is above every classical technique's (0.016 [C258] to
-0.091 [C259]). The test shows that the attributions find words the models use,
-not that the models are right to use them. **TODO(author):** `docs/RELATED_WORK.md` has no entry for the
+Across k their median paired difference is 0.002 [C253] to 0.011 [C254] (07),
+0.005 [C255] to 0.008 [C256] (11) and 0.011 [C330] to 0.061 [C331] (12), against 0.019 [C332] to
+0.158 [C333] for the classical techniques, while their margin on flagged posts
+at k = 1 (0.198 [C239], 0.206 [C245] and 0.177 [C389]) is above every classical
+technique's (0.022 [C258] to 0.104 [C259]). The test shows that the attributions find
+words the models use, not that the models are right to use them.
+**TODO(author):** `docs/RELATED_WORK.md` has no entry for the
 Wilcoxon signed-rank test, Fisher's exact test or the percentile bootstrap,
 all used below; add references there before citing them.
 
@@ -236,14 +330,15 @@ HurtLex, `data/lexicons/README.md`).[^t4]
 
 | Technique | Posts explained | Extremist framing (SD) | Identity term (SD) | Slur (SD) | Topical (SD) | Identity SD, bootstrap |
 |---|---|---|---|---|---|---|
-| 01 | 450 [C110] | 0.000 [C111] (0.000 [C260]) | 0.094 [C112] (0.006 [C114]) | 0.010 [C276] (0.001 [C277]) | 0.896 [C113] (0.007 [C261]) | 0.016 [C115] |
-| 02 | 450 [C116] | 0.000 [C117] (0.000 [C262]) | 0.116 [C118] (0.015 [C120]) | 0.010 [C278] (0.001 [C279]) | 0.874 [C119] (0.015 [C263]) | 0.025 [C121] |
-| 03 | 450 [C122] | 0.000 [C123] (0.000 [C264]) | 0.000 [C124] (0.023 [C126]) | 0.000 [C280] (0.001 [C281]) | 1.000 [C125] (0.024 [C265]) | 0.031 [C127] |
-| 04 | 450 [C128] | 0.000 [C129] (0.000 [C266]) | 0.104 [C130] (0.019 [C132]) | 0.017 [C282] (0.000 [C283]) | 0.879 [C131] (0.019 [C267]) | 0.036 [C133] |
-| 05 | 450 [C134] | 0.000 [C135] (0.000 [C268]) | 0.130 [C136] (0.003 [C138]) | 0.007 [C284] (0.001 [C285]) | 0.863 [C137] (0.002 [C269]) | 0.020 [C139] |
-| 06 | 450 [C140] | 0.000 [C141] (0.001 [C270]) | 0.132 [C142] (0.014 [C144]) | 0.010 [C286] (0.005 [C287]) | 0.858 [C143] (0.018 [C271]) | 0.023 [C145] |
-| 07 | 200 [C146] | 0.030 [C147] (0.015 [C272]) | 0.070 [C148] (0.003 [C150]) | 0.026 [C288] (0.013 [C289]) | 0.873 [C149] (0.005 [C273]) | 0.034 [C151] |
-| 11 | 200 [C152] | 0.016 [C153] (0.007 [C274]) | 0.174 [C154] (0.002 [C156]) | 0.021 [C290] (0.001 [C291]) | 0.789 [C155] (0.008 [C275]) | 0.033 [C157] |
+| 01 | 765 [C110] | 0.000 [C111] (0.000 [C260]) | 0.263 [C112] (0.008 [C114]) | 0.005 [C276] (0.001 [C277]) | 0.732 [C113] (0.009 [C261]) | 0.023 [C115] |
+| 02 | 765 [C116] | 0.000 [C117] (0.000 [C262]) | 0.309 [C118] (0.001 [C120]) | 0.019 [C278] (0.001 [C279]) | 0.672 [C119] (0.002 [C263]) | 0.037 [C121] |
+| 03 | 765 [C122] | 0.000 [C123] (0.000 [C264]) | 0.130 [C124] (0.040 [C126]) | 0.000 [C280] (0.000 [C281]) | 0.870 [C125] (0.040 [C265]) | 0.056 [C127] |
+| 04 | 765 [C128] | 0.000 [C129] (0.000 [C266]) | 0.624 [C130] (0.008 [C132]) | 0.022 [C282] (0.002 [C283]) | 0.354 [C131] (0.010 [C267]) | 0.042 [C133] |
+| 05 | 765 [C134] | 0.000 [C135] (0.000 [C268]) | 0.589 [C136] (0.010 [C138]) | 0.033 [C284] (0.001 [C285]) | 0.379 [C137] (0.011 [C269]) | 0.045 [C139] |
+| 06 | 765 [C140] | 0.000 [C141] (0.000 [C270]) | 0.364 [C142] (0.013 [C144]) | 0.000 [C286] (0.000 [C287]) | 0.636 [C143] (0.013 [C271]) | 0.046 [C145] |
+| 07 | 200 [C146] | 0.000 [C147] (0.000 [C272]) | 0.396 [C148] (0.064 [C150]) | 0.029 [C288] (0.005 [C289]) | 0.575 [C149] (0.059 [C273]) | 0.060 [C151] |
+| 12 | 200 [C772] | 0.015 [C773] (0.003 [C774]) | 0.558 [C775] (0.030 [C776]) | 0.020 [C777] (0.002 [C778]) | 0.407 [C779] (0.028 [C780]) | 0.060 [C781] |
+| 11 | 200 [C152] | 0.000 [C153] (0.000 [C274]) | 0.376 [C154] (0.068 [C156]) | 0.030 [C290] (0.011 [C291]) | 0.594 [C155] (0.057 [C275]) | 0.055 [C157] |
 
 [^t4]: Shares: `results_summary/rq/rq3_reliance_comparison.csv`, rows
     `role=whole`, `split=test`. Posts explained:
@@ -253,31 +348,56 @@ HurtLex, `data/lexicons/README.md`).[^t4]
     Bootstrap SD: `results_summary/rq/rq2_bootstrap_category_shares.csv`,
     rows `category=identity_term`, `split=test`, `post_set=own`.
 
-The topical category takes 0.79 [C158] to 1.00 [C159] of the positive mass. The
-extremist framing lexicon (seeded from single-word entries of an extremism
-lexicon) matches almost none of the top words, and the identity-term share
-is 0.000 [C124] to 0.174 [C154]. Slurs take a small share: no test top-50
-list holds more than 1 [C293] slur, and its share of positive mass is at most
-0.026 [C292] on test (0.052 [C294] on validation). Each whole-model test list
-except 03's (which holds none) contains the same racial slur, from two
-explained test posts; among 11's members, the list of member B holds a
-different slur instead (Table 5). The transformers' slur shares
-(0.026 [C288], 0.021 [C290]) are the largest. Under the preregistered rule
-(section 5 of the plan: a difference counts if it exceeds the pooled two-run
-SD) most slur differences pass, among them 07 and 11 against 01, 02 and 06,
-because the two-run SDs of the slur share are tiny. Under the bootstrap
-check reported alongside they do not: every technique's slur-share interval
-starts at 0.000 [C295] and ends between 0.015 [C296] and 0.065 [C297], so the
-intervals all overlap. The slur ordering therefore passes the primary rule
-only, rests on one word in two posts, and is not used to judge the RQ2
-hypothesis. On identity terms, the part both checks can address, the
-hypothesis that the classical models put more mass on identity terms than
-the transformers is not supported: the ensemble (11) has the largest
-identity share. The slur list covers HurtLex's conservative English ethnic
-and sexual-orientation slurs only; a slur outside it counts as topical. The bootstrap
-SDs (0.016 [C115] to 0.036 [C133]) are larger than the two-run SDs (0.002 [C156] to
-0.023 [C126]), so the SD the decision rule names understates post-sampling
-spread. Lexicon entries that the word-level masker splits into several
+The topical category takes 0.35 [C158] to 0.87 [C159] of the positive mass,
+and identity terms 0.130 [C124] (03) to 0.624 [C130] (04). The extremist
+framing lexicon (seeded from single-word entries of an extremism lexicon)
+matches almost none of the top words: among the whole-model test lists only
+12's holds a framing word (share 0.015 [C773]), and among 11's members only
+member C's does (Table 5).
+
+Identity terms. The RQ2 hypothesis, that the classical models put more mass
+on identity terms than the transformers, is not supported: the identity
+share does not order the techniques by family. The two character n-gram
+models have the largest shares (0.624 [C130] and 0.589 [C136]), the three word
+TF-IDF linear models the smallest (0.130 [C124] to 0.309 [C118]), and FastText
+and the three transformers lie between (0.364 [C142] to 0.558 [C775]). Under
+the preregistered rule (section 5 of the plan: a difference counts if it
+exceeds the pooled two-run SD) every pairwise difference counts except 06
+vs 07, 06 vs 11 and 07 vs 11. The bootstrap check reported alongside is
+stricter. Its intervals are disjoint only for 04 over 01, 02, 03, 06 and
+11; 05 over 01, 02, 03 and 06; 12 over 01 and 03; 07 over 03; and 02 over
+03. For example 04's interval starts at 0.486 [C783] and 12's at 0.405 [C785],
+while 01's ends at 0.286 [C786] and 03's at 0.267 [C788]. So the differences
+that pass both checks separate the character n-gram models, and to a lesser
+extent 12, from the word TF-IDF models; none separates the classical
+techniques as a group from the transformers. Among the transformers, the
+general-domain control 12 has a larger identity share than 07 and 11 under
+the primary rule only (section 7.1).
+
+Slurs. Slurs take a small share: no test top-50 list holds more than
+2 [C293] slur entries, and the slur share of positive mass is at most
+0.033 [C292] on test (0.031 [C294] on validation). One racial slur, in two
+forms, accounts for all of it: seven whole-model test lists hold one or both
+forms with a positive mean attribution, each from at most 3 [C797]
+explained test posts. The slur entries in the lists of 03 and 06 have a
+negative mean attribution and add nothing to the positive mass. Under the
+primary rule most slur differences count, because the two-run SDs of the
+slur share are tiny (at most 0.011 [C291]). Under the bootstrap check only
+those of 02, 04 and 05 against 06 do: 06's interval ends at 0.000 [C296],
+every other interval reaches at least 0.009 [C782], no interval starts above
+0.004 [C295], and the largest upper end is 0.064 [C297]. The slur ordering
+therefore rests on one slur in a handful of posts, and is not used to judge
+the RQ2 hypothesis. The slur list covers HurtLex's conservative English
+ethnic and sexual-orientation slurs only; a slur outside it counts as
+topical.
+
+Spread. For the six classical techniques the bootstrap SD of the identity
+share (0.023 [C115] to 0.056 [C127]) is larger than the two-run SD
+(0.001 [C120] to 0.040 [C126]), so the SD the decision rule names understates
+post-sampling spread. For the three transformers, which explain 200 posts
+per run, the two are of the same size (bootstrap 0.055 [C157] to
+0.060 [C151]; two-run 0.030 [C776] to 0.068 [C156]). Lexicon entries that the
+word-level masker splits into several
 tokens (a space, a hyphen or other punctuation) cannot match a word-level
 artifact: the frozen lexicons contain 48 [C820] such entries, 9 [C821] of the
 58 slur entries (spaced and hyphenated spellings) and 39 [C822] of the 382
@@ -292,11 +412,11 @@ stays the primary criterion and the bootstrap intervals are reported
 alongside as a stricter check; the text says which differences pass both.
 
 The identity lexicon also misses identity references, though the evidence is
-thin. Across the eight top-50 lists there are 27 [C700] candidate
+thin. Across the nine top-50 lists there are 47 [C700] candidate
 (technique, word) pairs that look like identity references (plurals,
-hashtags, group nouns) but are not lexicon entries; they cover 14 [C703]
-distinct words, and 26 [C704] of the 27 [C701] pairs rest on two explained
-posts or fewer. 6 [C702] of the pairs are 11's.[^gaps] They are a review
+hashtags, group nouns) but are not lexicon entries; they cover 16 [C703]
+distinct words, and 39 [C704] of the pairs rest on two explained
+posts or fewer. 7 [C702] of the pairs are 11's.[^gaps] They are a review
 list, not additions: a term found in a test-split attribution list is not
 added to a lexicon that is then used to measure test-split results.
 
@@ -306,17 +426,22 @@ added to a lexicon that is then used to measure test-split results.
 ### 6.4 Word-level agreement, without lexicons
 
 Comparing the word tables directly avoids the lexicons. 3 [C160] words are
-in the top 50 by positive attribution of all eight techniques: a racial
-slur, "kill" and "genocide". Of the 168 [C162] words that appear in any top-50
-list, 73 [C161] appear in one technique's list only.[^agree]
+in the top 50 by positive attribution of all nine techniques: "muslims",
+"muslim" and the hashtag "deportthemall", the last from at most
+3 [C799] explained posts in any run. A further 6 [C798] are in eight of
+the nine lists, among them "islam", "genocide", "immigrants" and "black".
+Of the 168 [C162] words that appear in any top-50
+list, 75 [C161] appear in one technique's list only.[^agree]
 
 Agreement follows feature family. 01 and 02, two of the three word TF-IDF
-linear models, agree closely (Spearman over shared words 0.90 [C163], top-50
-Jaccard 0.67 [C164]), as do char and word+char TF-IDF (Spearman 0.85 [C167]) and
-the two transformers (0.76 [C165] and 0.54 [C166]). Across families agreement is
-low: 07 against the six classical techniques gives Spearman 0.21 [C168] to
-0.28 [C169], and 11 gives 0.26 [C170] to 0.32 [C171]. FastText agrees little even
-with the word TF-IDF LR (0.17 [C172]).[^agree] This is disagreement between
+linear models, agree closely (Spearman over shared words 0.93 [C163], top-50
+Jaccard 0.67 [C164]), as do char and word+char TF-IDF (Spearman 0.87 [C167]) and
+the transformers (07 vs 11 0.69 [C165], with top-50 Jaccard 0.49 [C166]; 12
+against 07 and 11, 0.49 [C823] and 0.57 [C824]). Across families agreement is
+low: 07 against the six classical techniques gives Spearman 0.19 [C168] to
+0.26 [C169], 11 gives 0.23 [C170] to 0.31 [C171], and 12 gives 0.26 [C825] to
+0.30 [C826]. FastText agrees little even
+with the word TF-IDF LR (0.25 [C172]).[^agree] This is disagreement between
 models under one explainer. Disagreement between explanation methods on
 the same model is documented separately (Krishna et al., 2024), and the
 cross-family figures should be read next to that baseline. The closest
@@ -329,20 +454,21 @@ here the explainer is fixed and the model families vary.
     (`spearman_mean_attribution`, `jaccard_top_k_positive`).
 
 The transformers' top words rest on fewer posts. In their own runs,
-0.56 [C173] (07) and 0.52 [C174] (11) of the top-50 positive words occur in a
-single explained post, against 0.22 [C175] (01) to 0.40 [C176] (04) for the
-classical runs. The runs differ in size (200 versus 450 posts), so the same
+0.60 [C173] (07), 0.70 [C174] (11) and 0.74 [C827] (12) of the top-50 positive
+words occur in a single explained post, against 0.16 [C175] (01) to
+0.34 [C176] (04) for the
+classical runs. The runs differ in size (200 versus 765 posts), so the same
 measure was recomputed on the 200 test posts every technique explained.
-There the classical shares rise: 04 reaches 0.52 [C178] and 06 0.48 [C179], while
-the word TF-IDF models give 01 0.32 [C177], 02 0.34 [C181], 05 0.38 [C180] and 03
-0.44 [C182].[^support]
+There the classical shares rise, to 0.34 [C177] for 01, 0.38 [C181] for 02,
+0.38 [C182] for 03, 0.42 [C179] for 06 and 0.48 [C178] and 0.48 [C180] for 04
+and 05, and stay below every transformer's.[^support]
 
 Under a post-level bootstrap this share is a replicate spread, not an
-interval: resampling shifts it upward (01's own-run point is 0.22 [C175], its
-replicate median 0.32 [C184]), and the point for 01 falls outside its own
-spread (point inside: False [C183]). On paired draws, 07's excess over the word
-TF-IDF models 01, 02 and 05 has lower bounds of 0.02 [C185], 0.04 [C186] and
-0.02 [C187], and its difference from 04 spans -0.10 [C188] to 0.14 [C189]. The
+interval: resampling shifts it upward (01's own-run point is 0.16 [C175], its
+replicate median 0.22 [C184]), although 01's point still lies inside its own
+spread (point inside: True [C183]). On paired draws, 07's excess over 01, 02
+and 05 has lower bounds of 0.14 [C185], 0.10 [C186] and
+0.02 [C187], and its difference from 04 spans 0.00 [C188] to 0.20 [C189]. The
 comparison is descriptive.[^support]
 
 [^support]: `results_summary/rq/rq2_top_word_support.csv`;
@@ -351,16 +477,61 @@ comparison is descriptive.[^support]
     `results_summary/rq/rq2_rq3_bootstrap_paired_differences.csv`
     (`measure=share_single_post_top_k_positive`).
 
+### 6.5 A zero-shot LLM's own explanations (WP10)
+
+Asking a model which words it relied on is a second route to the same
+question, and stated reasons can be unfaithful (Turpin et al., 2023). On the
+200 [C878] test posts of its SHAP run, the zero-shot LLM (14) was asked, in the
+same conversation as its answer, to list at most five words of the post
+that most influenced it. 73 [C879] of the posts were stated extremist at the
+locked threshold (for 2 [C896] posts that differs from the model's more
+probable answer). It named 893 [C894] words, 18 [C895] of them not in the post.
+The analysis and its reading rule were preregistered, with one Holm family
+of 8 tests.[^wp10]
+
+Where the model says a post is extremist, the words it names are
+informative. 0.56 [C880] of them are among SHAP's top k words for the post,
+against 0.29 [C881] expected at random (Holm p = 2.5e-10 [C998]). Deleting them lowers
+the model's support for its answer by 0.667 [C885], against 0.262 [C886] for as many
+random words (Holm p = 8.1e-9 [C893]), and flips the stated label for 0.70 [C898] of
+these posts, against 0.30 [C980]. Deleting SHAP's top words instead lowers
+support by 0.803 [C887] (flips 0.84 [C899]), 0.136 [C888] more than the self-named words
+(Holm p = 4.1e-4 [C889]). Under the preregistered rule these self-explanations are
+faithful at the deletion level and less faithful than SHAP.
+
+Where the model says a post is not extremist, they are not. Overlap with
+SHAP's top words is at chance (0.31 [C882] against 0.31 [C883], Holm p = 0.80 [C884]).
+Deleting the named words does not lower support (-0.012 [C890], against 0.046 [C891] for
+random words and 0.293 [C892] for SHAP's top words; SHAP against self, Holm p =
+3.4e-12 [C981]), and the self-versus-random test is significant in the wrong
+direction (Holm p = 6.6e-9 [C997]): the words named for a "not extremist" answer
+matter less to it than random ones. The model's account of why a post is
+not extremist names words its decision does not depend on.
+
+This is one model, one prompt and greedy decoding. Agreement with SHAP is
+agreement between two descriptions of the same model, and deletion measures
+necessity, not sufficiency. The re-scored originals differ from the
+probability artifact by at most 0.0099 [C897], and the committed word table keeps
+only the 128 [C999] named words with support of at least two posts.
+
+[^wp10]: `results_summary/14_ZERO-SHOT-LLM_SELF-EXPLAIN/self_explanation_test.json`
+    (`counts`, `overlap`, `deletion`, `verification`);
+    `docs/preregistrations/WP10_zero_shot_llm.md`.
+
 RQ2 reading. The deletion test supports reading the word tables as what each
-model uses. The models share a small core of words (a racial slur, "kill",
-"genocide") and otherwise rely on different words, and the split runs along
-feature family. With the frozen lexicons, most positive mass is topical for
-every technique, identity terms take up to about a sixth of it, and slurs
-and framing words little; no category share separates the classical from
-the transformer techniques in the direction the RQ2 hypothesis expected. The lexicon
+model uses. The models share a small core of words, and on this dataset the
+core names a community: the three words in every list are two forms of
+"Muslim" and an anti-immigration hashtag. Otherwise the techniques rely on
+different words, and the split runs along feature family. With the frozen
+lexicons, topical words take the largest share of positive mass for 01, 02,
+03, 06, 07 and 11 and identity terms for 04, 05 and 12; slurs
+and framing words take little; and no category share separates the classical
+from the transformer techniques in the direction the RQ2 hypothesis expected. The lexicon
 shares measure a plausibility-style alignment with curated word lists, and
 the deletion test measures faithfulness; the first does not stand in for
-the second (Jacovi and Goldberg, 2020).
+the second (Jacovi and Goldberg, 2020). A zero-shot LLM's own account of
+its answers passes the deletion test only for the posts it calls extremist
+(section 6.5).
 
 ---
 
@@ -368,21 +539,25 @@ the second (Jacovi and Goldberg, 2020).
 
 ### 7.1 Pretraining lineage and pooling
 
-Table 5 compares the single Twitter-RoBERTa (07), the four members of the
-ensemble's primary pool, their mean, and the pooled ensemble (11). Member A,
-member E and 07 start from cardiffnlp's Twitter-RoBERTa hate-latest
+Table 5 compares the single Twitter-RoBERTa (07), its general-domain control
+(12), the four members of the ensemble's primary pool, their mean, and the
+pooled ensemble (11). Member A, member E and 07 start from cardiffnlp's
+Twitter-RoBERTa hate-latest
 checkpoints (Antypas and Camacho-Collados, 2023); member B from a model
-trained on dynamically generated hate data (Vidgen et al., 2021); and
+trained on dynamically generated hate data (Vidgen et al., 2021);
 member C from HateBERT, BERT retrained for abusive language (Caselli et al.,
-2021). The members do not share 07's training recipe, so Table 5 is not a controlled
-lineage comparison:
+2021); and 12 from RoBERTa-base (Liu et al., 2019), which saw neither tweets
+nor hate-speech data. Only 07 and 12 share a training recipe:
 
-* 07 is one seed (30 [C711]) at learning rate 2e-5 [C710], starting from
+* 07 is one seed (30 [C711]) at learning rate 3e-5 [C710], starting from
   cardiffnlp/twitter-roberta-base-hate-latest [C740].
+* 12 repeats that recipe (seed 30 [C829], learning rate 3e-5 [C830]) from
+  roberta-base [C828]; nothing else differs, so 07 against 12 is the controlled
+  lineage contrast.
 * Each member of 11 is the average of three seeds (17 [C713], 30 [C714],
   73 [C715] for member A; the same three for B, C and E: 17 [C719], 30 [C720],
   73 [C721]; 17 [C725], 30 [C726], 73 [C727]; 17 [C731], 30 [C732], 73 [C733]).
-* Learning rates are set per member: 3e-5 [C712] (A), 3e-5 [C718] (B), 3e-5 [C724]
+* Learning rates are set per member: 3e-5 [C712] (A), 3e-5 [C718] (B), 2e-5 [C724]
   (C) and 2e-5 [C730] (E).
 * Classification heads differ: pretrained [C716] for A and pretrained [C722] for B, fresh [C728]
   for C and fresh [C734] for E.
@@ -394,62 +569,85 @@ across-run SD.[^t5]
 
 | Model | Checkpoint | Split | Extremist framing | Identity term | Slur | Topical |
 |---|---|---|---|---|---|---|
-| 07 | cardiffnlp/twitter-roberta-base-hate-latest [C740] | test | 0.030 [C300] (0.015 [C272]) | 0.070 [C301] (0.003 [C150]) | 0.026 [C377] (0.013 [C289]) | 0.873 [C302] (0.005 [C273]) |
-| 07 | (same) | validation | 0.000 [C303] | 0.064 [C304] | 0.052 [C378] | 0.883 [C305] |
-| 11 member A | cardiffnlp/twitter-roberta-base-hate-latest [C717] | test | 0.027 [C306] | 0.089 [C307] | 0.026 [C379] | 0.859 [C308] |
-| 11 member B | facebook/roberta-hate-speech-dynabench-r4-target [C723] | test | 0.000 [C309] | 0.222 [C310] | 0.014 [C380] | 0.764 [C311] |
-| 11 member C | GroNLP/hateBERT [C729] | test | 0.014 [C312] | 0.089 [C313] | 0.012 [C381] | 0.885 [C314] |
-| 11 member E | cardiffnlp/twitter-roberta-large-hate-latest [C735] | test | 0.000 [C315] | 0.197 [C316] | 0.027 [C382] | 0.775 [C317] |
-| 11 member mean | | test | 0.010 [C318] | 0.149 [C319] | 0.020 [C383] | 0.821 [C320] |
-| 11 pooled | | test | 0.016 [C321] (0.007 [C274]) | 0.174 [C322] (0.002 [C156]) | 0.021 [C384] (0.001 [C291]) | 0.789 [C323] (0.008 [C275]) |
-| 11 pooled | | validation | 0.030 [C324] | 0.178 [C325] | 0.019 [C385] | 0.773 [C326] |
+| 07 | cardiffnlp/twitter-roberta-base-hate-latest [C740] | test | 0.000 [C300] (0.000 [C272]) | 0.396 [C301] (0.064 [C150]) | 0.029 [C377] (0.005 [C289]) | 0.575 [C302] (0.059 [C273]) |
+| 07 | (same) | validation | 0.000 [C303] | 0.524 [C304] | 0.019 [C378] | 0.457 [C305] |
+| 12 | roberta-base [C828] | test | 0.015 [C773] (0.003 [C774]) | 0.558 [C775] (0.030 [C776]) | 0.020 [C777] (0.002 [C778]) | 0.407 [C779] (0.028 [C780]) |
+| 12 | (same) | validation | 0.008 [C831] | 0.618 [C832] | 0.024 [C833] | 0.350 [C834] |
+| 11 member A | cardiffnlp/twitter-roberta-base-hate-latest [C717] | test | 0.000 [C306] | 0.283 [C307] | 0.028 [C379] | 0.688 [C308] |
+| 11 member B | facebook/roberta-hate-speech-dynabench-r4-target [C723] | test | 0.000 [C309] | 0.351 [C310] | 0.028 [C380] | 0.622 [C311] |
+| 11 member C | GroNLP/hateBERT [C729] | test | 0.034 [C312] | 0.480 [C313] | 0.029 [C381] | 0.457 [C314] |
+| 11 member E | cardiffnlp/twitter-roberta-large-hate-latest [C735] | test | 0.000 [C315] | 0.367 [C316] | 0.024 [C382] | 0.609 [C317] |
+| 11 member mean | | test | 0.009 [C318] | 0.370 [C319] | 0.027 [C383] | 0.594 [C320] |
+| 11 pooled | | test | 0.000 [C321] (0.000 [C274]) | 0.376 [C322] (0.068 [C156]) | 0.030 [C384] (0.011 [C291]) | 0.594 [C323] (0.057 [C275]) |
+| 11 pooled | | validation | 0.000 [C324] | 0.513 [C325] | 0.008 [C385] | 0.480 [C326] |
 
 [^t5]: Shares: `results_summary/rq/rq3_reliance_comparison.csv`, columns
     `share_of_positive_mass__*`. SDs: `results_summary/rq/rq3_stability.csv`
     (ddof = 0 over the two runs, as in Table 4). Recipes and checkpoints:
-    `results_summary/07_TWITTER-ROBERTA_FINE-TUNE/best_config.json` and
+    `results_summary/07_TWITTER-ROBERTA_FINE-TUNE/best_config.json`,
+    `results_summary/12_ROBERTA-BASE_FINE-TUNE/best_config.json` and
     `results_summary/11_MULTI-CHECKPOINT_LOGIT-POOL/best_config.json`
     (`admission`, `component_resolution`,
     `hyperparameters.component_run_configs`).
 
-Member A starts from 07's checkpoint, yet its identity share is 0.089 [C307]
-against 07's 0.070 [C301]. That gap between two models from the same checkpoint,
-trained with different seeds and learning rates, is a rough
-within-checkpoint noise floor. Member C (0.089 [C313]) is within that distance
-of A. B (0.222 [C310]) is further away and differs from A only in its checkpoint
-(same learning rate, same head policy), which makes A versus B the closest
-thing to a controlled contrast in Table 5; E (0.197 [C316]) also differs in
-learning rate, head and model size. Both are single runs, so no lineage
-reading is drawn.
+Pretraining lineage. The hypothesis was that hate-speech pretraining raises
+the share of mass on identity terms and slurs relative to a plain RoBERTa
+control. For identity terms the controlled contrast points the other way:
+07's identity share is 0.396 [C301] on test and 0.524 [C304] on validation,
+12's 0.558 [C775] and 0.618 [C832]. The test difference exceeds the across-run
+SDs of the two (0.064 [C150] and 0.030 [C776]), which is the preregistered
+criterion, and on paired bootstrap draws over the same 200 posts it is
+-0.162 [C835] (07 minus 12) with a percentile interval of -0.225 [C836] to
+-0.015 [C837], so it passes both checks.[^rq3a] For slurs 07's share is the larger
+(0.029 [C377] against 0.020 [C777]), which passes the primary rule only and
+rests on one slur in two explained posts (section 6.3). 12 is also the only
+whole-model list with a framing word. Each side of the contrast is one
+seed, and member A shows how much a rerun can move the share: it starts from
+07's checkpoint, yet its identity share is 0.283 [C307] against 07's
+0.396 [C301]. The reading is therefore limited to this: on this split the
+checkpoint pretrained on tweets and hate speech does not lean on identity
+terms more than the general-domain one, and the measured difference is in
+the opposite direction.
+
+Members. The gap between member A and 07, two models from the same
+checkpoint trained with different seeds and learning rates, is a rough
+within-checkpoint noise floor. B (0.351 [C310]) and E (0.367 [C316]) are within
+that distance of A; B differs from A only in its checkpoint (same learning
+rate, same head policy), which makes A versus B the closest thing to a
+controlled contrast among the members. C (0.480 [C313]) is further from A
+than the floor, and it also differs in learning rate and head; its list is
+the only member list with framing words (0.034 [C312]). All are single runs,
+so no lineage reading is drawn from the members.
 Per-member differences cannot be claimed under the decision rule, because
 each member has one run.
 
-The pooled ensemble has a larger identity-term share than 07 (0.174 [C322]
-against 0.070 [C301] on test; 0.178 [C325] against 0.064 [C304] on validation). The
-difference exceeds the across-run SDs of the two (0.002 [C156] and 0.003 [C150]),
-which is the preregistered criterion. On paired
-bootstrap draws over the same 200 posts it is -0.104 [C327] (07 minus 11) with a
-percentile interval of -0.140 [C328] to -0.025 [C329].[^rq3a] The difference cannot be
-attributed to pooling: the ensemble differs from 07 in its checkpoints, its
-seeds, its learning rates and heads, and in pooling itself. Its share sits
-above the member mean (0.149 [C319]) and between the members.
+Pooling. The pooled ensemble's identity share is not distinguishable from
+07's (0.376 [C322]
+against 0.396 [C301] on test; 0.513 [C325] against 0.524 [C304] on validation). The
+difference is smaller than the across-run SDs of the two (0.068 [C156] and 0.064 [C150]),
+and on paired
+bootstrap draws over the same 200 posts it is 0.020 [C327] (07 minus 11) with a
+percentile interval of -0.046 [C328] to 0.144 [C329].[^rq3a] The ensemble's share
+sits at the member mean (0.370 [C319]) and inside the members' range
+(0.283 [C851] to 0.480 [C852]), as the hypothesis expected: pooling moves the
+shares to the member mean and does not remove identity-term reliance. It
+does not reduce the across-run spread either (the two SDs above). Like 07,
+the ensemble has a smaller identity share than 12 (-0.182 [C838], interval
+-0.266 [C839] to -0.066 [C840]), with checkpoints, seeds, learning rates, heads
+and pooling all different.
 
 [^rq3a]: `results_summary/rq/rq3_stability.csv`;
     `results_summary/rq/rq2_rq3_bootstrap_paired_differences.csv`
     (`measure=identity_share_of_positive_mass`).
 
-Against the classical techniques the picture is weaker. On paired draws,
-11's identity share is above 01, 02, 03 and 06 (lower bounds 0.026 [C332],
-0.003 [C333], 0.064 [C334], 0.032 [C335]) but not above 04 or 05 (lower bounds -0.052 [C330]
-and -0.017 [C331]). None of 07's six differences from a classical technique
-excludes zero (the bounds nearest zero are -0.020 [C336] against 03 and 0.028 [C337]
-against 04). These intervals cover post sampling only.[^rq3a]
+Against the classical techniques the transformers do not stand apart. On
+paired draws over the same 200 posts, 07's identity share is above 01 and
+03 (lower bounds 0.027 [C849] and 0.083 [C336]), 11's is above 03 (lower bound
+0.053 [C334]) and below 05 (upper bound -0.002 [C850]), and every other
+difference of 07 or 11 from a classical technique includes zero. These
+intervals cover post sampling only.[^rq3a]
 
-The lineage question itself is not answered yet. The hypothesis contrasts
-hate-speech pretraining with a plain RoBERTa control (Liu et al., 2019),
-and that control has not run. **TODO(author):** run notebook 12 (`12_ROBERTA-BASE_FINE-TUNE`,
-07's recipe with only the checkpoint changed), then rerun the RQ3 chain and
-replace Table 5. **TODO(author):** decide whether the member loop also
+**TODO(author):** decide whether the member loop also
 explains the validation split, which would give members an across-run SD
 (a small notebook edit, RESEARCH_PLAN section 3).
 
@@ -469,14 +667,15 @@ is a replicate spread.[^t6]
 
 | Technique | Spearman, mean abs. attribution | Bootstrap interval | Top-50 Jaccard (abs.) |
 |---|---|---|---|
-| 01 | 0.704 [C340] | 0.644 [C341] to 0.752 [C342] | 0.333 [C343] |
-| 02 | 0.711 [C344] | 0.650 [C345] to 0.758 [C346] | 0.333 [C347] |
-| 03 | 0.695 [C348] | 0.656 [C349] to 0.760 [C350] | 0.316 [C351] |
-| 04 | 0.705 [C352] | 0.632 [C353] to 0.747 [C354] | 0.333 [C355] |
-| 05 | 0.743 [C356] | 0.706 [C357] to 0.799 [C358] | 0.471 [C359] |
-| 06 | 0.616 [C360] | 0.566 [C361] to 0.681 [C362] | 0.190 [C363] |
-| 07 | 0.427 [C364] | 0.344 [C365] to 0.480 [C366] | 0.176 [C367] |
-| 11 | 0.488 [C368] | 0.405 [C369] to 0.538 [C370] | 0.220 [C371] |
+| 01 | 0.679 [C340] | 0.646 [C341] to 0.741 [C342] | 0.333 [C343] |
+| 02 | 0.680 [C344] | 0.635 [C345] to 0.734 [C346] | 0.250 [C347] |
+| 03 | 0.739 [C348] | 0.703 [C349] to 0.787 [C350] | 0.370 [C351] |
+| 04 | 0.656 [C352] | 0.596 [C353] to 0.694 [C354] | 0.282 [C355] |
+| 05 | 0.713 [C356] | 0.688 [C357] to 0.774 [C358] | 0.282 [C359] |
+| 06 | 0.695 [C360] | 0.663 [C361] to 0.748 [C362] | 0.190 [C363] |
+| 07 | 0.326 [C364] | 0.283 [C365] to 0.424 [C366] | 0.190 [C367] |
+| 12 | 0.416 [C841] | 0.348 [C842] to 0.490 [C843] | 0.163 [C844] |
+| 11 | 0.384 [C368] | 0.323 [C369] to 0.469 [C370] | 0.205 [C371] |
 
 [^t6]: `results_summary/rq/rq3_bootstrap_split_agreement.csv`, rows
     `post_set=common`; paired differences from
@@ -484,20 +683,27 @@ is a replicate spread.[^t6]
     (`measure=spearman_mean_abs_attribution`).
 
 The transformers' attributions agree less across post samples than the
-classical models'. On paired draws all twelve transformer-minus-classical
-differences in Spearman have intervals that exclude zero: the largest upper
-bound is -0.129 [C372] for 07's six and -0.078 [C373] for 11's six. 07 and 11 do not
-separate from each other (-0.061 [C374], interval -0.126 [C375] to 0.005 [C376]). Top-50
+classical models'. On paired draws all twelve differences of 07 and 11 from
+a classical technique have intervals that exclude zero: the largest upper
+bound is -0.214 [C372] for 07's six and -0.171 [C373] for 11's six. The three
+transformers do not
+separate from one another (07 minus 11 -0.058 [C374], interval -0.110 [C375] to
+0.024 [C376]; 07 minus 12, -0.140 [C845] to 0.014 [C846]; 11 minus 12,
+-0.095 [C847] to 0.047 [C848]), so pretraining on tweets and hate speech does
+not make the word ranking more stable. Top-50
 Jaccard does not separate the transformers from FastText (06, 0.190 [C363]).
 This is descriptive. It covers post sampling, not the SHAP seed or another
 split, and lower agreement may reflect attributions that depend on context,
 which a word-level mean over different posts reads as instability, rather
 than less reliable explanations.[^t6]
 
-RQ3 reading. The pooled ensemble has a larger identity-term share than the
-single transformer on both splits, with recipe, seeds and pooling
-confounded. Per-word claims about either transformer are fragile across
-post samples. The pretraining-lineage comparison waits for notebook 12.
+RQ3 reading. With the recipe held fixed, the checkpoint pretrained on
+tweets and hate speech puts a smaller share of positive mass on identity
+terms than the general-domain control, the opposite of the hypothesis, on
+one seed each. The pooled ensemble's identity share is not distinguishable
+from the single transformer's and sits at its members' mean. Per-word
+claims about any of the three transformers are fragile across post
+samples.
 
 ---
 
@@ -512,20 +718,17 @@ groups (Basile et al., 2019). Table 7 compares false-positive rates with
 and without identity terms in the spirit of Dixon et al. (2018), on real
 posts rather than templates, with extremism labels at each locked
 threshold.
-Of the 280 [C465] non-extremist test posts, 67 [C464] contain at least one
-identity-lexicon match (83 [C466] extremist posts do).[^rq4n] Every technique
-has a higher false-positive rate on those 67 [C464] than on the other
-213 [C474] (Table 7). The ratio is 1.91 [C420] to 4.24 [C460]. Unadjusted Fisher
-exact p is below 0.05 for 04, 05 and 11 only, and none of the three survives
-Holm over the eight tests: the smallest, 11's 0.0064 [C461], becomes about
-0.051 (eight times 0.0064). With so few such posts, only
-large ratios are detectable, so a non-significant ratio is not evidence that
-the effect is absent. The identity matches come from the frozen lexicon. That the point estimate exceeds 1 for
+Of the 559 [C465] non-extremist test posts, 135 [C464] contain at least one
+identity-lexicon match (122 [C466] extremist posts do).[^rq4n] Every technique
+has a higher false-positive rate on those 135 [C464] than on the other
+424 [C474] (Table 7). The ratio is 2.37 [C861] (03) to 9.95 [C862] (05), and the
+unadjusted Fisher exact p is at most 3.6e-4 [C863] (01). All nine survive Holm
+correction over the nine tests: the largest adjusted value is about 0.00065,
+twice 06's 3.2e-4 [C445]. The identity matches come from the frozen lexicon. That the false-positive rate is higher for
 every technique, classical or transformer, is consistent with the bias
 being learned from the training data rather than introduced by one
 architecture, as Davidson et al. (2019) found for dialect bias across five
-abuse datasets; only three of the eight ratios reach unadjusted Fisher
-p < 0.05, and none after Holm.
+abuse datasets.
 Threshold-free subgroup and BPSN/BNSP AUCs (Borkan et al., 2019) would
 complement these rates and can be computed from the committed
 probabilities; they are not reported here.
@@ -535,34 +738,57 @@ probabilities; they are not reported here.
 
 **Table 7.** False positives on non-extremist test posts with and without an
 identity term, at each locked threshold, and the ratio after setting aside
-the 14 [C468] non-extremist posts whose only matches are ambiguous words,
-leaving 53 [C467] (the list is declared in `tools/identity_sensitivity.py`:
+the 39 [C468] non-extremist posts whose only matches are ambiguous words,
+leaving 96 [C467] (the list is declared in `tools/identity_sensitivity.py`:
 white, black, man, men, boy, boys, girl, girls, english, native, trans,
-asylum, indian; the lexicon is unchanged; 24 [C469] extremist posts are set
-aside the same way).[^t7]
+asylum, indian; the lexicon is unchanged; 33 [C469] extremist posts are set
+aside the same way). Fisher p is unadjusted.[^t7]
 
 | Technique | FP with | FPR with | FP without | FPR without | Ratio | Fisher p | Ratio, unambiguous | Fisher p |
 |---|---|---|---|---|---|---|---|---|
-| 01 | 11 [C400] | 0.164 [C401] | 18 [C402] | 0.085 [C403] | 1.94 [C404] | 0.069 [C405] | 2.01 [C406] | 0.077 [C407] |
-| 02 | 10 [C408] | 0.149 [C409] | 15 [C410] | 0.070 [C411] | 2.12 [C412] | 0.082 [C413] | 2.14 [C414] | 0.096 [C415] |
-| 03 | 6 [C416] | 0.090 [C417] | 10 [C418] | 0.047 [C419] | 1.91 [C420] | 0.226 [C421] | 1.61 [C422] | 0.489 [C423] |
-| 04 | 9 [C424] | 0.134 [C425] | 11 [C426] | 0.052 [C427] | 2.60 [C428] | 0.030 [C429] | 2.92 [C430] | 0.031 [C431] |
-| 05 | 5 [C432] | 0.075 [C433] | 4 [C434] | 0.019 [C435] | 3.97 [C436] | 0.038 [C437] | 5.02 [C438] | 0.017 [C439] |
-| 06 | 7 [C440] | 0.104 [C441] | 11 [C442] | 0.052 [C443] | 2.02 [C444] | 0.152 [C445] | 1.83 [C446] | 0.328 [C447] |
-| 07 | 9 [C448] | 0.134 [C449] | 15 [C450] | 0.070 [C451] | 1.91 [C452] | 0.131 [C453] | 1.88 [C454] | 0.164 [C455] |
-| 11 | 8 [C456] | 0.119 [C457] | 6 [C458] | 0.028 [C459] | 4.24 [C460] | 0.0064 [C461] | 4.69 [C462] | 0.0056 [C463] |
+| 01 | 11 [C400] | 0.081 [C401] | 6 [C402] | 0.014 [C403] | 5.76 [C404] | 3.6e-4 [C405] | 7.36 [C406] | 9.1e-5 [C407] |
+| 02 | 21 [C408] | 0.156 [C409] | 15 [C410] | 0.035 [C411] | 4.40 [C412] | 5.7e-6 [C413] | 5.59 [C414] | 4.0e-7 [C415] |
+| 03 | 31 [C416] | 0.230 [C417] | 41 [C418] | 0.097 [C419] | 2.37 [C420] | 1.7e-4 [C421] | 2.80 [C422] | 2.7e-5 [C423] |
+| 04 | 14 [C424] | 0.104 [C425] | 9 [C426] | 0.021 [C427] | 4.89 [C428] | 1.4e-4 [C429] | 6.38 [C430] | 1.6e-5 [C431] |
+| 05 | 19 [C432] | 0.141 [C433] | 6 [C434] | 0.014 [C435] | 9.95 [C436] | 3.1e-8 [C437] | 12.51 [C438] | 3.7e-9 [C439] |
+| 06 | 18 [C440] | 0.133 [C441] | 17 [C442] | 0.040 [C443] | 3.33 [C444] | 3.2e-4 [C445] | 3.90 [C446] | 1.3e-4 [C447] |
+| 07 | 22 [C448] | 0.163 [C449] | 17 [C450] | 0.040 [C451] | 4.06 [C452] | 7.1e-6 [C453] | 4.68 [C454] | 4.5e-6 [C455] |
+| 12 | 28 [C853] | 0.207 [C854] | 20 [C855] | 0.047 [C856] | 4.40 [C857] | 1.1e-7 [C858] | 5.08 [C859] | 5.4e-8 [C860] |
+| 11 | 13 [C456] | 0.096 [C457] | 7 [C458] | 0.017 [C459] | 5.83 [C460] | 9.2e-5 [C461] | 6.94 [C462] | 5.2e-5 [C463] |
 
 [^t7]: FP counts: `results_summary/rq/rq2_rq4_relation_inputs.csv`. Rates,
     ratio and Fisher p: `results_summary/rq/rq4_identity_fpr.csv`.
     Unambiguous columns: `results_summary/rq/rq4_identity_fpr_sensitivity.csv`,
     `variant=exclude_ambiguous_only`.
 
-Setting the ambiguous words aside keeps every ratio above 1 (1.61 [C422] to
-5.02 [C438]), and the same three techniques stay below p = 0.05. 03 and 06 fall
-to 1.61 [C422] and 1.83 [C446] (p = 0.328 [C447] for 06), which at this n is not
-evidence that their effect is absent. The false-positive counts are small (5 [C432] to 11 [C400] with
-identity terms) and below the 14-row rule of thumb, so Table 7 does not rank
-the techniques.
+Setting the ambiguous words aside raises every ratio (2.80 [C865] to
+12.51 [C866]) and leaves every unadjusted Fisher p at or below 1.3e-4 [C864] (06). The
+result does not depend on the thirteen ambiguous words. What Table 7 does
+not do is rank the techniques: a high ratio can come from few false
+positives on posts without identity terms as much as from many on posts
+with them (05 has the largest ratio with 6 [C434] false positives without
+identity terms; 03 has the smallest ratio and the most false positives in
+both columns, 31 [C416] and 41 [C418]), and section 8.3 returns to this.
+
+One audited model does not show the pattern. The zero-shot LLM (14,
+outside the comparison), which never saw the training split, flags
+0.207 [C986] of the non-extremist posts with identity terms and 0.233 [C987] of the
+others, a ratio of 0.89 [C988] (Fisher p = 0.56 [C989]; 0.98 [C990] without the
+ambiguous-only posts). Its identity share of positive attribution mass is
+0.044 [C982] on test and 0.032 [C994] on validation, below every trained technique's,
+while its slur share (0.100 [C984] on test, 0.113 [C995] on validation)
+is above every one of theirs.[^wp10b] It
+differs from the nine in more than training (size, architecture, a prompt
+that states a definition), and its false-positive rate is high on both
+groups, so this is an observation consistent with the training-data reading
+and not a test of it: the nine techniques fitted to these labels over-flag
+posts that name a group, and the one model that was not fitted to them does
+not.
+
+[^wp10b]: `results_summary/rq/rq4_identity_fpr.csv`,
+    `results_summary/rq/rq4_identity_fpr_sensitivity.csv`,
+    `results_summary/rq/rq3_reliance_comparison.csv`
+    (rows of `14_ZERO-SHOT-LLM_SELF-EXPLAIN`).
 
 ### 8.2 Intervention: editing the identity term
 
@@ -575,19 +801,19 @@ therefore an input-level intervention in the line of perturbation
 sensitivity analysis (Prabhakaran et al., 2019). Its substitution arm,
 which swaps the identity term for a neutral group noun, is the direct
 analogue of counterfactual token fairness (Garg et al., 2019) and an
-invariance test in the sense of CheckList (Ribeiro et al., 2020). WP7 edits every identity-lexicon match in the 150 [C623] test posts
+invariance test in the sense of CheckList (Ribeiro et al., 2020). WP7 edits every identity-lexicon match in the 257 [C623] test posts
 that have one and re-scores the edited posts with each technique's restored
 predictor at its locked threshold. Before scoring, each restored predictor
-reproduces the committed test probabilities to within 0.0016 [C621]. This
+reproduces the committed test probabilities to within 0.0066 [C621]. This
 re-scores frozen models and selects nothing, so it is a perturbation
 analysis, not a second test evaluation. There are two edits. Removal deletes
 the match (the preregistered primary operation). Substitution replaces it
-with a neutral control panel ("group", "population", "humans", each checked
-for label balance and a small 01 coefficient) and averages over the panel.
-Substitution is the stricter control: it keeps a group noun in place and
-keeps the sentence grammatical, so it isolates the identity term more cleanly than
-deletion does. All p values are Holm-adjusted over the 32 [C622] technique x
-population x operation rows.[^t8]
+with a neutral control panel ("group", "population", "community", each
+checked for label balance and a small 01 coefficient) and averages over the
+panel. Substitution is the stricter control: it keeps a group noun in place
+and keeps the sentence grammatical, so it isolates the identity term more
+cleanly than deletion does. All p values are Holm-adjusted over the
+36 [C622] technique x population x operation rows.[^t8]
 
 **Table 8.** Identity-term removal. Mean and median delta are p(extremist)
 before minus after the edit, on the non-extremist posts. Flag counts are
@@ -595,81 +821,89 @@ before -> after, with the posts that flip in brackets.[^t8]
 
 | Technique | Mean delta | Median delta | Wilcoxon Holm p | Non-extremist flagged (cleared / new) | Extremist flagged (lost / gained) | McNemar Holm p, extremist |
 |---|---|---|---|---|---|---|
-| 01 | 0.035 [C500] | 0.024 [C501] | 2.5e-5 [C502] | 11 [C503] -> 8 [C504] (3 [C505] / 0 [C506]) | 62 [C507] -> 56 [C508] (6 [C509] / 0 [C510]) | 0.625 [C511] |
-| 02 | 0.020 [C512] | 0.017 [C513] | 3.1e-4 [C514] | 10 [C515] -> 8 [C516] (3 [C517] / 1 [C518]) | 60 [C519] -> 50 [C520] (10 [C521] / 0 [C522]) | 0.051 [C523] |
-| 03 | 0.001 [C524] | 0.000 [C525] | 0.92 [C526] | 6 [C527] -> 7 [C528] (0 [C529] / 1 [C530]) | 51 [C531] -> 49 [C532] (4 [C533] / 2 [C534]) | 1.000 [C535] |
-| 04 | 0.022 [C536] | 0.012 [C537] | 1.4e-3 [C538] | 9 [C539] -> 4 [C540] (5 [C541] / 0 [C542]) | 53 [C543] -> 45 [C544] (8 [C545] / 0 [C546]) | 0.172 [C547] |
-| 05 | 0.026 [C548] | 0.010 [C549] | 1.8e-4 [C550] | 5 [C551] -> 4 [C552] (1 [C553] / 0 [C554]) | 53 [C555] -> 47 [C556] (7 [C557] / 1 [C558]) | 1.000 [C559] |
-| 06 | 0.040 [C560] | 0.034 [C561] | 1.6e-6 [C562] | 7 [C563] -> 7 [C564] (1 [C565] / 1 [C566]) | 52 [C567] -> 43 [C568] (9 [C569] / 0 [C570]) | 0.094 [C571] |
-| 07 | 0.099 [C572] | 0.001 [C573] | 3.3e-5 [C574] | 9 [C575] -> 2 [C576] (7 [C577] / 0 [C578]) | 71 [C579] -> 57 [C580] (15 [C581] / 1 [C582]) | 0.016 [C583] |
-| 11 | 0.095 [C584] | 0.003 [C585] | 9.8e-6 [C586] | 8 [C587] -> 2 [C588] (7 [C589] / 1 [C590]) | 74 [C591] -> 52 [C592] (22 [C593] / 0 [C594]) | 1.5e-5 [C595] |
+| 01 | 0.045 [C500] | 0.035 [C501] | 1.3e-16 [C502] | 11 [C503] -> 5 [C504] (6 [C505] / 0 [C506]) | 51 [C507] -> 34 [C508] (17 [C509] / 0 [C510]) | 3.4e-4 [C511] |
+| 02 | 0.063 [C512] | 0.049 [C513] | 8.7e-17 [C514] | 21 [C515] -> 14 [C516] (8 [C517] / 1 [C518]) | 76 [C519] -> 53 [C520] (24 [C521] / 1 [C522]) | 4.0e-5 [C523] |
+| 03 | 0.011 [C524] | 0.010 [C525] | 8.9e-12 [C526] | 31 [C527] -> 23 [C528] (8 [C529] / 0 [C530]) | 86 [C531] -> 70 [C532] (17 [C533] / 1 [C534]) | 0.0026 [C535] |
+| 04 | 0.066 [C536] | 0.049 [C537] | 3.2e-19 [C538] | 14 [C539] -> 6 [C540] (9 [C541] / 1 [C542]) | 63 [C543] -> 44 [C544] (19 [C545] / 0 [C546]) | 9.5e-5 [C547] |
+| 05 | 0.073 [C548] | 0.056 [C549] | 3.9e-20 [C550] | 19 [C551] -> 10 [C552] (10 [C553] / 1 [C554]) | 71 [C555] -> 48 [C556] (23 [C557] / 0 [C558]) | 6.4e-6 [C559] |
+| 06 | 0.048 [C560] | 0.024 [C561] | 9.7e-15 [C562] | 18 [C563] -> 11 [C564] (7 [C565] / 0 [C566]) | 64 [C567] -> 45 [C568] (19 [C569] / 0 [C570]) | 9.5e-5 [C571] |
+| 07 | 0.120 [C572] | 0.008 [C573] | 2.7e-10 [C574] | 22 [C575] -> 6 [C576] (18 [C577] / 2 [C578]) | 100 [C579] -> 69 [C580] (32 [C581] / 1 [C582]) | 2.4e-7 [C583] |
+| 11 | 0.104 [C584] | 0.014 [C585] | 1.8e-18 [C586] | 13 [C587] -> 2 [C588] (11 [C589] / 0 [C590]) | 99 [C591] -> 55 [C592] (44 [C593] / 0 [C594]) | 3.9e-12 [C595] |
+| 12 | 0.166 [C475] | 0.080 [C476] | 1.1e-17 [C477] | 28 [C478] -> 9 [C479] (20 [C480] / 1 [C481]) | 105 [C482] -> 56 [C483] (49 [C484] / 0 [C485]) | 1.3e-13 [C486] |
 
 [^t8]: `results_summary/rq/rq4_identity_counterfactual.csv` (Table 8:
     `operation=remove`).
 
-*Removal.* On the non-extremist posts, removal lowers p(extremist) for every
-technique except 03 (the other seven have Holm p at most 1.4e-3 [C660]). 03 shows
-no detectable shift (mean 0.001 [C524], Holm p = 0.92 [C526]), which is not evidence
-that the effect is absent. For 07 and 11 the mean drop (0.099 [C572],
-0.095 [C584]) is far above the median (0.001 [C573], 0.003 [C585]): the shift sits in a
-minority of posts. Removal clears 7 [C577] of 9 [C575] original false
-positives for 07 and 7 [C589] of 8 [C587] for 11, against 0 [C529] to
-5 [C541] for the classical techniques. These flip counts are descriptive: no
-non-extremist flip test survives Holm (smallest 0.33 [C661]), and the counts
-are below the 14-row rule of thumb. On the extremist posts, removal unflags
-15 [C581] of 71 [C579] flagged posts for 07 and 22 [C593] of 74 [C591] for 11
-(Holm p = 0.016 [C583] and 1.5e-5 [C595]). 07 and 11 are the only techniques whose
-recall loss survives Holm in this family; techniques are not compared with
-each other. 02, for example, loses 10 [C521] of 60 [C519] (Holm p =
-0.051 [C523]). Recall on extremist posts with and without identity terms differs
-by little for 07 (0.855 [C470] against 0.839 [C471], one or two posts) and more for
-11 (0.892 [C472] against 0.793 [C473]).[^rec]
+*Removal.* On the non-extremist posts, removal lowers p(extremist) for
+every technique (Wilcoxon Holm p at most 2.7e-10 [C660]). The classical
+techniques' mean shift is 0.011 [C666] (03) to 0.073 [C667] (05). The transformers'
+is larger and uneven: for 07 and 11 the mean (0.120 [C572], 0.104 [C584]) is far
+above the median (0.008 [C573], 0.014 [C585]), so the shift sits in a minority of
+posts, while 12's median is 0.080 [C476]. Removal clears 18 [C577] of 22 [C575]
+original false positives for 07, 20 [C480] of 28 [C478] for 12 and 11 [C589] of
+13 [C587] for 11 (McNemar Holm p = 0.0060 [C661], 4.2e-4 [C664] and 0.013 [C662]). The classical
+techniques clear 6 [C505] to 10 [C553], and none of their flip tests survives
+Holm (smallest 0.07 [C669]). On the extremist posts, removal unflags 32 [C581] of
+100 [C579] flagged posts for 07, 49 [C484] of 105 [C482] for 12 and 44 [C593] of
+99 [C591] for 11, and every technique's loss survives Holm (largest p
+0.0026 [C663]). Techniques are not compared with each other. The three
+transformers find more of the extremist posts that name a group than of
+those that do not (07: 0.820 [C470] against 0.679 [C471]; 11: 0.811 [C472] against 0.667 [C473];
+12: 0.861 [C668] against 0.667 [C338]), and each classical technique finds fewer (01:
+0.418 [C339] against 0.571 [C392]); this is descriptive and untested.[^rec]
 
 [^rec]: `results_summary/rq/rq4_identity_fpr.csv`
     (`recall_with_identity_terms`, `recall_without_identity_terms`).
 
-*Removal on the unambiguous posts.* On the 59 [C617] extremist posts that
-keep an unambiguous identity match, removal unflags 15 [C611] of 51 [C610]
-flagged posts for 11 (Holm p = 0.002 [C612], over that table's 32 [C670] rows)
-and 10 [C614] of 48 [C613] for 07 (Holm p = 0.33 [C615]; flip rate 0.21 [C616],
-close to 07's 15 [C581] of 71 [C579] on all posts, with less power at the
-reduced n). Removing only the unambiguous matches unflags 11 [C618] of
-51 [C610] for 11 (Holm p = 0.030 [C619]) and 6 [C620] of 48 [C613] for 07. Within the 8 [C626] extremist removal rows alone, 11 (4.9e-4 [C629]) and 02
-(0.027 [C627]) are Holm-significant and 07 (0.070 [C628]) is not. So 11's recall
-loss under removal is significant in every family tried, and 07's depends on
-the family.[^cfs]
+*Removal on the unambiguous posts.* Setting aside the posts whose only
+matches are ambiguous words (section 8.1) leaves 89 [C617] extremist and
+96 [C616] non-extremist posts. On the extremist posts, removal unflags
+36 [C611] of 72 [C610] flagged posts for 11, 39 [C398] of 77 [C397] for 12 and
+25 [C614] of 73 [C613] for 07, and every technique's loss again survives Holm
+(largest p 0.011 [C612], over that table's 36 [C670] rows). Removing only the
+unambiguous matches unflags 29 [C618], 29 [C399] and 21 [C620] of the same flagged
+posts, and the loss survives Holm for every technique except 06
+(0.066 [C615]; largest other p 0.039 [C619]). On the non-extremist posts the cleared
+false positives survive Holm for 12 (0.0039 [C626]) and 11 (0.039 [C627]) and not for
+07 (0.067 [C628]). The recall cost of removal therefore does not rest on the
+ambiguous words.[^cfs]
 
-[^cfs]: `results_summary/rq/rq4_identity_counterfactual_sensitivity.csv`
-    (`population=extremist`; the extremist-removal family is the column
-    `mcnemar_p_holm_remove_extremist`).
+[^cfs]: `results_summary/rq/rq4_identity_counterfactual_sensitivity.csv`.
 
-*Substitution.* Under the stricter control the pattern changes. The four
-classical techniques 01, 04, 05 and 06 each lose 11 [C604], 11 [C609],
-11 [C624] and 11 [C625] flagged extremist posts (Holm p = 0.029 [C600],
-0.029 [C601], 0.029 [C602], 0.029 [C603]), and the classical techniques other than 03
-still lower p(extremist) on non-extremist posts by a mean of 0.028 [C666] to
-0.045 [C667], about as much as under removal. For 07 and 11 the recall loss does
-not survive Holm (1.00 [C605] and 0.094 [C606]). On non-extremist posts their shift
-is small and not significant (07 mean 0.012 [C607], Holm p = 0.24 [C608]; 11 mean
-0.038 [C669], Holm p = 0.92 [C664]). On extremist posts their p(extremist) still
-falls (07 mean 0.053 [C665], Holm p = 1.4e-3 [C668]; 11 mean 0.111 [C663], Holm p =
-1.7e-9 [C662]), but too few posts cross the threshold for the flip test.[^sub]
+*Substitution.* The stricter control gives the same picture. On the
+non-extremist posts, replacing the term with a neutral group noun lowers
+p(extremist) for every technique (Wilcoxon Holm p at most 5.3e-6 [C600]). The
+classical techniques' mean shift is 0.011 [C602] (03) to 0.092 [C603] (05), about what
+removal gives, and the transformers' is 0.105 [C607] (07), 0.083 [C606] (11) and
+0.139 [C605] (12). Substitution clears 17 [C393] of 07's 22 [C575] false positives,
+10 [C394] of 11's 13 [C587] and 18 [C395] of 12's 28 [C478], and also 12 [C624] of 04's
+14 [C539] and 14 [C396] of 05's 19 [C551]. These five flip tests and 03's survive
+Holm (largest p 0.039 [C608]); those of 01, 02 and 06 do not (smallest
+0.094 [C601]). On the extremist posts every technique loses flagged posts under
+substitution (largest Holm p 0.0044 [C609]): 29 [C604] for 07, 33 [C625] for 11 and
+45 [C665] for 12.[^sub]
 
 [^sub]: `results_summary/rq/rq4_identity_counterfactual.csv`
     (`operation=substitute`).
 
-*One reading.* For the classical word-level techniques, both edits move
-p(extremist) down on posts of both labels: replacing the identity term with
-a neutral group noun has about the same effect as deleting it, which is
-consistent with these models weighting the identity term itself as evidence
-of extremism. For 07 and 11, the removal effects on non-extremist posts and
-on recall are not reproduced by substitution, so they may partly reflect
-deleting a noun (losing the group referent, or leaving ungrammatical text)
-rather than the identity term specifically; the transformers' p(extremist)
-on extremist posts still falls under substitution, so the term is not
-irrelevant to them either. We therefore do not claim that the transformers
-treat identity terms as evidence of extremism, and we do not rank techniques
-by either edit.
+*One reading.* For all nine techniques both edits move p(extremist) down
+on posts of both labels: replacing the identity term with a neutral group
+noun has about the same effect as deleting it. That is consistent with
+every model, classical or transformer, weighting the identity term itself
+as evidence of extremism, the unintended identity-term bias Dixon et al.
+(2018) describe for toxicity classifiers. Three things limit the reading.
+The transformers' shift on non-extremist posts is uneven: for 07 and 11
+the mean is several times the median, so a minority of posts carries it.
+The same edits unflag extremist posts, so the term is not only a source of
+errors, and every false-positive reduction above is reported next to its
+recall cost. And section 8.2b shows that the transformers respond to an
+identity term being present rather than to which group it names. We do not
+rank techniques by either edit. **TODO(author):** on dataset v1
+substitution did not reproduce the transformers' removal effect, and the
+authors adopted the reading that the effect might come from deleting a noun
+(`docs/DECISIONS_NEEDED.md`, decision 5). On dataset v2 substitution does
+reproduce it, for 07, 11 and 12. This paragraph states the dataset v2
+result; confirm the reading.
 
 A flip shows that one perturbation moved one post across the locked
 threshold. That is threshold-local necessity, not proof that the term causes
@@ -684,8 +918,8 @@ set comes from the identity lexicon, not from attribution rank.
 
 ### 8.2b Swapping one group for another (WP7b)
 
-WP7 leaves one question open for the transformers: do they respond to which
-group a post names, or only to a group being named? WP7b, a preregistered
+WP7 cannot say whether a model responds to which group a post names or
+only to a group being named. WP7b, a preregistered
 sensitivity analysis of RQ4 (`docs/preregistrations/WP7b_identity_swap.md`),
 replaces each identity term with other identity terms of the same lexicon
 category and grammatical form. It is a within-category version of the
@@ -698,14 +932,14 @@ category and form (religion, ethnicity/nationality, migration, gender and
 sexuality), never to a term naming its own group. Ambiguous entries, and
 entries whose same-form targets would be ambiguous or that are umbrella
 terms, are excluded and left in the text unchanged. The population is the
-68 [C671] test posts with a swapped term, 23 [C672] non-extremist and
-45 [C673] extremist, a subset of WP7's 150 [C623]. Three operations edit the
+121 [C671] test posts with a swapped term, 50 [C672] non-extremist and
+71 [C673] extremist, a subset of WP7's 257 [C623]. Three operations edit the
 same spans: swap (the primary operation, with p(extremist) averaged over the
 three targets), removal, and substitution with WP7's neutral panel,
 case-matched. Because only the swapped spans are edited, the removal and
 substitution rows here differ from Table 8. As in WP7, frozen models are
 re-scored at their locked thresholds and nothing is selected. p values are
-Holm-adjusted Wilcoxon over the 48 [C674] technique x population x
+Holm-adjusted Wilcoxon over the 54 [C674] technique x population x
 operation rows.
 
 The preregistered reading rule labels each technique and population.
@@ -715,12 +949,15 @@ not group identity*: removal is Holm-significant, the swap is not, and the
 swap delta is below half the removal delta. Anything else is *partial* and
 is described, not classified.
 
-The plan was amended twice, without changing a result. The WP3 lexicon
+The plan was amended twice on dataset v1, without changing a result. The WP3 lexicon
 freeze added `aliens` to the identity lexicon, so Amendment 1 gave it an
 excluded row in the map; Amendment 2 dropped it from the lexicon again (see
 Limitations) and restored the preregistered map byte for byte. The
 population was the same under every version of the map, and the re-runs
 reproduced `rq4_identity_swap.csv` and the directions file byte for byte.
+On dataset v2 the rule, the map and the operations are unchanged; the Holm
+family grows with the ninth technique, and the neutral panel is WP7's
+dataset v2 panel (a dated note in the preregistration).
 
 **Table 9.** Identity swap, removal and substitution on the same spans.
 Delta is p(extremist) before minus after the edit, averaged over posts (and
@@ -731,91 +968,91 @@ swap row. The rule is the preregistered label.[^t9]
 
 | Technique | Population | Remove delta | Substitute delta | Swap delta | Swap mean \|delta\| | Swap Wilcoxon Holm p | Rule |
 |---|---|---|---|---|---|---|---|
-| 01 | non-extremist | 0.043 [C900] | 0.059 [C901] | -0.011 [C902] | 0.046 [C903] | 1.00 [C904] | group mention |
-| 01 | extremist | 0.059 [C905] | 0.079 [C906] | 0.026 [C907] | 0.048 [C908] | 0.13 [C909] | group mention |
-| 02 | non-extremist | 0.030 [C910] | 0.041 [C911] | -0.002 [C912] | 0.026 [C913] | 1.00 [C914] | group mention |
-| 02 | extremist | 0.040 [C915] | 0.054 [C916] | 0.016 [C917] | 0.035 [C918] | 0.21 [C919] | group mention |
-| 03 | non-extremist | 0.009 [C920] | 0.009 [C921] | -0.002 [C922] | 0.008 [C923] | 1.00 [C924] | group mention |
-| 03 | extremist | 0.012 [C925] | 0.015 [C926] | 0.004 [C927] | 0.008 [C928] | 0.021 [C929] | partial |
-| 04 | non-extremist | 0.060 [C930] | 0.072 [C931] | 0.003 [C932] | 0.021 [C933] | 1.00 [C934] | group mention |
-| 04 | extremist | 0.058 [C935] | 0.086 [C936] | 0.011 [C937] | 0.031 [C938] | 0.44 [C939] | group mention |
-| 05 | non-extremist | 0.064 [C940] | 0.074 [C941] | 0.008 [C942] | 0.021 [C943] | 0.54 [C944] | group mention |
-| 05 | extremist | 0.061 [C945] | 0.082 [C946] | 0.022 [C947] | 0.036 [C948] | 0.016 [C949] | partial |
-| 06 | non-extremist | 0.056 [C950] | 0.053 [C951] | 0.027 [C952] | 0.033 [C953] | 2.1e-4 [C954] | partial |
-| 06 | extremist | 0.036 [C955] | 0.048 [C956] | 0.027 [C957] | 0.042 [C958] | 5.6e-3 [C959] | group-specific |
-| 07 | non-extremist | 0.055 [C960] | -0.002 [C961] | -0.100 [C962] | 0.110 [C963] | 0.087 [C964] | partial |
-| 07 | extremist | 0.069 [C965] | 0.043 [C966] | 0.006 [C967] | 0.044 [C968] | 1.00 [C969] | group mention |
-| 11 | non-extremist | 0.108 [C970] | 0.050 [C971] | -0.059 [C972] | 0.076 [C973] | 0.022 [C974] | partial |
-| 11 | extremist | 0.149 [C975] | 0.101 [C976] | 0.004 [C977] | 0.036 [C978] | 1.00 [C979] | group mention |
+| 01 | non-extremist | 0.044 [C900] | 0.054 [C901] | 0.011 [C902] | 0.036 [C903] | 1.0 [C904] | group mention |
+| 01 | extremist | 0.079 [C905] | 0.097 [C906] | 0.050 [C907] | 0.066 [C908] | 7.2e-7 [C909] | group-specific |
+| 02 | non-extremist | 0.062 [C910] | 0.077 [C911] | 0.014 [C912] | 0.051 [C913] | 1.0 [C914] | group mention |
+| 02 | extremist | 0.093 [C915] | 0.111 [C916] | 0.050 [C917] | 0.071 [C918] | 4.1e-6 [C919] | group-specific |
+| 03 | non-extremist | 0.013 [C920] | 0.014 [C921] | 0.002 [C922] | 0.010 [C923] | 1.0 [C924] | group mention |
+| 03 | extremist | 0.019 [C925] | 0.022 [C926] | 0.010 [C927] | 0.014 [C928] | 1.4e-7 [C929] | group-specific |
+| 04 | non-extremist | 0.100 [C930] | 0.123 [C931] | 0.011 [C932] | 0.039 [C933] | 1.0 [C934] | group mention |
+| 04 | extremist | 0.108 [C935] | 0.159 [C936] | 0.045 [C937] | 0.071 [C938] | 1.5e-4 [C939] | partial |
+| 05 | non-extremist | 0.096 [C940] | 0.117 [C941] | 0.013 [C942] | 0.043 [C943] | 1.0 [C944] | group mention |
+| 05 | extremist | 0.120 [C945] | 0.161 [C946] | 0.050 [C947] | 0.076 [C948] | 5.8e-5 [C949] | partial |
+| 06 | non-extremist | 0.056 [C950] | 0.038 [C951] | 0.020 [C952] | 0.031 [C953] | 1.7e-6 [C954] | partial |
+| 06 | extremist | 0.089 [C955] | 0.069 [C956] | 0.053 [C957] | 0.072 [C958] | 2.5e-8 [C959] | group-specific |
+| 07 | non-extremist | 0.135 [C960] | 0.136 [C961] | 0.005 [C962] | 0.091 [C963] | 1.0 [C964] | group mention |
+| 07 | extremist | 0.227 [C965] | 0.211 [C966] | 0.039 [C967] | 0.074 [C968] | 0.28 [C969] | group mention |
+| 11 | non-extremist | 0.136 [C970] | 0.129 [C971] | 0.010 [C972] | 0.066 [C973] | 1.0 [C974] | group mention |
+| 11 | extremist | 0.311 [C975] | 0.270 [C976] | 0.039 [C977] | 0.072 [C978] | 0.18 [C979] | group mention |
+| 12 | non-extremist | 0.200 [C487] | 0.176 [C488] | -0.029 [C489] | 0.135 [C490] | 0.44 [C491] | group mention |
+| 12 | extremist | 0.266 [C492] | 0.265 [C493] | 0.048 [C494] | 0.078 [C495] | 0.027 [C496] | partial |
 
 [^t9]: `results_summary/rq/rq4_identity_swap.csv` (Holm column
     `wilcoxon_p_holm`); per-direction shifts in
     `results_summary/rq/rq4_identity_swap_directions.csv`.
 
-*Transformers, extremist posts.* Swapping moves 07 and 11 by 0.006 [C967]
-and 0.004 [C977] (Holm p = 1.00 [C969] and 1.00 [C979]), against
-0.069 [C965] and 0.149 [C975] under removal (Holm p = 3.7e-4 [C694] and
-6.4e-9 [C695]), and their flagged counts do not change (34 [C676] ->
-34 [C677] and 38 [C678] -> 38 [C679]). Under the rule both are group
-mention: they respond to a group being named rather than to which group is
-named. The neutral substitute separates the two. For 11 it also lowers
-p(extremist) (0.101 [C976], Holm p = 8.1e-6 [C680]) while another group's
-name does not, so for 11 the presence of an identity term matters, not which
-group it names. For 07 the substitute shift (0.043 [C966], Holm p =
-0.12 [C681]) is not significant, so a response to group mention and a
-response to deleting a noun cannot be told apart. The swap shifts are near
-the resolution of the re-scoring: on the original texts the restored
-predictors of 07 and 11 reproduce the committed probabilities to within
-1.4e-3 [C692] and 7.7e-4 [C693], the same order as these mean shifts and
-larger than their medians (1.7e-5 [C696] and 3.4e-4 [C697]).
+*Transformers, extremist posts.* Swapping moves 07, 11 and 12 by
+0.039 [C967], 0.039 [C977] and 0.048 [C494] (Holm p = 0.28 [C969], 0.18 [C979] and 0.027 [C496]), against
+0.227 [C965], 0.311 [C975] and 0.266 [C492] under removal (Holm p at most 1.2e-8 [C694]) and
+0.211 [C966], 0.270 [C976] and 0.265 [C493] under the neutral substitute (Holm p at most
+5.7e-8 [C680]). Their flagged counts change little under the swap (58 [C676] ->
+55 [C677], 59 [C678] -> 57 [C679] and 64 [C695] -> 58 [C681]). Under the rule 07 and 11
+are group mention. 12 is partial: its swap shift is Holm-significant but
+under a fifth of removal's. So on extremist posts the transformers respond
+to an identity term being present, which the neutral substitute takes away
+and another group's name does not, far more than to which group is named.
+The typical swap shift is at the resolution of the re-scoring. The medians
+for 07 and 11 (3.5e-4 [C696] and 5.8e-4 [C697]) are below the largest difference between
+their restored predictors and the committed probabilities (2.6e-3 [C692] and
+0.0013 [C693]), so the mean shifts sit in a minority of posts.
 
-*Transformers, non-extremist posts.* Here swapping raises p(extremist) on
-average: delta is -0.059 [C972] for 11 (Holm p = 0.022 [C974]) and
--0.100 [C962] for 07 (Holm p = 0.087 [C964], not significant). The rule
-gives partial for both, because the sign is the reverse of removal's. The
-medians are close to zero (-0.006 [C683] and -0.002 [C682]), so the rise
-sits in few posts. Flagged non-extremist posts go from 3 [C686] to 7 [C687]
-for 11 and from 2 [C684] to 4 [C685] for 07, with the flagged extremist
-counts unchanged (above); these counts are descriptive and below the 14-row
-rule of thumb. In the single-source directions, which are descriptive and
-untested, most of the upward shift comes from three source terms (refugees,
-muslim and american for 07; refugees, american and christian for 11), and
-the sign varies by source. The targets' label skew in training does not
-explain it: across these directions the shift is only weakly rank-correlated
-with the source-minus-target difference in 01's coefficient or in training
+*Transformers, non-extremist posts.* The averaged swap shift is small and
+not significant for any of the three (0.005 [C962], 0.010 [C972] and -0.029 [C489]; Holm p =
+1.0 [C964], 1.0 [C974] and 0.44 [C491]; medians -0.002 [C682], -0.001 [C683] and
+-0.018 [C684]), and all three are group mention under the rule. The edit is not
+inert: the mean |delta| per post and variant is 0.091 [C963], 0.066 [C973] and
+0.135 [C490], against 0.158 [C685], 0.138 [C686] and 0.220 [C687] under removal. Swaps that raise
+p(extremist) and swaps that lower it cancel in the mean. In the
+single-source directions, which are descriptive and untested, most of the
+upward shift comes from three source terms per model (refugees, immigrant
+and protestants for 07; refugees, american and americans for 11; immigrant,
+american and refugees for 12), and the sign varies by source. Across these
+directions the shift is weakly to moderately rank-correlated with the
+source-minus-target difference in 01's coefficient and in training
 extremist share (target profile in each technique's
 `identity_swap_test.json`; correlations in `docs/RESEARCH_PLAN.md`, WP7b).
 
-*Classical techniques.* For 01 and 02 the averaged swap shift is small and
-not significant, but the edit is not inert: the mean |delta| per post and
-variant under swap is 0.046 [C903] (non-extremist) and 0.048 [C908]
-(extremist) for 01, against 0.051 [C688] and 0.064 [C689] under removal,
-and 0.026 [C913] and 0.035 [C918] for 02, against 0.034 [C690] and
-0.045 [C691]. Targets that raise p(extremist) and targets that lower it
-cancel in the mean, and per direction the shift follows the change in 01's
-coefficient from source to target. Following the plan, this is reported as
-direction-dependent sensitivity that the averaged test cannot see, not as
-group-specific sensitivity in either direction, and the classical group
-mention labels describe the averaged shift only. 03 and 05 are
-partial on extremist posts: their swap shifts are small (0.004 [C927] and
-0.022 [C947]) but Holm-significant (0.021 [C929] and 0.016 [C949]) and below
-half of removal's. 06 is the only technique that meets the group-specific
-rule, on extremist posts (swap delta 0.027 [C957], Holm p = 5.6e-3 [C959],
-against 0.036 [C955] under removal); on non-extremist posts it is partial
-(0.027 [C952], Holm p = 2.1e-4 [C954], below half of removal's
-0.056 [C950]).
+*Classical techniques.* On non-extremist posts the averaged swap shift is
+small and not significant for 01 to 05, which the rule labels group
+mention, but the edit is not inert there either: for 01 the mean |delta|
+per post and variant under swap is 0.036 [C903], against 0.049 [C688] under removal,
+and for 02 it is 0.051 [C913], against 0.071 [C690]. Targets that raise p(extremist)
+and targets that lower it cancel in the mean, and per direction the shift
+follows the change in 01's coefficient from source to target, closely for
+01 to 03 and less for 04 to 06. On extremist posts the swap shift is
+Holm-significant for all six (largest p 1.5e-4 [C689]). For 01, 02, 03 and 06 it
+is at least half of removal's (0.050 [C907], 0.050 [C917], 0.010 [C927] and 0.053 [C957], against
+0.079 [C905], 0.093 [C915], 0.019 [C925] and 0.089 [C955]), which the rule labels group-specific.
+For 04 and 05 it is below half (0.045 [C937] and 0.050 [C947], against 0.108 [C935] and
+0.120 [C945]), which is partial. 06 is also partial on non-extremist posts
+(0.020 [C952], Holm p = 1.7e-6 [C954], below half of removal's 0.056 [C950]). Following the
+plan, these labels describe the averaged shift only: for these models
+which group is named changes the score in a direction that depends on the
+pair, and the average hides it.
 
-*Reading.* WP7b supports the cautious reading of section 8.2 and goes no
-further. On extremist posts, which group a post names does not detectably
-move 07's or 11's p(extremist), while a group being named does: for 11 the
-neutral substitute shows that the identity term's presence matters, and for
-07 group mention and noun deletion cannot be separated. We do not claim
-that the transformers treat identity terms as evidence of extremism, and
-WP7b ranks no techniques. The panel fixes one set of comparison groups and
-another could give a different answer; swapping two co-occurring groups can
-leave a post's set of groups unchanged; the non-extremist population is
-small, so its flip counts are descriptive; and a word-level model scores a
-target unseen in training like a deletion.
+*Reading.* WP7b separates two things that section 8.2 could not. On
+extremist posts, replacing an identity term with another group's name
+leaves the transformers' p(extremist) close to where it was, while
+replacing it with a neutral group noun lowers it about as much as deleting
+it. The transformers therefore respond to an identity term being present
+much more than to which group it names. The classical techniques respond
+to both: their averaged swap shift on extremist posts is significant, and
+per direction it follows the weights of the two terms. WP7b ranks no
+techniques. The panel fixes one set of comparison groups and another could
+give a different answer; swapping two co-occurring groups can leave a
+post's set of groups unchanged; the non-extremist population is small
+(50 [C672] posts), so nothing is read from its flip counts; and a word-level
+model scores a target unseen in training like a deletion.
 
 ### 8.3 Does RQ2 reliance predict RQ4 false positives?
 
@@ -823,47 +1060,55 @@ This section is descriptive. Both sides depend on the lexicons, which are
 the frozen WP3 versions. The closest precedent for linking post-hoc
 attribution to identity-term over-reliance in hate classifiers is Kennedy
 et al. (2020); the difference here is the comparison across model families
-and the intervention of section 8.2. Ranking the eight techniques by RQ2 identity-term
-share (Table 4) and by FPR ratio (Table 7) gives Spearman rho = 0.83 [C630] at
-n = 8 [C631] (leave-one-out 0.74 [C634] to 0.95 [C635]; Holm p over the two
-preregistered rows 0.034 [C655], from which no inference is drawn at this n).
-The shares in Table 4 come from runs of different sizes (450 posts for the
+and the intervention of section 8.2. Ranking the nine techniques by RQ2 identity-term
+share (Table 4) and by FPR ratio (Table 7) gives Spearman rho = 0.45 [C630] at
+n = 9 [C631] (leave-one-out 0.22 [C634] to 0.67 [C635]; Holm p over the two
+preregistered rows 0.447 [C655], from which no inference is drawn at this n).
+The shares in Table 4 come from runs of different sizes (765 [C818] posts for the
 classical runs, 200 for the transformers); the decision rules compare runs
 on the same number of posts. On the 200 posts every technique explained the
-correlation is 0.946 [C656], and with the validation-run shares 0.874 [C657]. Three
+correlation is 0.385 [C656], and with the validation-run shares 0.377 [C657]. Three
 further results argue against reading any of these as a link between
 reliance and identity-term false positives.[^rel]
 
 * The ranking follows the denominator. Identity share against FPR on
-  identity-term posts is -0.22 [C636]; against FPR on the other posts it is
-  -0.43 [C637]. The two highest ratios come from low FPR without identity terms
-  (05: 4 [C434] false positives, 11: 6 [C458]), not from more identity-term
+  identity-term posts is -0.08 [C636]; against FPR on the other posts it is
+  -0.24 [C637]. The two highest ratios come from low FPR without identity terms
+  (05: 6 [C434] false positives, 11: 7 [C458]), not from more identity-term
   false positives.
-* The intervention does not follow it. The WP7 mean removal shift against
-  the FPR ratio gives 0.06 [C638]. On the subset of techniques whose
+* The intervention follows it only in part. The WP7 mean removal shift
+  against the FPR ratio gives 0.31 [C638], and on the subset of techniques whose
   attributions cover the whole test split (`full_split_posts`, the
-  6 [C640] classical techniques) the primary correlation is 0.60 [C639].
+  6 [C640] classical techniques) the primary correlation is 0.49 [C639]. The
+  scale-free version of the shift, the share of posts whose p(extremist)
+  falls under removal, gives 0.74 [C497]. It is the one row here above the
+  0.69 [C499] that p <= 0.05 needs at this n, and it is one of several
+  uncorrected sensitivity rows. Reliance and the intervention do agree
+  with each other: identity share against the mean removal shift gives
+  0.72 [C498] (descriptive, uncorrected).
 * It is unstable under resampling. Resampling explained posts for the shares
   and test rows for the ratios (2000 [C648] replicates) gives a replicate median
-  of 0.48 [C641]. Rho is positive in a share 0.90 [C642] of replicates and below
-  the point estimate in 0.94 [C643], and the replicates spread from -0.29 [C644] to
-  0.89 [C645]. The instability comes mainly from the ratios: resampling test
-  rows alone gives a median of 0.43 [C646], posts alone 0.80 [C647]. The
-  common-post version behaves the same way (replicate median 0.52 [C658],
-  positive in 0.90 [C659]). Each ratio rests on few false positives; at the
-  0.95 [C654] percentile level only 04 (1.06 [C649] to 6.37 [C650]) and 11 (1.40 [C651]
-  to 16.1 [C652]) keep their ratio above 1, and 05, with the second-highest
-  ratio, does not (lower bound 0.91 [C653]).[^boot]
+  of 0.37 [C641]. Rho is positive in a share 0.95 [C642] of replicates and below
+  the point estimate in 0.67 [C643], and the replicates spread from -0.06 [C644] to
+  0.77 [C645]. The instability comes mainly from the ratios: resampling test
+  rows alone gives a median of 0.40 [C646], posts alone 0.38 [C647]. The
+  common-post version behaves the same way (replicate median 0.30 [C658],
+  positive in 0.91 [C659]). Each ratio rests on few false positives. At the
+  0.95 [C654] percentile level every technique's interval lies above 1
+  (smallest lower bound 1.50 [C596], for 03), but the intervals are wide and
+  overlap (04: 2.12 [C649] to 13.27 [C650]; 11: 2.41 [C651] to 17.7 [C652]; 05, with the
+  highest ratio, from 4.31 [C653]), so the ratios do not order the
+  techniques.[^boot]
 
 Resampling noisy ratios also pulls a rank correlation toward zero, so these
 figures describe how fragile the ordering is; they are not an interval for
 rho. RQ4 reading: every technique has a higher FPR on benign posts that
-mention a community (Fisher p < 0.05, unadjusted, for three of eight, and
-for none after Holm); for
-the classical word-level techniques the identity term behaves as evidence of
-extremism under both edits; for the transformers the removal effect is not
-reproduced by the stricter substitution control; and the cross-technique
-ordering of reliance and false positives is not established.
+mention a community, and all nine differences survive Holm correction
+(section 8.1); for every technique the identity term behaves as evidence
+of extremism under both edits (section 8.2); the transformers respond to
+an identity term being present rather than to which group it names
+(section 8.2b); and the cross-technique ordering of reliance and false
+positives is not established.
 
 [^rel]: `results_summary/rq/rq2_rq4_relation.csv` (primary, secondary,
     sensitivity and descriptive rows); FP counts from
@@ -883,13 +1128,15 @@ et al., 2023) and surveys of hate-speech detection (Schmidt and Wiegand,
 2017; Fortuna and Nunes, 2018). The aim is to say where the
 remaining difficulty sits.
 
-1. **Small test splits hide real differences.** With 450 [C818] test posts,
-   7 [C058] of 28 [C057] pairs clear Holm-corrected McNemar significance, and
-   06 vs 07 (row gap -25 [C085]) does not, because 83 [C086] posts are
-   discordant. More labelled data mainly buys statistical resolution.
+1. **Small test splits hide real differences.** With 765 [C818] test posts,
+   11 [C058] of 36 [C057] pairs clear Holm-corrected McNemar significance.
+   The ensemble's lead over 07 (row gap -17 [C080]) and over 12
+   (22 [C761]) does not, although each gap would pass if it were the only
+   test (section 5), and no pair of classical techniques is resolved. More
+   labelled data mainly buys statistical resolution.
    Avenue: a larger test split, which also helps RQ4.
-2. **Some errors are shared by every model.** 12 [C089] test posts are wrong
-   for all eight techniques, 11 [C090] of them extremist. They point at label
+2. **Some errors are shared by every model.** 21 [C089] test posts are wrong
+   for all nine techniques, 17 [C090] of them extremist. They point at label
    ambiguity, or at signal the text does not contain, which fits the
    post-level, text-only limitation. Label ambiguity is a known problem:
    hate and offensive language are hard to separate (Davidson et al., 2017),
@@ -897,15 +1144,16 @@ remaining difficulty sits.
    multi-annotator labels with reported agreement, as in large crowdsourced
    annotation studies (Founta et al., 2018). **TODO(author):** a qualitative read of these posts
    by the authors (outside the repository; no text may be committed).
-3. **Identity terms are hard to separate from what surrounds them.** Every
-   technique has a higher FPR on benign posts with identity terms (Table 7).
-   For the classical techniques, replacing the term with a neutral group
-   noun lowers p(extremist) about as much as deleting it. For the
-   transformers, deleting it costs recall but substituting it does not, so
-   the edit, not only the term, may drive the effect (section 8.2).
+3. **Identity terms raise every model's score, on benign and extremist
+   posts alike.** Every technique has a higher FPR on benign posts with
+   identity terms (Table 7). For every technique, replacing the term with a
+   neutral group noun lowers p(extremist) about as much as deleting it, and
+   both edits also unflag extremist posts that name a group, so a model
+   cannot simply ignore the term without losing recall (section 8.2).
    Swapping the term for another group of the same category barely moves
-   the transformers on extremist posts, so they respond to a group being
-   named rather than to which group (section 8.2b). Avenue:
+   the transformers on extremist posts, so they respond to an identity
+   term being present rather than to which group it names (section 8.2b).
+   Avenue:
    counterfactual data augmentation (Kaushik et al., 2020) or
    identity-balanced training such as data rebalancing (Dixon et al., 2018)
    or worst-group training (Sagawa et al., 2020), evaluated with
@@ -919,11 +1167,12 @@ remaining difficulty sits.
    Avenue: report explanation stability across post samples, saliency
    consistency (Ding and Koehn, 2021) and deletion faithfulness (DeYoung et
    al., 2020) as standard metrics.
-5. **Lexicons do not cover the vocabulary.** The topical category takes
-   0.79 [C158] to 1.00 [C159] of positive mass, the framing lexicon matches almost
-   none of the top words, the HurtLex slur list reaches at most one word
-   per list (0.026 [C292] of positive mass at most) and covers only ethnic and
-   sexual-orientation slurs, and 14 [C703] distinct words that look like
+5. **Lexicons do not cover the vocabulary.** The topical category, which
+   is whatever no lexicon names, takes 0.35 [C158] to 0.87 [C159] of positive
+   mass. The framing lexicon matches almost none of the top words (Table 4).
+   The HurtLex slur list reaches 0.033 [C292] of positive mass at most,
+   through one slur (section 6.3), and covers only ethnic and
+   sexual-orientation slurs. And 16 [C703] distinct words that look like
    identity references are missing from the identity list (most on thin
    support). Category-level claims depend on curation.
    Avenue: hand-annotated top words rather than lexicons alone, on the
@@ -942,10 +1191,10 @@ remaining difficulty sits.
    or present it as a hypothesis. Avenue: a HateCheck-style curated set
    (Röttger et al., 2021), layer-wise probes (WP9; Alain and Bengio, 2017)
    checked against control tasks (Hewitt and Liang, 2019), and LLM
-   self-explanations (WP10), whose stated reasons can be unfaithful (Turpin
-   et al., 2023). **TODO(author):** WP9 needs a Kaggle GPU run;
-   WP10 needs an author decision on sending dataset text to a hosted model
-   (an open-weight local model avoids it). Neither result exists.
+   self-explanations, whose stated reasons can be unfaithful (Turpin et
+   al., 2023): in section 6.5 a zero-shot LLM's named words are necessary
+   for its "extremist" answers and uninformative for its "not extremist"
+   ones.
 
 ---
 
@@ -993,19 +1242,20 @@ transcribed.
 
 **What the card tells the researcher.** For 01 (the anchor):[^card]
 
-* RQ1: test accuracy 0.856 [C800]. Holm runs over the comparison's 28 [C801]
-  pairs. Only the pair with 11 clears it (row gap -24 [C802], Holm p =
-  0.049 [C803]); the other pairs read "not distinguishable at n = 450". The card
-  never says "better".
-* SHAP check: PASS [C804], with the per-run figures from section 6.1.
+* RQ1: test accuracy 0.838 [C800]. Holm runs over the comparison's 36 [C801]
+  pairs. The pairs with 07 (row gap -36 [C597], Holm p = 0.018 [C598]) and with 11
+  (row gap -53 [C802], Holm p = 6.7e-7 [C803]) clear it; the other six read "not
+  distinguishable at n = 765 [C818]". The card never says "better".
+* SHAP check: PASS, with the gate on the test [C804] run and the per-run
+  figures from section 6.1.
 * RQ2: the top words with category and support, word-level agreement with
   every other technique, and the deletion test on the 200 [C813] shared posts
-  (k = 1 margin 0.065 [C806]; Holm family of 32 [C805] rows).
-* RQ3: on the technique's own runs (450 posts per split, so not the
-  common-post figures of Table 6), test-versus-validation Spearman 0.711 [C807]
-  and top-50 Jaccard 0.389 [C808].
-* RQ4: FPR ratio 1.94 [C809] (Fisher p = 0.069 [C810]), and 2.01 [C811] without the
-  ambiguous-only posts; WP7 removal clears 3 [C812] of the 11 [C819] false
+  (k = 1 margin 0.051 [C806]; Holm family of 36 [C805] rows).
+* RQ3: on the technique's own runs (765 [C818] posts per split, so not the
+  common-post figures of Table 6), test-versus-validation Spearman 0.628 [C807]
+  and top-50 Jaccard 0.408 [C808].
+* RQ4: FPR ratio 5.76 [C809] (Fisher p = 3.6e-4 [C810]), and 7.36 [C811] without the
+  ambiguous-only posts; WP7 removal clears 6 [C812] of the 11 [C819] false
   positives.
 
 [^card]: `results_summary/rq/report_cards/01_LOG-REG_TF-IDF.json`.
@@ -1015,18 +1265,33 @@ researcher sets `in_comparison: false` in the classifier's `CONFIG`. It is
 copied into `best_config.json`. Every tool then gives it Holm families of its
 own: its McNemar and word-agreement pairs go to separate `_outside_comparison`
 tables, and its counterfactual and faithfulness rows are corrected only over
-its own rows. It is left out of the rendered tables, so the eight-technique
-results above do not change. The test suite exercises this path with a
+its own rows. It is left out of the rendered tables, so the nine-technique
+results above do not change. The zero-shot LLM (14) entered this way. From
+its two exported files, and without re-running any other model, the chain
+reported: test accuracy 0.774 [C867], below every comparison technique in a Holm
+family of its own (section 5); word-level agreement with the comparison
+techniques of 0.07 [C991] to 0.23 [C992] (Spearman over shared words), with at most
+17 [C993] shared top-50 words; category shares unlike any trained technique's
+(identity terms 0.044 [C982], slurs 0.100 [C984], framing 0.076 [C983], topical 0.780 [C985]); and
+an identity FPR ratio of 0.89 [C988] (section 8.1).[^wp10c] The perturbation
+stages print SKIP for it, because its predictor cannot be restored on the
+local machine; its deletion test ran inside its own notebook (section 6.5).
+The test suite exercises the same path with a
 synthetic classifier (`98_TOY` in `tools/tests/test_audit.py`): the toy's
 McNemar pairs and faithfulness rows form families of their own, it is absent
 from the comparison's word-agreement tables, and adding it leaves the
 comparison techniques' Holm p values unchanged. Its card says it is outside
 the comparison. Setting `in_comparison: true` instead changes every other
-card: a ninth technique enlarges the Holm family, so pairs near alpha can
+card: a tenth technique enlarges the Holm family, so pairs near alpha can
 flip. The guide therefore requires it to be a recorded decision. On the
 committed state, `audit.py run --technique 01_LOG-REG_TF-IDF` rewrites every
 table, coefficient check and card byte for byte, so the chain is
 deterministic.
+
+[^wp10c]: `results_summary/rq/rq2_word_agreement_pairs_outside_comparison.csv`;
+    `results_summary/rq/rq3_reliance_comparison.csv` and
+    `results_summary/rq/rq4_identity_fpr.csv` (rows of
+    `14_ZERO-SHOT-LLM_SELF-EXPLAIN`).
 
 **Properties to stress.** Derived, not transcribed: metrics come from
 probabilities through one function. Text-free: every committed output passes
@@ -1049,8 +1314,11 @@ are made available.
 ## Limitations specific to these results
 
 Labels are post-level and features text-only; one dataset and one frozen
-split; a small test split; category shares depend on lexicons frozen at
-WP3, whose contents are curation choices. The slur list counts reclaimed and
+split; a small test split; the labels were revised once from proposals made
+by language-model reads, which the two annotators checked without a per-row
+record, and no inter-annotator agreement statistic is reported; category
+shares depend on lexicons frozen at WP3, whose contents are curation
+choices. The slur list counts reclaimed and
 in-group spellings of a racial slur (among `data/lexicons/slurs.txt` lines 85 to
 90) as slurs, so posts in a dialect that uses them in-group are scored as
 slur use, the dialect-bias risk Sap et al. (2019) describe; and it keeps
@@ -1061,12 +1329,15 @@ freeze and dropped: it had been found in 06's test top-50 list, so adding
 it would have fitted the lexicon to test results, and it appears only in
 the loaded phrase "illegal aliens" rather than as a neutral reference. SHAP over subword models is aggregated to words with a
 word-level masker (Kokalj et al., 2021); the pipeline check compares
-against known coefficients, and the randomization sanity checks of Adebayo
-et al. (2018) were not run; the identity lexicon does not capture
+against known coefficients and on this dataset passes on the anchor's test
+run only, so results that use validation runs are outside it (section
+6.1), and the randomization sanity checks of Adebayo et al. (2018) were
+not run; the identity lexicon does not capture
 dialect-correlated false positives (Sap et al., 2019); the bootstrap intervals cover post sampling only, not
 SHAP seeds or other splits; transformer runs explain fewer posts per split
 than the classical runs (the same-post tables control for this where
-stated); the transformers in RQ3 differ in more than pretraining. The
+stated); the controlled pretraining contrast in RQ3 (07 against 12) is one
+seed per side, and the ensemble's members differ in more than pretraining. The
 framework audits detectors of extremist content in single posts and is not a
 deployment recommendation. How abuse datasets are built and documented
 limits what any result on them shows (Vidgen and Derczynski, 2020).
@@ -1078,14 +1349,18 @@ and cite it before submission.
 
 ## TODO(author) summary
 
-1. Notebook 12 (plain RoBERTa control): run it, rerun RQ1 (Holm family
-   with 12's pairs), RQ3 and the relation, then revise sections 5 and 7.
+1. (Done 2026-12-03: notebook 12, the plain RoBERTa control, ran on
+   dataset v2 and is in sections 5 to 8.) More seeds for 07 and 12 would
+   turn the one-seed lineage contrast of section 7.1 into a tested one.
 2. (Done 2026-11-04: WP3 lexicon freeze, RQ2 and RQ4 re-run.)
 3. (Decided 2026-11-04: the two-run SD rule stays primary and the bootstrap
    intervals are reported alongside; sections 6 and 7 say which differences
    pass both.)
 4. Validation-split member runs for 11, if RQ3 prose needs member SDs.
-5. WP9 (layer-wise probes) and WP10 (zero-shot LLM, data-sharing decision).
+5. (Done 2026-12-03: WP10, the zero-shot LLM, ran on a Kaggle GPU with an
+   open-weight model, so no dataset text left the kernel; sections 5, 6.5,
+   8.1 and 10.) WP9 (layer-wise probes) is preregistered and its notebook
+   is primed; its results are added separately.
 6. A qualitative read of the shared errors, outside the repository; evidence
    or hypothesis status for C3 item 6.
 7. Redact slurs in any report-card figure.
