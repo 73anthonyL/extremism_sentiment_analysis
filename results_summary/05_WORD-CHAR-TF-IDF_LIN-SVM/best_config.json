@@ -1,10 +1,10 @@
 {
-  "dataset_version": "extremism_dataset_clean_v1",
+  "dataset_version": "extremism_dataset_clean_v2",
   "derived_by": "tools/notebook_kit.py",
   "feature_family": "tfidf_word_char",
-  "fit_seconds": 0.8354289531707764,
+  "fit_seconds": 1.6185686588287354,
   "hyperparameters": {
-    "C": 0.1,
+    "C": 1.0,
     "calibration": {
       "cv": 3,
       "method": "sigmoid"
@@ -14,7 +14,7 @@
       3,
       6
     ],
-    "class_weight": null,
+    "class_weight": "balanced",
     "max_df": 0.95,
     "max_iter": 5000,
     "min_df": 1,
@@ -27,18 +27,18 @@
     ]
   },
   "in_comparison": true,
-  "kit_version": "1.0.0",
+  "kit_version": "1.1.0",
   "model_family": "calibrated_linear_svm",
-  "n_fitted_features": 86464,
+  "n_fitted_features": 120924,
   "n_validation_candidates": 96,
   "provenance": "derived_from_probs",
   "random_seed": 30,
   "recomputable": true,
-  "run_id": "05_WORD-CHAR-TF-IDF_LIN-SVM_20261008T074307Z",
-  "selected_config_id": "config_091",
-  "selected_threshold": 0.56,
+  "run_id": "05_WORD-CHAR-TF-IDF_LIN-SVM_20261203T071547Z",
+  "selected_config_id": "config_094",
+  "selected_threshold": 0.49,
   "selection_rule": "highest validation accuracy at the screening threshold; ties on validation ROC-AUC, then configuration id",
-  "split_version": "split_v1_stratified_70_15_15_seed30",
+  "split_version": "split_v2_keep_v1_extend_70_15_15_seed30",
   "technique": "05_WORD-CHAR-TF-IDF_LIN-SVM",
   "test_set_used_for_selection": false,
   "threshold_metric": "accuracy",

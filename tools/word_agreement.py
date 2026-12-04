@@ -11,7 +11,7 @@ rq2_word_agreement_pairs.csv
     over those shared words, and the Jaccard overlap of the two top-K word
     sets, once ranked by positive mean attribution (words pushing toward
     EXTREMIST) and once by mean absolute attribution. Each run's
-    n_posts_explained is carried along: classical runs explain all 450 posts
+    n_posts_explained is carried along: classical runs explain all 765 posts
     of the split, transformer runs a 200-post sample, so vocabularies differ.
 
 rq2_shared_top_words.csv

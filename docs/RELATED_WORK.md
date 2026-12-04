@@ -117,8 +117,8 @@ Conventions:
   Speech Detection and the Problem of Offensive Language. *ICWSM 2017*.
   arXiv:1703.04009.
   *Relation:* separates hate from offensive language. It is the classic
-  example of the label ambiguity behind the twelve posts every technique gets
-  wrong (C3 item 2).
+  example of the label ambiguity behind the 21 test posts every technique
+  gets wrong (C3 item 2).
 * **Schmidt, A., Wiegand, M. (2017).** A Survey on Hate Speech Detection
   using Natural Language Processing. *SocialNLP Workshop (EACL 2017)*.
   DOI 10.18653/v1/W17-1101.
@@ -217,12 +217,12 @@ Conventions:
 * **McNemar, Q. (1947).** Note on the Sampling Error of the Difference
   Between Correlated Proportions or Percentages. *Psychometrika* 12(2).
   DOI 10.1007/BF02295996.
-  *Relation:* the paired test behind `mcnemar_pairs.py` and the "about 14
-  rows" floor at n = 450.
+  *Relation:* the paired test behind `mcnemar_pairs.py` and the "about 19
+  rows" floor at n = 765.
 * **Holm, S. (1979).** A Simple Sequentially Rejective Multiple Test
   Procedure. *Scandinavian Journal of Statistics* 6(2), 65-70. JSTOR 4615733.
-  *Relation:* the family-wise correction for RQ1 (7 of 28 pairs) and for the
-  32 WP7 rows.
+  *Relation:* the family-wise correction for RQ1 (11 of 36 pairs) and for the
+  36 WP7 rows.
 * **Dietterich, T. G. (1998).** Approximate Statistical Tests for Comparing
   Supervised Classification Learning Algorithms. *Neural Computation* 10(7).
   DOI 10.1162/089976698300017197.
@@ -308,7 +308,7 @@ Conventions:
   *Relation:* attributions can change under input shifts that do not change
   the model's function. It is a general caution on how reliable attribution
   rankings are. (RQ3's low test/validation top-50 overlap for the
-  transformers, 0.18 to 0.22, comes from different post samples, not from
+  transformers, 0.16 to 0.20, comes from different post samples, not from
   such shifts, so this paper does not explain it.)
 * **Jain, S., Wallace, B. C. (2019).** Attention is not Explanation.
   *NAACL 2019*. DOI 10.18653/v1/N19-1357.
@@ -417,8 +417,8 @@ Conventions:
   *Relation:* the founding paper for RQ4. It shows that toxicity classifiers
   over-flag benign text that names identity groups, and it introduces
   templated identity-term tests and data rebalancing. RQ4's per-technique
-  FPR ratio (point estimates 1.9 to 4.2; Fisher p < 0.05, unadjusted, for
-  only 3 of the 8 techniques: 04, 05 and 11) is the same measurement on
+  FPR ratio (point estimates 2.4 to 9.9; Fisher's exact test significant
+  after Holm correction for all nine techniques) is the same measurement on
   extremism labels.
 * **Park, J. H., Shin, J., Fung, P. (2018).** Reducing Gender Bias in
   Abusive Language Detection. *EMNLP 2018*. DOI 10.18653/v1/D18-1302.
@@ -454,8 +454,8 @@ Conventions:
   Language Online*. DOI 10.18653/v1/W19-3504.
   *Relation:* shows that the bias comes from the datasets, not one model. It
   fits RQ4's pattern that every technique, classical or transformer, has an
-  identity-term FPR ratio above 1 (point estimates; Fisher-significant,
-  unadjusted, for 3 of 8).
+  identity-term FPR ratio above 1 (significant after Holm correction for
+  all nine).
 * **Kennedy, B., Jin, X., Mostafazadeh Davani, A., Dehghani, M., Ren, X.
   (2020).** Contextualizing Hate Speech Classifiers with Post-hoc
   Explanation. *ACL 2020*. ACL Anthology 2020.acl-main.483.
@@ -693,7 +693,7 @@ that any model is better unless the gap clears that test. Identity-term
 false positives are also documented (Dixon et al. 2018; Borkan et al. 2019;
 Sap et al. 2019), and so are explanation-based diagnoses of them (Kennedy et
 al. 2020; Mathew et al. 2021). The contribution is the comparison and the
-framework that makes it repeatable (POSITIONING C1, C2). Eight techniques,
+framework that makes it repeatable (POSITIONING C1, C2). Nine techniques,
 from TF-IDF linear models to a pooled transformer ensemble, are explained by
 one attribution method (Lundberg and Lee 2017, Partition/Owen values), which
 is first checked for sign and rank agreement with known linear

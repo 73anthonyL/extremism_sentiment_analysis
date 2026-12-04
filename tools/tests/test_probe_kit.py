@@ -379,8 +379,9 @@ class TestProbeRole:
 
     def test_partial_split_is_refused(self, probe_ctx, probe_frames):
         probes, contrasts, ablation = build_probe_tables(probe_ctx, probe_frames)
-        probes.loc[probes["split"] == "test", "n_posts"] = 300
-        with pytest.raises(nk.ArtifactContractError, match="all 450 posts"):
+        test_rows = nk.EXPECTED_SPLIT_COUNTS["test"][0]
+        probes.loc[probes["split"] == "test", "n_posts"] = test_rows - 150
+        with pytest.raises(nk.ArtifactContractError, match=f"all {test_rows} posts"):
             pk.export_probe_tables(probe_ctx, probes, contrasts, ablation, {})
 
     def test_selectivity_of_the_control_against_itself_is_refused(self, probe_ctx, probe_frames):

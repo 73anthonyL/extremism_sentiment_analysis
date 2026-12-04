@@ -1,0 +1,52 @@
+{
+  "dataset_version": "extremism_dataset_clean_v2",
+  "derived_by": "tools/notebook_kit.py",
+  "device": "cuda",
+  "early_stopping": {
+    "best_epoch": 2,
+    "epochs_trained": 2,
+    "monitor": "validation accuracy at the screening threshold",
+    "patience_epochs": 1,
+    "screening_threshold": 0.5
+  },
+  "external_pretraining": "general-domain English text only; no Twitter or hate-speech pretraining (checkpoint as published)",
+  "feature_family": "contextual_transformer_sequence_representation",
+  "fit_seconds": 83.82460021972656,
+  "hyperparameters": {
+    "batch_size": 8,
+    "checkpoint": "roberta-base",
+    "class_weight": null,
+    "early_stopping_patience_epochs": 1,
+    "gradient_accumulation_steps": 2,
+    "inference_batch_size": 64,
+    "learning_rate": 3e-05,
+    "max_grad_norm": 1.0,
+    "max_length": 192,
+    "num_epochs": 2,
+    "use_amp_if_cuda": true,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01
+  },
+  "in_comparison": true,
+  "kit_version": "1.1.0",
+  "model_family": "fine_tuned_transformer_roberta",
+  "n_validation_candidates": 8,
+  "provenance": "derived_from_probs",
+  "random_seed": 30,
+  "recomputable": true,
+  "run_id": "12_ROBERTA-BASE_FINE-TUNE_20261203T075209Z",
+  "selected_config_id": "config_005",
+  "selected_threshold": 0.57,
+  "selection_rule": "highest validation accuracy at the screening threshold; ties on validation ROC-AUC, then configuration id",
+  "split_version": "split_v2_keep_v1_extend_70_15_15_seed30",
+  "technique": "12_ROBERTA-BASE_FINE-TUNE",
+  "test_set_used_for_selection": false,
+  "threshold_metric": "accuracy",
+  "threshold_selected_on_split": "validation",
+  "threshold_strategy": "grid_search_on_validation",
+  "validation_uses": [
+    "early_stopping",
+    "config_selection",
+    "threshold"
+  ]
+}

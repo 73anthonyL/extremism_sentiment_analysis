@@ -1,6 +1,7 @@
 """Behavioural and adversarial tests for tools/check_claims.py on synthetic artifacts."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -117,15 +118,18 @@ def test_changed_prose_number_is_refused(repo):
 
 
 def test_changed_prose_number_in_committed_draft_is_refused(tmp_path):
-    """Adversarial on the real files: 0.873 [C100] changed to 0.973 [C100] in a copy of the draft."""
+    """Adversarial on the real files: the number bound to [C100] is changed in a copy of the draft."""
     if not check_claims.DEFAULT_CLAIMS.is_file():
         pytest.skip("no committed CLAIMS.md")
     text = check_claims.DEFAULT_DRAFT.read_text()
-    assert "0.873 [C100]" in text
+    match = re.search(r"(\d)\.(\d+) \[C100\]", text)
+    assert match, "the committed draft no longer binds C100 to a decimal number"
+    written = f"{match.group(1)}.{match.group(2)}"
+    changed = f"{(int(match.group(1)) + 1) % 10}.{match.group(2)}"
     copy = tmp_path / "RESULTS_DRAFT.md"
-    copy.write_text(text.replace("0.873 [C100]", "0.973 [C100]"))
+    copy.write_text(text.replace(f"{written} [C100]", f"{changed} [C100]"))
     _, failures = run(check_claims.DEFAULT_CLAIMS, copy)
-    assert failures == ["C100 is written '0.973' in RESULTS_DRAFT.md, the claim says '0.873'"]
+    assert failures == [f"C100 is written '{changed}' in RESULTS_DRAFT.md, the claim says '{written}'"]
 
 
 def test_unbound_and_loose_ids_are_refused(repo):

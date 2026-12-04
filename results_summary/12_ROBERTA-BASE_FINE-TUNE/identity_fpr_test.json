@@ -1,0 +1,18 @@
+{
+  "fisher_odds_ratio": 5.285981308411215,
+  "fisher_p_value": 1.0628112667725618e-07,
+  "fpr_overall": 0.08586762075134168,
+  "fpr_ratio": 4.397037037037037,
+  "fpr_with_identity_terms": 0.2074074074074074,
+  "fpr_without_identity_terms": 0.04716981132075472,
+  "min_term_support": 5,
+  "n_identity_terms_in_lexicon": 96,
+  "n_negative": 559,
+  "n_negative_with_identity_terms": 135,
+  "n_positive_with_identity_terms": 122,
+  "recall_with_identity_terms": 0.860655737704918,
+  "recall_without_identity_terms": 0.6666666666666666,
+  "split": "test",
+  "technique": "12_ROBERTA-BASE_FINE-TUNE",
+  "threshold": 0.57
+}

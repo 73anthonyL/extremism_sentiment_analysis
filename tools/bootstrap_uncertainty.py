@@ -37,7 +37,7 @@ Method
                       posts as in the sensitivity row) against the RQ4 FPR
                       ratio over the comparison techniques. The shares are
                       resampled over explained posts as above; the FPR ratio
-                      is resampled over the 450 test rows of the committed
+                      is resampled over the 765 test rows of the committed
                       probability artifacts at each technique's locked
                       threshold, with identity matches found as
                       `identity_fpr.py` finds them. The two resamples are
@@ -52,7 +52,7 @@ Method
 
     Within a split, one draw over each distinct post set is shared by every
     technique that explained that set (the common posts are one draw for all
-    techniques; the 450-post classical runs share one draw), and one draw of
+    techniques; the 765-post classical runs share one draw), and one draw of
     the test rows is shared by every technique's FPR ratio. That pairing is
     what makes the paired differences meaningful.
 

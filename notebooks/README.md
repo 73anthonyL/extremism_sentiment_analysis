@@ -11,9 +11,11 @@ statically with `tools/check_notebook.py`.
 
 ## State of the notebooks
 
-Every notebook is **primed**: the code is rewritten on the template and
-ready to rerun, and the cell outputs are empty until each one is rerun on
-Kaggle. The outputs of the earlier runs are kept in git history (see
+Every notebook is on the template. Notebooks 00 to 07, 11, 12 and 14 carry
+the cell outputs of their dataset v2 runs on Kaggle (2026-12-03; see
+[The dataset v2 runs](#the-dataset-v2-runs)). Notebooks 08 to 10 are
+**primed**: the code is ready to rerun and the cell outputs are empty. The
+outputs of the runs before the template are kept in git history (see
 [Earlier outputs](#earlier-outputs)).
 
 ### Foundation
@@ -36,7 +38,7 @@ artifact, two whole-model attribution runs, and a result folder.
 | `05_WORD-CHAR-TF-IDF_LIN-SVM.ipynb` | Calibrated linear SVM over word plus character TF-IDF. | The hybrid between 02 and 04. |
 | `06_FASTTEXT-EMB_LOG-REG.ipynb` | Logistic regression over pooled FastText vectors. | Static-embedding control between lexical models and transformers. Exports a word-level projection of its coefficients as a second calibration point. |
 | `07_TWITTER-ROBERTA_FINE-TUNE.ipynb` | Fine-tuned Twitter-RoBERTa (hate-speech pretrained). | The single-transformer reference. |
-| `12_ROBERTA-BASE_FINE-TUNE.ipynb` | Fine-tuned `roberta-base`, with notebook 07's recipe unchanged except the base checkpoint. | The no-domain-pretraining control for 07 (RQ3). Primed, not yet run. |
+| `12_ROBERTA-BASE_FINE-TUNE.ipynb` | Fine-tuned `roberta-base`, with notebook 07's recipe unchanged except the base checkpoint. | The no-domain-pretraining control for 07 (RQ3). |
 | `11_MULTI-CHECKPOINT_LOGIT-POOL.ipynb` | Mean log-odds pool over heterogeneous fine-tuned checkpoints, three seeds each. | The ensemble. Its per-component attribution runs are how pretraining lineages are compared (RQ3). |
 
 ### Analysis of frozen models
@@ -56,7 +58,7 @@ family and keeps it out of the comparison tables.
 
 | Notebook | Technique | Role in the research questions |
 |---|---|---|
-| `14_ZERO-SHOT-LLM_SELF-EXPLAIN.ipynb` | Zero-shot open-weight instruction-tuned LLM (`Qwen/Qwen3-4B-Instruct-2507`, pinned revision; preregistered fallback `microsoft/Phi-4-mini-instruct`) run on the Kaggle GPU. P(EXTREMIST) from its two answer tokens' log-probabilities; nothing is trained. | WP10, preregistered in `docs/preregistrations/WP10_zero_shot_llm.md`. RQ1 in its own family; RQ2 to RQ4 through its artifacts; the model's self-named words compared with its own SHAP attributions (overlap and deletion), exported as `self_explanation_test.json` and a word-count table. No dataset text leaves the kernel. Primed, not yet run. |
+| `14_ZERO-SHOT-LLM_SELF-EXPLAIN.ipynb` | Zero-shot open-weight instruction-tuned LLM (`Qwen/Qwen3-4B-Instruct-2507`, pinned revision; preregistered fallback `microsoft/Phi-4-mini-instruct`) run on the Kaggle GPU. P(EXTREMIST) from its two answer tokens' log-probabilities; nothing is trained. | WP10, preregistered in `docs/preregistrations/WP10_zero_shot_llm.md`. RQ1 in its own family; RQ2 to RQ4 through its artifacts; the model's self-named words compared with its own SHAP attributions (overlap and deletion), exported as `self_explanation_test.json` and a word-count table. No dataset text leaves the kernel. Outside the comparison (`in_comparison: false`), with Holm families of its own. |
 
 ### Closed lines
 
@@ -122,7 +124,7 @@ python3 tools/check_notebook.py --print-template classical   # or transformer, e
 
 * `CONFIG["technique_name"]` is exactly the filename stem, numeric prefix
   included. `split_version` is the full frozen string
-  `split_v1_stratified_70_15_15_seed30`.
+  `split_v2_keep_v1_extend_70_15_15_seed30`.
 * **No cell prints, displays, plots, or raises with dataset text, row ids, or
   text hashes.** Outputs are committed so a reader can follow each notebook.
   Show counts, metrics, configurations, and word-level tables.
@@ -205,8 +207,23 @@ python3 tools/scan_text_leakage.py
 ```
 
 Run order: 00, then 01 (and its `validate_shap.py` check, which gates every
-cross-model attribution claim), then 02 to 07 and 11. Notebooks 08 to 10 are
-optional.
+cross-model attribution claim), then 02 to 07, 11 and 12, then 13 (which
+reads the weights 07 and 11 saved) and 14. Notebooks 08 to 10 are optional.
+
+### The dataset v2 runs
+
+The runs behind the committed outputs, for anyone repeating them:
+
+* Each notebook ran as a private Kaggle kernel with the repository's
+  `tools/`, `data/` and `splits/` attached as a private dataset, at the
+  commit recorded in each `run_manifest.json` (`source.git_commit`).
+* 00 to 06 ran on CPU, in the image
+  `gcr.io/kaggle-private-byod/python@sha256:57e612b484cf3df5026ee4dcc3cb176974b22b2bc0937fb1e16132a8be4cb13c`.
+  07 and 11 to 14 ran on one T4 GPU, in the image
+  `gcr.io/kaggle-private-byod/python@sha256:37c64f7dd9c54116ecd1bcc88817c5469b88387388fade02bfa8bf3fc647d461`.
+  Kaggle's default image moves; pin these to repeat a run.
+* Kaggle allows two GPU sessions at a time and a queued run can wait for
+  hours. Notebook 11 took about 2 GPU hours and 14 about 2.5.
 
 ## Earlier outputs
 

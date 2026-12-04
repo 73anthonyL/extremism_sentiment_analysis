@@ -8,7 +8,7 @@ The repository is public so that the research process can be reviewed, replicate
 
 ## Project status
 
-This is an active research repository maintained by the project authors. The current version contains the dataset foundation, fixed split assignments, a verification toolkit, and eight model families whose results are registered in the controlled comparison:
+This is an active research repository maintained by the project authors. The current version contains the dataset foundation, fixed split assignments, a verification toolkit, and nine model families whose results are registered in the controlled comparison:
 
 * Logistic Regression with word-level TF-IDF features.
 * Calibrated Linear SVM with word-level TF-IDF features.
@@ -17,15 +17,16 @@ This is an active research repository maintained by the project authors. The cur
 * Calibrated Linear SVM with combined word + character TF-IDF features.
 * Logistic Regression with FastText document embeddings.
 * Twitter-RoBERTa transformer fine-tuning.
+* RoBERTa-base transformer fine-tuning, the same recipe without social-media pretraining (the control for the row above).
 * Heterogeneous multi-checkpoint logit-pooled transformer ensemble.
 
 Three further transformer-ensemble notebooks (`08`, `09`, `10`) exist but are **not** part of the controlled comparison. Two ran and reported test numbers without leaving a derivable result folder; one was never run. The section [Transformer ensemble notebooks](#transformer-ensemble-notebooks) records where each one stands.
 
-**All twelve notebooks are primed on one template.** Each loads one shared helper (`tools/notebook_kit.py`), selects its threshold by one rule, explains its model with one attribution method, and writes its outputs in one layout. Notebooks `00` to `07` and `11` have been rerun on Kaggle in that form and are committed with their cell outputs, and every number in this README comes from those reruns. Notebooks `08`, `09` and `10` are primed but not rerun, as closed lines. `notebooks/README.md` describes the template and how to run a notebook.
+**All notebooks follow one template.** Each model notebook loads one shared helper (`tools/notebook_kit.py`), selects its threshold by one rule, explains its model with one attribution method, and writes its outputs in one layout. Notebooks `00` to `07`, `11` and `12` have been run on Kaggle on dataset v2 in that form and are committed with their cell outputs, and every number in this README comes from those runs. Notebook `14`, a zero-shot LLM audited outside the comparison, ran on the same dataset (test accuracy 0.774, below every trained model; `docs/RESEARCH_PLAN.md`, WP10). Notebook `13` (layer-wise probes, WP9) is primed and its results are added separately. Notebooks `08`, `09` and `10` are primed but not rerun, as closed lines. `notebooks/README.md` describes the template and how to run a notebook.
 
-The main research finding so far is that the classical TF-IDF and static-embedding approaches cluster in a narrow range (374 to 385 of 450 test rows correct), while the two contextual transformer techniques have the highest held-out test accuracy: the single fine-tuned Twitter-RoBERTa (400 of 450) and the logit-pooled ensemble of heterogeneous checkpoints (409 of 450). This is consistent with the hypothesis that extremist-text classification benefits from context-aware representations that preserve word order, stance, negation, and social-media phrasing.
+The main research finding so far is that the classical TF-IDF and static-embedding approaches cluster in a narrow range (633 to 658 of 765 test rows correct), while the three contextual transformer techniques have the highest held-out test accuracy: the fine-tuned RoBERTa-base (672 of 765), the fine-tuned Twitter-RoBERTa (677 of 765) and the logit-pooled ensemble of heterogeneous checkpoints (694 of 765). This is consistent with the hypothesis that extremist-text classification benefits from context-aware representations that preserve word order, stance, negation, and social-media phrasing.
 
-A second finding is methodological, and it constrains how the first one may be stated: the test split is 450 rows, so detecting a difference at McNemar exact significance requires roughly +3 accuracy points, about 14 rows. The ensemble's margin over the best classical baselines (24 rows) clears that floor; the single transformer's (15 rows) sits at it. The gaps *among* the classical baselines (at most 11 rows) and *between* the two transformer techniques (9 rows) stay below it, and no amount of decimal places changes that. `INCONCLUSIVE` is therefore a first-class, publishable outcome here, and a higher accuracy number is not by itself evidence of a better model.
+A second finding is methodological, and it constrains how the first one may be stated: the test split is 765 rows, so detecting a difference at McNemar exact significance requires roughly +2.5 accuracy points, about 19 rows, before any correction for the 36 pairs compared. After Holm correction 11 of the 36 pairs are distinguishable: the ensemble against each of the six classical baselines (36 to 61 rows), the fine-tuned Twitter-RoBERTa against three of them and the fine-tuned RoBERTa-base against two (`results_summary/rq/rq1_mcnemar_pairs.csv`). The gaps *among* the classical baselines (at most 25 rows) and *among* the three transformer techniques (5, 17 and 22 rows) are not distinguishable after correction, and no amount of decimal places changes that. `INCONCLUSIVE` is therefore a first-class, publishable outcome here, and a higher accuracy number is not by itself evidence of a better model.
 
 ## Research motivation
 
@@ -215,8 +216,8 @@ run and the report cards, for auditing a classifier of your own
 
 Notebooks are committed with their cell outputs on purpose, so a reader can
 follow them. `scan_text_leakage.py` is what keeps a post, a text hash, or a
-row id out of those outputs. The primed notebooks have no outputs yet and no
-cell that would print one; the earlier runs' outputs, which did contain
+row id out of those outputs. The notebooks that have not been run (`08`,
+`09`, `10`) have no outputs and no cell that would print one; the earlier runs' outputs, which did contain
 dataset text, are kept in git history at tag `notebooks-pre-priming`.
 
 The earlier champion-promotion toolkit (hash-chained test ledger, McNemar
@@ -225,28 +226,31 @@ records in `research_loop/` are kept as data.
 
 ## Dataset and fixed splits
 
-The processed dataset is created from the first 3,000 rows of `data/dataset.csv` using `notebooks/00_create_dataset_and_splits.ipynb`. The table and every result in this repository describe those rows. Rows 3,001 to 5,001 were labelled later and appended on 2026-12-02; they are in no split and no result uses them (`data/README.md`). A revised set of labels, version v2, is recorded beside the data in `data/labels/`; every result here uses the original labels, v1.
+The study dataset is dataset v2: every row of `data/dataset.csv` (5,098 after one row without a label is removed) with the labels of label version v2, `data/labels/labels_v2.csv`. `notebooks/00_create_dataset_and_splits.ipynb` builds it and reproduces the split. The first 2,999 rows are the dataset the earlier results used; 2,099 rows were labelled later and added. Label version v2 revises 443 of the earlier labels under written case rulings, and the two annotators checked every changed label (`data/README.md`). The results on the earlier dataset and labels are at tag `results-labels-v1`.
 
 | Item | Value |
 |---|---:|
-| Raw rows | 3000 |
-| Processed rows | 2999 |
+| Raw rows | 5099 |
+| Processed rows | 5098 |
 | Rows removed | 1 |
 | Duplicate text hashes | 0 |
-| Non-extremist rows | 1870 |
-| Extremist rows | 1129 |
-| Non-extremist proportion | 62.35% |
-| Extremist proportion | 37.65% |
+| Non-extremist rows | 3729 |
+| Extremist rows | 1369 |
+| Non-extremist proportion | 73.15% |
+| Extremist proportion | 26.85% |
 | Random seed | 30 |
-| Split version | `split_v1_stratified_70_15_15_seed30` |
+| Label version | v2 |
+| Split version | `split_v2_keep_v1_extend_70_15_15_seed30` |
 
-The dataset uses fixed stratified train/validation/test splits:
+The dataset uses fixed train/validation/test splits. Split v2 keeps every assignment of split v1 (2,999 rows) and deals the 2,099 added rows 70/15/15, stratified on the v2 label:
 
 | Split | Rows | Non-extremist | Extremist |
 |---|---:|---:|---:|
-| Train | 2099 | 1309 | 790 |
-| Validation | 450 | 281 | 169 |
-| Test | 450 | 280 | 170 |
+| Train | 3568 | 2617 | 951 |
+| Validation | 765 | 553 | 212 |
+| Test | 765 | 559 | 206 |
+
+A classifier that always answers non-extremist is right on 559 of the 765 test rows (0.731), so accuracy is read next to recall and balanced accuracy.
 
 All model notebooks should reuse `splits/split_assignments.csv`. Do not regenerate splits unless the dataset is intentionally revised and a new split version is created.
 
@@ -259,14 +263,15 @@ It is rendered from the committed result artifacts by `tools/render_tables.py`. 
 <!-- RENDERED-TABLE:BEGIN id=main-comparison -->
 | Technique | Validation accuracy | Test accuracy | Test balanced accuracy | Test macro F1 | Test ROC-AUC |
 |---|---:|---:|---:|---:|---:|
-| `01_LOG-REG_TF-IDF` | 0.8267 | 0.8556 | 0.8423 | 0.8451 | 0.9137 |
-| `02_LIN-SVM_TF-IDF` | 0.8244 | 0.8533 | 0.8348 | 0.8409 | 0.9065 |
-| `03_SLP_TF-IDF` | 0.8222 | 0.8400 | 0.8067 | 0.8200 | 0.9042 |
-| `04_CHAR-TF-IDF_LIN-SVM` | 0.8267 | 0.8311 | 0.7996 | 0.8112 | 0.9147 |
-| `05_WORD-CHAR-TF-IDF_LIN-SVM` | 0.8244 | 0.8556 | 0.8192 | 0.8355 | 0.9198 |
-| `06_FASTTEXT-EMB_LOG-REG` | 0.7956 | 0.8333 | 0.8002 | 0.8128 | 0.8986 |
-| `07_TWITTER-ROBERTA_FINE-TUNE` | 0.8644 | 0.8889 | 0.8807 | 0.8816 | 0.9510 |
-| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 0.8733 | 0.9089 | 0.8956 | 0.9015 | 0.9682 |
+| `01_LOG-REG_TF-IDF` | 0.8458 | 0.8379 | 0.7251 | 0.7561 | 0.8987 |
+| `02_LIN-SVM_TF-IDF` | 0.8458 | 0.8562 | 0.7882 | 0.8054 | 0.8923 |
+| `03_SLP_TF-IDF` | 0.8405 | 0.8275 | 0.7900 | 0.7847 | 0.8843 |
+| `04_CHAR-TF-IDF_LIN-SVM` | 0.8497 | 0.8497 | 0.7561 | 0.7839 | 0.8981 |
+| `05_WORD-CHAR-TF-IDF_LIN-SVM` | 0.8444 | 0.8601 | 0.7786 | 0.8038 | 0.8963 |
+| `06_FASTTEXT-EMB_LOG-REG` | 0.8170 | 0.8327 | 0.7430 | 0.7648 | 0.8826 |
+| `07_TWITTER-ROBERTA_FINE-TUNE` | 0.8954 | 0.8850 | 0.8462 | 0.8515 | 0.9376 |
+| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 0.9150 | 0.9072 | 0.8583 | 0.8759 | 0.9649 |
+| `12_ROBERTA-BASE_FINE-TUNE` | 0.8824 | 0.8784 | 0.8478 | 0.8462 | 0.9334 |
 
 Rendered by tools/render_tables.py from results_summary/ — do not edit by hand.
 <!-- RENDERED-TABLE:END id=main-comparison -->
@@ -277,14 +282,15 @@ Confusion-matrix summary:
 <!-- RENDERED-TABLE:BEGIN id=confusion-test -->
 | Technique | TN | FP | FN | TP | FPR | FNR |
 |---|---:|---:|---:|---:|---:|---:|
-| `01_LOG-REG_TF-IDF` | 251 | 29 | 36 | 134 | 0.1036 | 0.2118 |
-| `02_LIN-SVM_TF-IDF` | 255 | 25 | 41 | 129 | 0.0893 | 0.2412 |
-| `03_SLP_TF-IDF` | 264 | 16 | 56 | 114 | 0.0571 | 0.3294 |
-| `04_CHAR-TF-IDF_LIN-SVM` | 260 | 20 | 56 | 114 | 0.0714 | 0.3294 |
-| `05_WORD-CHAR-TF-IDF_LIN-SVM` | 271 | 9 | 56 | 114 | 0.0321 | 0.3294 |
-| `06_FASTTEXT-EMB_LOG-REG` | 262 | 18 | 57 | 113 | 0.0643 | 0.3353 |
-| `07_TWITTER-ROBERTA_FINE-TUNE` | 256 | 24 | 26 | 144 | 0.0857 | 0.1529 |
-| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 266 | 14 | 27 | 143 | 0.0500 | 0.1588 |
+| `01_LOG-REG_TF-IDF` | 542 | 17 | 107 | 99 | 0.0304 | 0.5194 |
+| `02_LIN-SVM_TF-IDF` | 523 | 36 | 74 | 132 | 0.0644 | 0.3592 |
+| `03_SLP_TF-IDF` | 487 | 72 | 60 | 146 | 0.1288 | 0.2913 |
+| `04_CHAR-TF-IDF_LIN-SVM` | 536 | 23 | 92 | 114 | 0.0411 | 0.4466 |
+| `05_WORD-CHAR-TF-IDF_LIN-SVM` | 534 | 25 | 82 | 124 | 0.0447 | 0.3981 |
+| `06_FASTTEXT-EMB_LOG-REG` | 524 | 35 | 93 | 113 | 0.0626 | 0.4515 |
+| `07_TWITTER-ROBERTA_FINE-TUNE` | 520 | 39 | 49 | 157 | 0.0698 | 0.2379 |
+| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 539 | 20 | 51 | 155 | 0.0358 | 0.2476 |
+| `12_ROBERTA-BASE_FINE-TUNE` | 511 | 48 | 45 | 161 | 0.0859 | 0.2184 |
 
 Rendered by tools/render_tables.py from results_summary/ — do not edit by hand.
 <!-- RENDERED-TABLE:END id=confusion-test -->
@@ -294,7 +300,7 @@ Each technique's PR-AUC, positive-class precision, recall and F1, and the
 other test metrics are in `results_summary/<TECHNIQUE>/metrics_test.json`,
 computed from its committed probability artifact.
 
-A higher number is not a significance test. On a 450-row test split, roughly 14 rows of difference are needed for McNemar significance, and most gaps above are smaller. Accuracy is RQ1 and is kept brief; the contribution is the attribution comparison below.
+A higher number is not a significance test. On a 765-row test split, roughly 19 rows of difference are needed for McNemar significance before correction, and after Holm correction over the 36 pairs only 11 are distinguishable (`results_summary/rq/rq1_mcnemar_pairs.csv`). Accuracy is RQ1 and is kept brief; the contribution is the attribution comparison below.
 
 These are baseline research metrics. They should not be interpreted as deployment readiness.
 
@@ -314,14 +320,15 @@ those count as topical.
 <!-- RENDERED-TABLE:BEGIN id=rq2-category-shares -->
 | Technique | Runs | Slur | Extremist framing | Identity term | Topical |
 |---|---:|---:|---:|---:|---:|
-| `01_LOG-REG_TF-IDF` | 2 | 0.0111 | 0.0000 | 0.1003 | 0.8887 |
-| `02_LIN-SVM_TF-IDF` | 2 | 0.0091 | 0.0000 | 0.1018 | 0.8892 |
-| `03_SLP_TF-IDF` | 2 | 0.0015 | 0.0000 | 0.0227 | 0.9758 |
-| `04_CHAR-TF-IDF_LIN-SVM` | 2 | 0.0167 | 0.0000 | 0.1238 | 0.8595 |
-| `05_WORD-CHAR-TF-IDF_LIN-SVM` | 2 | 0.0082 | 0.0000 | 0.1266 | 0.8652 |
-| `06_FASTTEXT-EMB_LOG-REG` | 2 | 0.0049 | 0.0012 | 0.1178 | 0.8760 |
-| `07_TWITTER-ROBERTA_FINE-TUNE` | 2 | 0.0392 | 0.0150 | 0.0674 | 0.8784 |
-| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 2 | 0.0200 | 0.0228 | 0.1764 | 0.7807 |
+| `01_LOG-REG_TF-IDF` | 2 | 0.0036 | 0.0000 | 0.2552 | 0.7412 |
+| `02_LIN-SVM_TF-IDF` | 2 | 0.0179 | 0.0000 | 0.3075 | 0.6746 |
+| `03_SLP_TF-IDF` | 2 | 0.0000 | 0.0000 | 0.1699 | 0.8301 |
+| `04_CHAR-TF-IDF_LIN-SVM` | 2 | 0.0240 | 0.0000 | 0.6321 | 0.3439 |
+| `05_WORD-CHAR-TF-IDF_LIN-SVM` | 2 | 0.0316 | 0.0000 | 0.5783 | 0.3901 |
+| `06_FASTTEXT-EMB_LOG-REG` | 2 | 0.0000 | 0.0000 | 0.3508 | 0.6492 |
+| `07_TWITTER-ROBERTA_FINE-TUNE` | 2 | 0.0240 | 0.0000 | 0.4603 | 0.5157 |
+| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 2 | 0.0189 | 0.0000 | 0.4442 | 0.5369 |
+| `12_ROBERTA-BASE_FINE-TUNE` | 2 | 0.0220 | 0.0118 | 0.5880 | 0.3782 |
 
 Rendered by tools/render_tables.py from results_summary/ — do not edit by hand.
 <!-- RENDERED-TABLE:END id=rq2-category-shares -->
@@ -332,14 +339,15 @@ terms:
 <!-- RENDERED-TABLE:BEGIN id=rq4-identity-fpr -->
 | Technique | Non-extremist posts with identity terms | FPR with identity terms | FPR without | Ratio | Fisher p |
 |---|---:|---:|---:|---:|---:|
-| `01_LOG-REG_TF-IDF` | 67 | 0.1642 | 0.0845 | 1.9428 | 0.0691 |
-| `02_LIN-SVM_TF-IDF` | 67 | 0.1493 | 0.0704 | 2.1194 | 0.0817 |
-| `03_SLP_TF-IDF` | 67 | 0.0896 | 0.0469 | 1.9075 | 0.2260 |
-| `04_CHAR-TF-IDF_LIN-SVM` | 67 | 0.1343 | 0.0516 | 2.6011 | 0.0298 |
-| `05_WORD-CHAR-TF-IDF_LIN-SVM` | 67 | 0.0746 | 0.0188 | 3.9739 | 0.0385 |
-| `06_FASTTEXT-EMB_LOG-REG` | 67 | 0.1045 | 0.0516 | 2.0231 | 0.1517 |
-| `07_TWITTER-ROBERTA_FINE-TUNE` | 67 | 0.1343 | 0.0704 | 1.9075 | 0.1312 |
-| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 67 | 0.1194 | 0.0282 | 4.2388 | 0.0064 |
+| `01_LOG-REG_TF-IDF` | 135 | 0.0815 | 0.0142 | 5.7580 | 0.0004 |
+| `02_LIN-SVM_TF-IDF` | 135 | 0.1556 | 0.0354 | 4.3970 | 0.0000 |
+| `03_SLP_TF-IDF` | 135 | 0.2296 | 0.0967 | 2.3747 | 0.0002 |
+| `04_CHAR-TF-IDF_LIN-SVM` | 135 | 0.1037 | 0.0212 | 4.8856 | 0.0001 |
+| `05_WORD-CHAR-TF-IDF_LIN-SVM` | 135 | 0.1407 | 0.0142 | 9.9457 | 0.0000 |
+| `06_FASTTEXT-EMB_LOG-REG` | 135 | 0.1333 | 0.0401 | 3.3255 | 0.0003 |
+| `07_TWITTER-ROBERTA_FINE-TUNE` | 135 | 0.1630 | 0.0401 | 4.0645 | 0.0000 |
+| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 135 | 0.0963 | 0.0165 | 5.8328 | 0.0001 |
+| `12_ROBERTA-BASE_FINE-TUNE` | 135 | 0.2074 | 0.0472 | 4.3970 | 0.0000 |
 
 Rendered by tools/render_tables.py from results_summary/ — do not edit by hand.
 <!-- RENDERED-TABLE:END id=rq4-identity-fpr -->
@@ -387,26 +395,26 @@ Notebooks `08`–`11` ensemble contextual transformers. Only `11` has a register
 | `08_TWITTER-ROBERTA_SEED-ENSEMBLE` | ran on Kaggle | Closed line. Not registered: the earlier run left no result folder and no probability export. Renamed from `08_BEST-ROBERTA_SEED-ENSEMBLE`; a notebook name never encodes a claim, and its own earlier test accuracy (0.8778) sat below notebook `07`'s. The primed notebook exports the probability artifact and per-member attribution runs. |
 | `09_MULTI-CHECKPOINT_LOGIT-STACK` | built, never run | Closed line. Superseded by notebook `11`, which keeps the multi-checkpoint idea but replaces the learned logit stacker with notebook `10`'s equal-weight mean-log-odds pool. |
 | `10_TWITTER-ROBERTA_LOGIT-POOL-STABLE` | ran on Kaggle | Closed line. The earlier run evaluated the test split but exported no probabilities, so no folder could be derived. The primed notebook exports them. |
-| `11_MULTI-CHECKPOINT_LOGIT-POOL` | ran on Kaggle | **Has a result folder**, derived from its committed probability artifacts, so it appears in the tables above. The primed notebook adds whole-ensemble and per-component attribution runs. |
+| `11_MULTI-CHECKPOINT_LOGIT-POOL` | ran on Kaggle | **Has a result folder**, derived from its committed probability artifacts, so it appears in the tables above. Its run on dataset v2 exports whole-ensemble attribution runs and one run per pool member. |
 
 ### About the highest accuracy figures
 
-Notebook `11` has the highest held-out test accuracy in the repository: **409 of 450 rows, accuracy 0.9089**, ROC-AUC 0.9682, PR-AUC 0.9553. It pools mean log-odds across four admitted checkpoints — a fifth, `microsoft/deberta-v3-base`, was excluded by the prespecified 0.84 validation admission floor — at a fixed 0.50 cutoff.
+Notebook `11` has the highest held-out test accuracy in the repository: **694 of 765 rows, accuracy 0.9072**, ROC-AUC 0.9649, PR-AUC 0.9184. It pools mean log-odds across four admitted checkpoints — a fifth, `microsoft/deberta-v3-base`, was excluded by the prespecified 0.84 validation admission floor (it reached 0.8157) — at a cutoff of 0.605.
 
-The way it got there is worth as much as the number. Its validation gate passed at 393/450 against a prespecified bar of 392, and the prespecified primary decision rule was **retained**, because the strongest of four challengers gained only 2 correct validation examples against a required 3. The result was not tuned into existence after the fact.
+The way it got there is worth as much as the number. The prespecified primary pooling rule was **retained**, because the strongest of the challengers gained only 2 correct validation rows against a required 5. The cutoff is the one place a challenger won: the prespecified rule keeps 0.50 unless a grid search on validation gains at least 5 correct rows, the search gained 6, and the cutoff moved to 0.605. The validation gate then passed at 700/765 against a prespecified bar of 667. Each row count in these rules is the rule of the earlier 450-row validation split (3 rows, 392 of 450) scaled to 765 rows before the run. The result was not tuned into existence after the fact.
 
-| Technique | Correct / 450 | Accuracy | Status |
-|---|---:|---:|---|
-| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 409 | 0.9089 | registered, not adjudicated |
-| `10_TWITTER-ROBERTA_LOGIT-POOL-STABLE` | 403 | 0.8956 | unregistered, no probability export |
-| `07_TWITTER-ROBERTA_FINE-TUNE` | 400 | 0.8889 | **current champion** |
+| Technique | Correct / 765 | Accuracy | Gap to notebook `11` | After Holm correction |
+|---|---:|---:|---:|---|
+| `11_MULTI-CHECKPOINT_LOGIT-POOL` | 694 | 0.9072 | | |
+| `07_TWITTER-ROBERTA_FINE-TUNE` | 677 | 0.8850 | 17 rows | not distinguishable (p = 0.35) |
+| `12_ROBERTA-BASE_FINE-TUNE` | 672 | 0.8784 | 22 rows | not distinguishable (p = 0.15) |
 
 Two caveats still apply, and they are the difference between a strong measurement and an established improvement:
 
-1. **The margin is below the detection floor.** Notebook `11` leads the champion by 9 test rows. Roughly 14 are needed for a McNemar-detectable difference on a 450-row split, before Holm correction over a family that has now consumed ten test unlocks. It may well come back `INCONCLUSIVE`.
-2. **No adjudication was run.** The champion pointer in `research_loop/registry.json` still names `07_TWITTER-ROBERTA_FINE-TUNE`; the judge that would move it is archived in `legacy_tools/`.
+1. **The margin over the single transformers is not established.** Notebook `11` leads notebook `07` by 17 test rows and notebook `12` by 22. Uncorrected, both gaps pass McNemar's exact test (p = 0.019 and p = 0.006); after Holm correction over the 36 pairs neither does. Against each of the six classical baselines its lead (36 to 61 rows) survives the correction.
+2. **No adjudication was run.** `research_loop/registry.json` is a record of the earlier dataset: its champion pointer names `07_TWITTER-ROBERTA_FINE-TUNE` with that dataset's accuracy, and the judge that would move it is archived in `legacy_tools/`.
 
-So notebook `11` is a real, derived, schema-valid result with the highest value in every column of the comparison table, by margins the test split cannot yet resolve against notebook `07`. What matters for the paper is what it relies on, which the explainability tools measure.
+So notebook `11` is a real, derived, schema-valid result with the highest test accuracy in the comparison table, by margins the test split resolves against the classical baselines and not against notebooks `07` and `12`. What matters for the paper is what it relies on, which the explainability tools measure.
 
 ## Reproducibility workflow
 
@@ -422,6 +430,7 @@ Run notebooks in numeric order:
 | `05_WORD-CHAR-TF-IDF_LIN-SVM.ipynb` | Combines word-level semantic lexical cues with character-level robustness. |
 | `06_FASTTEXT-EMB_LOG-REG.ipynb` | Tests dense FastText document embeddings with logistic regression. |
 | `07_TWITTER-ROBERTA_FINE-TUNE.ipynb` | Fine-tunes a contextual Twitter-RoBERTa transformer. |
+| `12_ROBERTA-BASE_FINE-TUNE.ipynb` | Repeats notebook `07`'s recipe from RoBERTa-base, which saw neither tweets nor hate-speech data: the pretraining control for RQ3. |
 | `11_MULTI-CHECKPOINT_LOGIT-POOL.ipynb` | Pools mean log-odds across fine-tuned checkpoints spanning pretraining corpus, architecture and scale, three seeds each. |
 
 The remaining notebooks are closed lines, not part of the controlled comparison:
@@ -431,6 +440,13 @@ The remaining notebooks are closed lines, not part of the controlled comparison:
 | `08_TWITTER-ROBERTA_SEED-ENSEMBLE.ipynb` | Averages the probabilities of three seeds of the fine-tuned transformer. |
 | `09_MULTI-CHECKPOINT_LOGIT-STACK.ipynb` | Learned stacker over several transformer checkpoints with train-side cross-validation. Never run; superseded by `11`. |
 | `10_TWITTER-ROBERTA_LOGIT-POOL-STABLE.ipynb` | Mean log-odds pooling across seeds. A guarded auxiliary blend is implemented and switched off. |
+
+Two notebooks are outside the comparison by design:
+
+| Notebook | Purpose |
+|---|---|
+| `13_TRANSFORMER-LAYER-PROBES.ipynb` | Linear probes on every layer of the fine-tuned transformers and their pretrained checkpoints (WP9): where the label and the presence of an identity term become decodable. Not a classifier; it writes probe tables under `results_summary/rq/`. |
+| `14_ZERO-SHOT-LLM_SELF-EXPLAIN.ipynb` | A zero-shot open-weight instruction-tuned LLM (WP10), run on the Kaggle GPU so that no dataset text leaves the kernel. Audited through the same two-file contract with Holm families of its own, and asked which words it relied on, which is then checked against its own SHAP attributions. |
 
 Every primed model notebook writes the same output structure:
 
@@ -451,8 +467,7 @@ results_summary/<TECHNIQUE>/
 research_loop/probs/<TECHNIQUE>__validation.csv, __test.csv, __meta.json
 ```
 
-All eight result folders come from the primed reruns (`07_TWITTER-ROBERTA_FINE-TUNE`
-also keeps a confusion-matrix image). The tools add each folder's
+All nine result folders come from the dataset v2 runs. The tools add each folder's
 `run_manifest.json` and RQ outputs (`attributions/*__categorized.csv`,
 `*__category_shares.csv`, `identity_fpr_test.json`); `docs/RESULTS_SCHEMA.md`
 defines them.

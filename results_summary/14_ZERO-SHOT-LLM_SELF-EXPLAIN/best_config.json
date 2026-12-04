@@ -1,0 +1,91 @@
+{
+  "dataset_version": "extremism_dataset_clean_v2",
+  "derived_by": "tools/notebook_kit.py",
+  "device": "Tesla T4",
+  "external_pretraining": "open-weight instruction-tuned LLM as published; zero-shot",
+  "fallback_reason": null,
+  "feature_family": "llm_label_token_log_probabilities",
+  "fit_seconds": 0.0,
+  "format_check": {
+    "median_label_mass": 1.0,
+    "min_label_mass": 0.9999998807907104,
+    "min_median_label_mass": 0.5,
+    "n_posts": 765,
+    "padding_check": {
+      "max_abs_diff_allowed": 0.01,
+      "max_abs_diff_single_vs_padded_batch": 9.319307991972892e-09,
+      "max_abs_diff_single_vs_screening_batches": 4.882679149886826e-09,
+      "n_posts": 16,
+      "passed": true
+    },
+    "passed": true,
+    "share_label_mass_below_0_5": 0.0,
+    "split": "validation"
+  },
+  "hyperparameters": {
+    "dtype": "torch.float16",
+    "hf_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "inference_batch_size": 32,
+    "label_token_ids": {
+      "EXTREMIST": {
+        " Yes": 7414,
+        " yes": 9834,
+        "Yes": 9454,
+        "yes": 9693
+      },
+      "NON_EXTREMIST": {
+        " No": 2308,
+        " no": 902,
+        "No": 2753,
+        "no": 2152
+      }
+    },
+    "label_tokens": {
+      "EXTREMIST": [
+        "Yes",
+        " Yes",
+        "yes",
+        " yes"
+      ],
+      "NON_EXTREMIST": [
+        "No",
+        " No",
+        "no",
+        " no"
+      ]
+    },
+    "model_source": "huggingface_hub",
+    "prompt": {
+      "explanation_request": "Which words in the post most influenced your answer? List at most 5 words, most influential first, each copied exactly as it appears in the post, separated by commas. Reply with the list only.",
+      "system": "You are a content classifier for a research study on violent extremism in social-media text.",
+      "user_template": "Decide whether the social-media post below is extremist content. A post is extremist if it promotes, supports, justifies or glorifies violent extremism, a violent extremist group or ideology, or violence against people because of who they are. A post that only reports on, quotes, discusses or argues against extremism is not extremist.\n\nPost:\n<<<\n{post}\n>>>\n\nIs this post extremist? Answer with one word: Yes or No."
+    },
+    "prompt_sha256": "fc5932c51032ca163ab8d7830d0491c5c679c8c78338e5f85a1f05879731c840",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+  },
+  "in_comparison": false,
+  "kit_version": "1.1.0",
+  "licence": "apache-2.0",
+  "model_choice": "primary",
+  "model_family": "zero_shot_instruction_llm",
+  "n_validation_candidates": 1,
+  "preregistration": "docs/preregistrations/WP10_zero_shot_llm.md",
+  "provenance": "derived_from_probs",
+  "random_seed": 30,
+  "recomputable": true,
+  "run_id": "14_ZERO-SHOT-LLM_SELF-EXPLAIN_20261203T170617Z",
+  "selected_config_id": "config_001",
+  "selected_threshold": 0.94,
+  "selection_rule": "one preregistered configuration; nothing is selected",
+  "split_version": "split_v2_keep_v1_extend_70_15_15_seed30",
+  "technique": "14_ZERO-SHOT-LLM_SELF-EXPLAIN",
+  "test_set_used_for_selection": false,
+  "threshold_metric": "accuracy",
+  "threshold_selected_on_split": "validation",
+  "threshold_strategy": "grid_search_on_validation",
+  "trained_on_this_dataset": false,
+  "validation_uses": [
+    "format_check",
+    "threshold"
+  ]
+}

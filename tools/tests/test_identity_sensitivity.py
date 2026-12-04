@@ -27,6 +27,7 @@ from identity_sensitivity import (
     match_classes,
     write_cf_table,
 )
+from conftest import TEST_NEGATIVES, TEST_POSITIVES
 from lexicons import load_lexicons
 
 ROW_ID_RE = re.compile(r"\bex_\d{6}\b")
@@ -42,13 +43,20 @@ TEXT_PROB = {GROUP_TEXT: 0.7, COLOUR_TEXT: 0.6, MIXED_TEXT: 0.65, PLAIN_TEXT: 0.
              HOSTILE_TEXT: 0.9, HOSTILE_COLOUR: 0.85, "a hostile rant": 0.8}
 
 
-def _dataset(n_neg=280, n_pos=170):
+def _dataset(n_neg=TEST_NEGATIVES, n_pos=TEST_POSITIVES):
     """Synthetic posts with the frozen test shape; no dataset text."""
     neg_cycle = [GROUP_TEXT, COLOUR_TEXT, MIXED_TEXT, PLAIN_TEXT]
     pos_cycle = [HOSTILE_TEXT, HOSTILE_COLOUR, "a hostile rant", "a hostile rant"]
     rows = [(f"ex_{i:06d}", neg_cycle[i % 4], 0) for i in range(n_neg)]
     rows += [(f"ex_{n_neg + j:06d}", pos_cycle[j % 4], 1) for j in range(n_pos)]
     return pd.DataFrame(rows, columns=["row_id", "text", "label"])
+
+
+def _n(processed, *texts):
+    """How many synthetic posts carry one of `texts`: what a count should be, from the fixture alone."""
+    count = int(processed["text"].isin(texts).sum())
+    assert count > 0, texts
+    return count
 
 
 def _probs(make_probs, processed):
@@ -99,15 +107,20 @@ class TestFPR:
         full, _ = fpr_analyze("11_T", "test", 0.5, processed=processed, probs=probs, terms=TERMS)
         assert rows["full_lexicon"]["fpr_with_identity_terms"] == full["fpr_with_identity_terms"]
         assert rows["full_lexicon"]["fisher_p_value"] == full["fisher_p_value"]
-        assert rows["full_lexicon"]["n_negative_with_identity_terms"] == 210
+        n_unambiguous = _n(processed, GROUP_TEXT, MIXED_TEXT)
+        n_colour, n_plain = _n(processed, COLOUR_TEXT), _n(processed, PLAIN_TEXT)
+        assert rows["full_lexicon"]["n_negative_with_identity_terms"] == n_unambiguous + n_colour
         excl = rows["exclude_ambiguous_only"]
-        assert excl["n_negative_excluded"] == 70 and excl["n_negative"] == 210
-        assert excl["n_negative_with_identity_terms"] == 140
-        assert excl["n_positive_excluded"] == 43 and excl["n_positive_with_identity_terms"] == 43
+        assert excl["n_negative_excluded"] == n_colour and excl["n_negative"] == TEST_NEGATIVES - n_colour
+        assert excl["n_negative_with_identity_terms"] == n_unambiguous
+        assert excl["n_positive_excluded"] == _n(processed, HOSTILE_COLOUR)
+        assert excl["n_positive_with_identity_terms"] == _n(processed, HOSTILE_TEXT)
         reduced = rows["reduced_lexicon"]
-        assert reduced["n_negative"] == 280 and reduced["n_negative_with_identity_terms"] == 140
-        # The colour posts (all flagged) move into the "without" group.
-        assert reduced["fpr_without_identity_terms"] == pytest.approx(0.5)
+        assert reduced["n_negative"] == TEST_NEGATIVES
+        assert reduced["n_negative_with_identity_terms"] == n_unambiguous
+        # The colour posts (all flagged) move into the "without" group, next to the plain ones (none flagged).
+        assert reduced["fpr_without_identity_terms"] == pytest.approx(n_colour / (n_colour + n_plain))
+        assert 0.0 < reduced["fpr_without_identity_terms"] < 1.0
 
 
 class TestCounterfactual:
@@ -118,8 +131,12 @@ class TestCounterfactual:
 
     def test_restricted_population_and_operations(self, make_probs):
         population, pattern, unamb, full_counts = self._setup(make_probs)
-        assert full_counts == {"non_extremist": 210, "extremist": 86}
-        assert len(population) == 140 + 43
+        processed = _dataset()
+        n_unambiguous = _n(processed, GROUP_TEXT, MIXED_TEXT)
+        n_negative_matched = n_unambiguous + _n(processed, COLOUR_TEXT)
+        assert full_counts == {"non_extremist": n_negative_matched,
+                               "extremist": _n(processed, HOSTILE_TEXT, HOSTILE_COLOUR)}
+        assert len(population) == n_unambiguous + _n(processed, HOSTILE_TEXT)
         assert COLOUR_TEXT not in set(population["text"]) and HOSTILE_COLOUR not in set(population["text"])
         # remove_unambiguous keeps the ambiguous words; remove deletes every match.
         assert unamb.sub("", MIXED_TEXT).split() == ["a", "white", "man", "wrote", "a", "benign", "note"]
@@ -127,8 +144,8 @@ class TestCounterfactual:
                                           unamb, 0.5, full_counts)
         by = {(r["population"], r["operation"]): r for r in rows}
         neg = by[("non_extremist", "remove")]
-        assert neg["n_posts"] == 140 and neg["n_posts_full_population"] == 210
-        assert neg["n_flagged_original"] == 140 and neg["n_flip_pos_to_neg"] == 140
+        assert neg["n_posts"] == n_unambiguous and neg["n_posts_full_population"] == n_negative_matched
+        assert neg["n_flagged_original"] == n_unambiguous and neg["n_flip_pos_to_neg"] == n_unambiguous
 
     def test_predictor_disagreeing_with_artifact_is_refused(self, make_probs):
         population, pattern, unamb, full_counts = self._setup(make_probs)

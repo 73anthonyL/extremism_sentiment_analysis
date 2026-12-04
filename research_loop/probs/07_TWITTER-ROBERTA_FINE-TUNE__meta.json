@@ -1,35 +1,35 @@
 {
   "artifact_sha256": {
-    "test": "c9a0cdafb88800bf",
-    "validation": "799a9efcab1801eb"
+    "test": "00ae11861b0aa8d8",
+    "validation": "1c7ed462fc6023f9"
   },
   "contains_text": false,
-  "dataset_version": "extremism_dataset_clean_v1",
+  "dataset_version": "extremism_dataset_clean_v2",
   "feature_family": "contextual_transformer_sequence_representation",
   "hyperparameters": {
     "batch_size": 8,
     "class_weight": null,
-    "learning_rate": 2e-05,
+    "learning_rate": 3e-05,
     "max_length": 192,
-    "num_epochs": 3,
+    "num_epochs": 2,
     "weight_decay": 0.01
   },
-  "kit_version": "1.0.0",
+  "kit_version": "1.1.0",
   "model_family": "fine_tuned_transformer_roberta",
   "random_seed": 30,
   "row_counts": {
-    "test": 450,
-    "validation": 450
+    "test": 765,
+    "validation": 765
   },
-  "run_id": "07_TWITTER-ROBERTA_FINE-TUNE_20261008T082627Z",
+  "run_id": "07_TWITTER-ROBERTA_FINE-TUNE_20261203T073210Z",
   "schema": [
     "row_id",
     "split",
     "y_true",
     "y_prob"
   ],
-  "selected_threshold": 0.555,
-  "split_version": "split_v1_stratified_70_15_15_seed30",
+  "selected_threshold": 0.52,
+  "split_version": "split_v2_keep_v1_extend_70_15_15_seed30",
   "technique": "07_TWITTER-ROBERTA_FINE-TUNE",
   "test_set_used_for_selection": false,
   "threshold_metric": "accuracy",

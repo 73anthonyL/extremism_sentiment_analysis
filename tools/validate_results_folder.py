@@ -55,9 +55,10 @@ RECOMPUTE_TOLERANCE = 1e-6
 
 REQUIRED_FILES = ("best_config.json", "metrics_validation.json", "metrics_test.json")
 
-# Either file satisfies the confusion-matrix requirement; the CSV is preferred
-# because it is the one the consistency checks can read.
-CONFUSION_FILES = ("confusion_matrix_test.csv", "confusion_matrix_test.png")
+# The confusion matrix is committed as a CSV, the form the consistency checks
+# below can read. An image of it does not satisfy the requirement: a folder
+# with only a picture would skip the cross-check against metrics_test.json.
+CONFUSION_FILE = "confusion_matrix_test.csv"
 
 EXIT_OK = 0
 EXIT_FAILED = 1
@@ -133,13 +134,13 @@ def check_split_shape(metrics, split, label, problems):
 
 
 def check_confusion_csv(folder, metrics_test, problems):
-    """Cross-check the confusion CSV against metrics_test.json, if a CSV exists."""
-    csv_path = folder / "confusion_matrix_test.csv"
+    """Cross-check the confusion CSV against metrics_test.json. The CSV is required."""
+    csv_path = folder / CONFUSION_FILE
     if not csv_path.exists():
-        if not (folder / "confusion_matrix_test.png").exists():
-            problems.append(
-                f"{folder.name}: no confusion matrix in any of {CONFUSION_FILES}"
-            )
+        problems.append(
+            f"{folder.name}: missing {CONFUSION_FILE} (an image of the matrix does not "
+            "replace it: the counts must be readable)"
+        )
         return
 
     frame = pd.read_csv(csv_path)

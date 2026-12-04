@@ -157,7 +157,7 @@ KIT_ALIASES = ("nk", "pk")
 HEADER_RE = re.compile(r"^## (\d+)\. (.+?)\s*$")
 ROW_ID_RE = re.compile(r"\bex_\d{6}\b")
 
-# Words that make a claim the 450-row test split cannot support, or that
+# Words that make a claim the 765-row test split cannot support, or that
 # misdescribe the field. Checked in every markdown cell.
 BANNED_PROSE_RE = re.compile(
     r"\b(outperform\w*|unexplored|champion\w*|state[- ]of[- ]the[- ]art)\b", re.IGNORECASE
