@@ -1,0 +1,5 @@
+model_id,population,n_posts,mean_delta,random_delta_p95,wilcoxon_p_holm,reading
+11_pooled,extremist,122,0.000286662,0.000211837,1.66976e-16,identity_direction_carries_label_signal
+11_pooled,non_extremist,135,0.000260978,8.11655e-05,5.49819e-19,identity_direction_carries_label_signal
+ft_07,extremist,122,0.000637028,0.00123546,5.39907e-21,partial
+ft_07,non_extremist,135,0.000650203,0.00102283,3.91314e-20,partial
