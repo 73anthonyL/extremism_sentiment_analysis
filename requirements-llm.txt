@@ -1,0 +1,2 @@
+# Only for tools/llm_study.py (WP12). Everything else runs without it.
+anthropic==2.25.0
