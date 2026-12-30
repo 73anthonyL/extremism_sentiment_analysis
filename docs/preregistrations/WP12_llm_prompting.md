@@ -38,7 +38,9 @@ zero-shot arm), up to five words of the post, the label, and a probability from
 All arms get the same note on the words the dataset's cleaning step replaced,
 so the arms differ only in the rules and examples. The examples were drawn once
 (seed 30) from training posts with 4 to 40 words, leaving out any that share
-half their words with a post to be judged or with another example. The prompts
+half their words with a post to be judged or with another example. All 36 are posts whose
+label the rules changed, because only those carry the code of the rule that
+decided them, so they are harder than a random post. The prompts
 are not revised after an answer on a counted post has been seen; a five-post
 pilot on validation posts checks format and cost only.
 
