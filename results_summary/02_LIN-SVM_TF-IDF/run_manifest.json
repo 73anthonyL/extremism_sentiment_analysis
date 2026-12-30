@@ -1,91 +1,91 @@
 {
   "committed_artifacts": {
-    "ablation_results.csv": "120cae49daf3cd1d2f981cfee28de5bebe6497e4187479daf894b99193264679",
-    "attributions/shap-partition_test_seed30.csv": "ce9d0d14eafe0d810dec8de0d91a9f56ecccec52b083fce4fb40195ba9e2948f",
-    "attributions/shap-partition_test_seed30.json": "b1e8b83f4ae608c2b58f204c077413860ccb036ccc1c8f8f0955788e7071f0fa",
-    "attributions/shap-partition_test_seed30__categorized.csv": "91f6e9fe672bf37ee4f5ccc9adbce0741a672ac635fdd45f6ddf4a6ba908cbae",
-    "attributions/shap-partition_test_seed30__category_shares.csv": "0906497ec4382a5dddff78b2eb80110f9cc5e44ff13f6467fe0af89afe301580",
-    "attributions/shap-partition_validation_seed30.csv": "bf6c3ae139e7520898505d29015f071b2e7726c35d5f4d97c6956c768684ef31",
-    "attributions/shap-partition_validation_seed30.json": "5735ea08220a513a726d81df12b5f270ee8fcf9f603ef8e6b66be52dda697294",
-    "attributions/shap-partition_validation_seed30__categorized.csv": "5c0f29fd9611134fd37f9280b6c123eb53dac216a51d60d9b50ad2a002771d63",
-    "attributions/shap-partition_validation_seed30__category_shares.csv": "089fef5d6d8e59671c945f50d8e2cb63fd9ac044ff936b1bfc6700aa4ecd7e44",
-    "best_config.json": "00407b3c95c87eedd2cca15656d536bad635610a533884a674122efc487d94d5",
-    "classification_report_test.json": "37a5df7d55867408a150eda5cc28068421db6801d773026a98e3ac88c93c6a94",
-    "confusion_matrix_test.csv": "b97817257c3894506f63c047c8028ecde8fdae76fbc14559fdbf5eb8d73357b3",
-    "faithfulness_test.json": "31b594ae732767a2b9901de2ed4ef8ac3ade6dcfd3cd2674cfcaec57e7b0ca77",
-    "faithfulness_validation.json": "1fc96cbfc00a62c40cb6cfc1eafb92ea962e2fecc582affb8c748e4737b46a87",
-    "identity_counterfactual_test.json": "1e320a804bbef91176dea4f7e21c55f28f48b24f560f6e675edcafbbb6636d5d",
-    "identity_fpr_terms_test.csv": "1428b340d1c4b3df92307bdd8f77c0419d90e9cfbf0136868de04228bb04d24b",
-    "identity_fpr_test.json": "d1067e5721975c7bbb8d6e89861faa18bf9bdf45ca584a9adbdb4081b4110134",
-    "identity_swap_test.json": "1e0d2451af7be407302e3f5ee3f644144e8a5f187656e28f9754056834d90b68",
-    "metrics_test.json": "63a110ffb8f1c8396e1b93e04eec81f19a691dbb61ae8be0fe7e78500b49ff71",
-    "metrics_validation.json": "dae40475dc307fd159e156250f16dd5975202cfdbc202e8b1b50a5ab787fa59c",
-    "threshold_sweep_validation.csv": "92d66eb5cbcb8a1669d10367226f286a4f2e762a22fc95185f5e6d0b96cd7280"
+    "ablation_results.csv": "81a8947e77c28d12d9fd13ae94661c37b25c3a804653b74057d6763fa5539cdd",
+    "attributions/shap-partition_test_seed30.csv": "9cf9c2c02dc7e3a2170d0d32b24ec75b3af668d31c311b0400b0d4155a01a9a1",
+    "attributions/shap-partition_test_seed30.json": "4fa81ff613b8556528888d173d97a3046d0e46e8d81c090a24d84220c919bf81",
+    "attributions/shap-partition_test_seed30__categorized.csv": "6b595a6bbc42c613ba9ddad08c5448a0e37fe355e41f684c6f0ec49c78b70982",
+    "attributions/shap-partition_test_seed30__category_shares.csv": "15de96995a5599f7758c7cb2e8c7754a2da9f23e4785ace0177fcb2e76023e54",
+    "attributions/shap-partition_validation_seed30.csv": "cb95beef9365d2649bf1b46902009bd009cb9a935fa3bb58751254cbc5f3abe5",
+    "attributions/shap-partition_validation_seed30.json": "f074c432e16e40080a081486b6b2c9c4818fe05bb5ab4438e06561859fac1d70",
+    "attributions/shap-partition_validation_seed30__categorized.csv": "c2ec69ab5c625aeab66487c40333e64c85cb19e4213bc0108e4c55fd9fe44402",
+    "attributions/shap-partition_validation_seed30__category_shares.csv": "ac648d017edf5e3ee51944f38b99a11ad33a3912629d3d38ae1850ddd45d905c",
+    "best_config.json": "c51f2ee3fbd5ad2f009fd588e90fc12a80e08a8cebe8aaeaceb30f1229067fd7",
+    "classification_report_test.json": "214623d012b9fec84e5c77253855eeda0bb407722910399236a4367902c8d2c9",
+    "confusion_matrix_test.csv": "437ad7e8d4349c4f1bf76fa7fe3f734b4dddf409f334f7e98ac8449274d83e73",
+    "faithfulness_test.json": "b0cfd0ce38fec428d9d926884f6aa907d87933e173e0f1294e3746af79ad9c07",
+    "faithfulness_validation.json": "56d92c2cba6ecaa7dba6dd34f886d9a5b6552778e8160bcb1708a3409179f484",
+    "identity_counterfactual_test.json": "91537b6cef0bc76fbfd5a72c375ceb5c8915a2d1b161bda207180d35af867fe6",
+    "identity_fpr_terms_test.csv": "83bdfcf4dd68f63a2ba1fa8a6d696ac65dfbf81e05c4d02051a61705d1323843",
+    "identity_fpr_test.json": "3921883ab4b1cfc444099ff17f9cee0ff49f959fc3c0a0bd1ba1efd1f7efa721",
+    "identity_swap_test.json": "311f0005d76abfa623d6ef3f3838a49f39a571211940dd58bcbc19a4a0a2179d",
+    "metrics_test.json": "9de16fb26d762d3efa045795c00e872e3dc6c05b1eb99a17c9b24ae11d75d58b",
+    "metrics_validation.json": "09d451efcbad90455a8676bc36fd9c0df0d46320bbaccdb447cba06f74ca86dc",
+    "threshold_sweep_validation.csv": "39fe999881848e0fbf4cd8cfc2151a3e553ddbddccd106441c8c06501f916dd9"
   },
-  "committed_hashed_utc": "2026-11-05T09:31:18+00:00",
-  "created_utc": "2026-10-08T16:37:58+00:00",
+  "committed_hashed_utc": "2026-12-04T08:33:17+00:00",
+  "created_utc": "2026-12-03T07:33:07+00:00",
   "external_assets": [
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:33:07+00:00",
       "contains_text": true,
       "description": null,
       "kind": "local_attributions",
-      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v1/attributions_local/shap-partition_test_seed30.csv",
-      "sha256": "2e6326099d672132f48266cac8bbf69eac46f4cd2fb4b0a7aacb9c7c4921bedf",
-      "size_bytes": 388382
+      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v2/attributions_local/shap-partition_test_seed30.csv",
+      "sha256": "c5285b4f8a062b2d9b24bbeda6147be9cefb9e144310f13e61648a6ef3786c57",
+      "size_bytes": 661006
     },
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:33:07+00:00",
       "contains_text": true,
       "description": null,
       "kind": "local_attributions",
-      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v1/attributions_local/shap-partition_validation_seed30.csv",
-      "sha256": "3f1894792d7d4aa1236a01ee98103f43bcf914643a5fc418cdfa072d8bef865f",
-      "size_bytes": 396962
+      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v2/attributions_local/shap-partition_validation_seed30.csv",
+      "sha256": "961b5d86d8e9333b96e9bd6d7d3ddca59aca10f5553485b23c30d5b5ea59f977",
+      "size_bytes": 654117
     },
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:33:07+00:00",
       "contains_text": false,
       "description": null,
       "kind": "other",
-      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v1/plots/diagnostics_test.png",
-      "sha256": "37cc4874b304cf20436d418e46d8cac11b43130c5f2d7064fc82ed68ea541799",
-      "size_bytes": 165918
+      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v2/plots/diagnostics_test.png",
+      "sha256": "c740f556356a6d455160e8666845d080e7180d9f57870fc2bbc50cc10c64acee",
+      "size_bytes": 173953
     },
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:33:07+00:00",
       "contains_text": true,
       "description": null,
       "kind": "predictions_with_text",
-      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v1/predictions/predictions_test.csv",
-      "sha256": "6036bd807ffa070d8d2cf3b325e2d8fb2d318bc7ef723a959eda80fae1c1fddf",
-      "size_bytes": 80166
+      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v2/predictions/predictions_test.csv",
+      "sha256": "23c54755e3a47576237734fec94492e202a05b7ecaa23d38c8784f9d95bded29",
+      "size_bytes": 134643
     },
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:33:07+00:00",
       "contains_text": true,
       "description": null,
       "kind": "predictions_with_text",
-      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v1/predictions/predictions_validation.csv",
-      "sha256": "7e0cbbeb9c3d7ac36672847664b970b22d6ead88196b526f55879a2c76e4f0b2",
-      "size_bytes": 84495
+      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v2/predictions/predictions_validation.csv",
+      "sha256": "ebb9f34218b6b0a7a835ab958f87dacf57cf76cd6beb684760049c00067f715d",
+      "size_bytes": 138329
     },
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:33:07+00:00",
       "contains_text": false,
       "description": null,
       "kind": "weights",
-      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v1/weights/pipeline.joblib",
-      "sha256": "9433b36bd34c9e81645dfb8d03276ee882f052a42a007f5547f75dd3c4b45209",
-      "size_bytes": 1950913
+      "location": "kaggle://datasets/anthony73/esa-02-lin-svm-tf-idf-external/v2/weights/pipeline.joblib",
+      "sha256": "32e46ded2e29cda118994468db997698884ecaa904dc35bcf7d96c6a6135cd67",
+      "size_bytes": 3025425
     }
   ],
-  "run_id": "02_LIN-SVM_TF-IDF_20261008T073452Z",
+  "run_id": "02_LIN-SVM_TF-IDF_20261203T071541Z",
   "source": {
-    "git_commit": "a941c94c",
-    "kaggle_notebook": "https://www.kaggle.com/code/anthony73/02-lin-svm-tf-idf-ipynb",
+    "git_commit": "631d0b0d",
+    "kaggle_notebook": "https://www.kaggle.com/code/anthony73/esa-v2-02-lin-svm-tf-idf",
     "kaggle_version": 1,
-    "notes": "Primed rerun; artifacts fetched with the Kaggle CLI."
+    "notes": "Run on dataset v2 and split v2. It replaces the run on split v1, which is at git tag results-labels-v1."
   },
   "technique": "02_LIN-SVM_TF-IDF"
 }

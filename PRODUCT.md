@@ -47,8 +47,8 @@ cannot.
   starts only the command a user would type.
 * Models are trained in notebooks, usually on Kaggle, from a template. The
   notebook's last cell writes a zip that is unpacked into the repository.
-* The reference study in the repository is eight techniques on one labelled
-  dataset with a frozen 70/15/15 split and a 450-post test split.
+* The reference study in the repository is nine techniques on one labelled
+  dataset with a frozen 70/15/15 split and a 765-post test split.
 
 ## Capabilities and Constraints
 
@@ -80,7 +80,8 @@ next to results.
 
 ## Evidence on Hand
 
-* Eight audited techniques with committed report cards under
+* Nine audited techniques in the comparison, and a zero-shot LLM audited
+  outside it, with committed report cards under
   `results_summary/rq/report_cards/`, and the cross-technique tables under
   `results_summary/rq/`.
 * The user guide, `docs/FRAMEWORK.md`.

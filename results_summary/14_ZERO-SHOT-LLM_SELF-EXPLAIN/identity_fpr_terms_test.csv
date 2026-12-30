@@ -1,0 +1,14 @@
+term,n_negative_posts,n_false_positives,fpr
+american,7,3,0.428571
+refugees,5,2,0.4
+black,10,3,0.3
+white,10,3,0.3
+women,35,8,0.228571
+woman,15,3,0.2
+man,10,2,0.2
+girl,11,2,0.181818
+girls,6,1,0.166667
+immigrant,7,1,0.142857
+migrants,7,1,0.142857
+men,15,2,0.133333
+boy,5,0,0

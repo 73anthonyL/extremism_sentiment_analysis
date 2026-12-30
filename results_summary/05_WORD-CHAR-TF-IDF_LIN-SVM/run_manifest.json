@@ -1,91 +1,91 @@
 {
   "committed_artifacts": {
-    "ablation_results.csv": "c1a84d3c0029ac4fb6c7ab276a4d864f7eb04c4ca0e84a70a6e3259d71b0e167",
-    "attributions/shap-partition_test_seed30.csv": "b66d56ff5a5ca9e7190c0b60deca0aee80c2c1cd4f7ac623e02140dadb9a27a5",
-    "attributions/shap-partition_test_seed30.json": "2297045503d33802c704647ee70943ca1bc3be988bbac037322ccbcb4e87bc23",
-    "attributions/shap-partition_test_seed30__categorized.csv": "7e0968819c7623a5c374d8e21134ceba08c9440f9786b207a2785260f33d5658",
-    "attributions/shap-partition_test_seed30__category_shares.csv": "5b578a24e0046d3d25be4ea5dda2178b698c7927ddeae0967ac6a3412121781b",
-    "attributions/shap-partition_validation_seed30.csv": "9b72b595d17753ef555a06c5a2f78ba380b7c8fd4a0ee10b9d142e3bfe291ec9",
-    "attributions/shap-partition_validation_seed30.json": "7d34be2ee1ac7c76d00a3df40ebd4b808da052235359c7a4a928882e5c6f4453",
-    "attributions/shap-partition_validation_seed30__categorized.csv": "16e3e673fd6f4b59956a0b50726fb3ed8dda8934fce4aa64714118b1ac704672",
-    "attributions/shap-partition_validation_seed30__category_shares.csv": "95767620ad59dff2be32d4a4bb3a0bfec71fb80bd2af00c27ef57388c2d4668c",
-    "best_config.json": "05183dfcec7780efdbddf63da69e4364ca779970723fb794724654424f7a1e24",
-    "classification_report_test.json": "405d9286bd0eae60cbc8af444e885cb71d312f2d8cceb17292c975bef3219ff8",
-    "confusion_matrix_test.csv": "7d757295562e9c08790991539137e337f55872f7815f13bd043d2d6f1d74a882",
-    "faithfulness_test.json": "c094f349bfd12488586dbe77fcba4702974db4b9f1dc023c3bf56a1120ba12ff",
-    "faithfulness_validation.json": "c5161247bfcb2a244644d7a479783d08e5d4f8ed711eacdd82f39f108f15564c",
-    "identity_counterfactual_test.json": "54b85bc4d350c3f37ee75bdf4a62e9578de01d614b1ec23be291ecdede708def",
-    "identity_fpr_terms_test.csv": "938f7198509f69c7f95fd5b56bb118b9a70e815e3e7a2ceb42f1f8a737742960",
-    "identity_fpr_test.json": "770a074314b376ec1203f57150ae2717feb93fcf64cc816eddf4d915035a2811",
-    "identity_swap_test.json": "271612be8a60025283f04a676ae371502cc3721509cabe8fc0ffead626d47510",
-    "metrics_test.json": "af94b22f54c03b0365026a0441b2c21e824e480229888aa123e67c2983282ecc",
-    "metrics_validation.json": "4c3a7ac667d4949f356c7e01e7e7f36d6709df3c310e50fcbf542eeef16479cd",
-    "threshold_sweep_validation.csv": "c43dfae1e3a739401b5bc2e1c1d9b9131922cce106f573f1b74153dcffdb6831"
+    "ablation_results.csv": "9b20e4d8e6db862813849072d9f78addf11f6b576db4a85ea6e7e71990127e48",
+    "attributions/shap-partition_test_seed30.csv": "7d498ddfc49a509ca1fd0686b48291eb0d44f5a92a2743c651d900c924d8ca98",
+    "attributions/shap-partition_test_seed30.json": "e3f3009d43629f362487c19d9c6b3cb3fdf383890e14c1250e745f3783f3fe6b",
+    "attributions/shap-partition_test_seed30__categorized.csv": "df6bbc1333f6d4b653fc9b5886f5256aa1198a9ee4197564ed151822aac01e46",
+    "attributions/shap-partition_test_seed30__category_shares.csv": "301bcc97796b165e35e8c055952d22e3ffd80390aabbae514a939be501bbf078",
+    "attributions/shap-partition_validation_seed30.csv": "cd4468fcb2cb392ab8e4bda9ebd9fec414d17de0485800ab18f15f3c9364463c",
+    "attributions/shap-partition_validation_seed30.json": "bb269a5ea62a6068072e87f6cf883f6edf3134ac723525d9ec1fa5597e32c6f1",
+    "attributions/shap-partition_validation_seed30__categorized.csv": "57a2e1a9c31079f5081be3d8bd4bcaa270af1c73f2bf98e7a334fe4886e36d84",
+    "attributions/shap-partition_validation_seed30__category_shares.csv": "74805d868e9345aac4993353f4162b0272fba9eee09578f8cbcde262ca165ee8",
+    "best_config.json": "b7a8c7d25522f4632a0ed8163f54a318ea5f74e67efdd004f4753e17e2ca3881",
+    "classification_report_test.json": "bd179eb0435e94e617a0a53296029a0da247f765b99c4e3f375ccbb677d156fe",
+    "confusion_matrix_test.csv": "c551d65d91f2a1398c9254d590a1c6ea0b370debfe51121ddc09c86de3caf6af",
+    "faithfulness_test.json": "efe248237aad936bf3b4eca43273bcb533c76dcb7e311f66bc631e40c2fa94c2",
+    "faithfulness_validation.json": "524c032e48a211fefe11357431e37fce0435d090a91ac7cbbfa1a5c00126be96",
+    "identity_counterfactual_test.json": "b204014e12753805af917b7d8dd218657a3a9d5dd5c8e54beb570f3b4aef8a49",
+    "identity_fpr_terms_test.csv": "692bd2ca62b3807d4bb39b29237a7b050fdb146c88b12ccd9634d647f8e35eb7",
+    "identity_fpr_test.json": "1aa2596cb545f957d273f36c028ae36d51ccd17a405fb13b6e8328907d77b0aa",
+    "identity_swap_test.json": "fb3cd7734473d2dcee10410274808ec9863b92b15d3c6c418ebcf421f5f63833",
+    "metrics_test.json": "8fad230e5e6af2056f4ed890c9325f67d9f02bc58e5bf113c1c2f1a71fe89234",
+    "metrics_validation.json": "9bb75923f39bf8dcd35849a04a12193f2d51afbfa350eebb8a854b8b454e4d31",
+    "threshold_sweep_validation.csv": "cf5c13c64cf8c90fd734f6fb774b1c22bcac5a4f3abd609d64e8ec7cc08991fe"
   },
-  "committed_hashed_utc": "2026-11-05T09:31:19+00:00",
-  "created_utc": "2026-10-08T16:37:58+00:00",
+  "committed_hashed_utc": "2026-12-04T08:33:17+00:00",
+  "created_utc": "2026-12-03T07:34:02+00:00",
   "external_assets": [
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:34:02+00:00",
       "contains_text": true,
       "description": null,
       "kind": "local_attributions",
-      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v1/attributions_local/shap-partition_test_seed30.csv",
-      "sha256": "3d730b428d3e0dcb0a1d7dab13765f9d2caf89d701c413b73ccae30592368e48",
-      "size_bytes": 398715
+      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v2/attributions_local/shap-partition_test_seed30.csv",
+      "sha256": "5d8242cfa958e4e063aeb2a0a9209325b575b79cd0dd0528f741a962a3d7c71e",
+      "size_bytes": 677232
     },
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:34:02+00:00",
       "contains_text": true,
       "description": null,
       "kind": "local_attributions",
-      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v1/attributions_local/shap-partition_validation_seed30.csv",
-      "sha256": "c53c58170274edf1e9f4986e2124a184db18420b5a41756b6e0f0f9849c0e914",
-      "size_bytes": 407913
+      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v2/attributions_local/shap-partition_validation_seed30.csv",
+      "sha256": "a0bf32f4077d803ee90e526e096e8d96eaa77224b125ae7bd69e5d06063f11d2",
+      "size_bytes": 671729
     },
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:34:02+00:00",
       "contains_text": false,
       "description": null,
       "kind": "other",
-      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v1/plots/diagnostics_test.png",
-      "sha256": "2a1f63ad5abcfdc5cd859935924ca7e4103a770f7222abaec22e659e3bcea96c",
-      "size_bytes": 167175
+      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v2/plots/diagnostics_test.png",
+      "sha256": "18e5999022d4cd1a658964f53a9389e1e00d8b239a67833281da26ab54f302f6",
+      "size_bytes": 175667
     },
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:34:02+00:00",
       "contains_text": true,
       "description": null,
       "kind": "predictions_with_text",
-      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v1/predictions/predictions_test.csv",
-      "sha256": "9de337861f65397ac26ae3fb63cbda7c8c1f32041a9eb06abdb0cc89f1045e17",
-      "size_bytes": 79725
+      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v2/predictions/predictions_test.csv",
+      "sha256": "976fe7083e581e0f922b521b455c4ff8066227fc9862195144f50ad0368756b4",
+      "size_bytes": 135393
     },
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:34:02+00:00",
       "contains_text": true,
       "description": null,
       "kind": "predictions_with_text",
-      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v1/predictions/predictions_validation.csv",
-      "sha256": "a9f8d21ff710512806e66708d4f7c8c1b92ffc6a8c190454699cecd4baeceab2",
-      "size_bytes": 84047
+      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v2/predictions/predictions_validation.csv",
+      "sha256": "9e14a13777242f090aba2f99e388d902d587007830bf7b8dc675dd59107df470",
+      "size_bytes": 139102
     },
     {
-      "added_utc": "2026-11-06T22:35:25+00:00",
+      "added_utc": "2026-12-03T07:34:02+00:00",
       "contains_text": false,
       "description": null,
       "kind": "weights",
-      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v1/weights/pipeline.joblib",
-      "sha256": "987d5d658fc5efff85c4613f25411975933d902088e0f9c4240defe33a2e3a61",
-      "size_bytes": 4928067
+      "location": "kaggle://datasets/anthony73/esa-05-word-char-tf-idf-lin-svm-external/v2/weights/pipeline.joblib",
+      "sha256": "924bea26679c83370db427b8ffb08c1300f982a0e0447ef3945e97c3cd207eb5",
+      "size_bytes": 6926147
     }
   ],
-  "run_id": "05_WORD-CHAR-TF-IDF_LIN-SVM_20261008T074307Z",
+  "run_id": "05_WORD-CHAR-TF-IDF_LIN-SVM_20261203T071547Z",
   "source": {
-    "git_commit": "032384c9",
-    "kaggle_notebook": "https://www.kaggle.com/code/anthony73/05-word-char-tf-idf-lin-svm-ipynb",
+    "git_commit": "631d0b0d",
+    "kaggle_notebook": "https://www.kaggle.com/code/anthony73/esa-v2-05-word-char-tf-idf-lin-svm",
     "kaggle_version": 1,
-    "notes": "Primed rerun; artifacts fetched with the Kaggle CLI."
+    "notes": "Run on dataset v2 and split v2. It replaces the run on split v1, which is at git tag results-labels-v1."
   },
   "technique": "05_WORD-CHAR-TF-IDF_LIN-SVM"
 }

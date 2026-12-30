@@ -1,0 +1,98 @@
+{
+  "committed_artifacts": {
+    "ablation_results.csv": "1bb7a480e16585d1ebf1c84c144afa1c7b249aeeb55828d11e44161aca8e8d69",
+    "attributions/shap-partition_test_seed30.csv": "c4b41becfefa8cd76e2b96cbd55a12198eef4e5d7557e4b9a7be0115f526d0f9",
+    "attributions/shap-partition_test_seed30.json": "d242b206aa9663514705488a1b7dc451527ac1804ab5646d8d8e552ae88026e1",
+    "attributions/shap-partition_test_seed30__categorized.csv": "1ce88183c69600380fe63b58dacadd477e7e49d7b74e05a0d8b95403faffb139",
+    "attributions/shap-partition_test_seed30__category_shares.csv": "6a59ab80a7ccc3dfcda96fc2c4bdcd18750bb0605240268db38e3cf50655b6bd",
+    "attributions/shap-partition_validation_seed30.csv": "0cf7b97111a9e748894ace94bba5d1ca19aee9fd178ac4d70a96b029d78f0b2f",
+    "attributions/shap-partition_validation_seed30.json": "928812edacf2c0a86518dea6dd3386db2c8f022adeced31863a6b9b09c873f55",
+    "attributions/shap-partition_validation_seed30__categorized.csv": "6a81aaccaf770af2c60c955b842e57438e6f5804dc7ceea9e356bf34e9ab9a16",
+    "attributions/shap-partition_validation_seed30__category_shares.csv": "a39b34a7f0da1ab9e4dc3e58ad8e7e568d931383e84e8639a22df53dbb62c802",
+    "best_config.json": "4250870fb6c81d56f18fc33aa68c8d7e1b19594aff7da122d837b7621ed3ac98",
+    "classification_report_test.json": "ac91a769d3b26424443421552254d10f81b6b383a9141e0afa7002f3ed594750",
+    "confusion_matrix_test.csv": "cdd3ca2983ef617831b6f99f85d07ff9a33f3ba4b577890a2623609afe9caafb",
+    "identity_fpr_terms_test.csv": "e0095215f6a1492ab8e495cf33239c7095efff80ab60cbbd16d489838d558fbd",
+    "identity_fpr_test.json": "d0fcca66aca8ebce6953256a3c7734479b9a86b2865fcbc761f0e9d02650bad3",
+    "metrics_test.json": "1e77f3ceb2623e6033bd47fffd05479a026dbbe79ea82d987e8ba2ce35692e98",
+    "metrics_validation.json": "05761ee830176dd1b9263be5a86f96173dc04c66fff53ea92a31a84e6882d217",
+    "self_explanation_test.json": "8f279ec9ed002f8a4ec06f7de41eec50bcce26483223ece20a25004bc2c89a42",
+    "self_explanation_words_test.csv": "b69e474d260ce832367a50fe766565b2c48dd0e2d393bd662a563971e42f5188",
+    "threshold_sweep_validation.csv": "46ada866f6e68fbc8232e7853260946c831362a0a05df2b4d01f2543c0fb6df2"
+  },
+  "committed_hashed_utc": "2026-12-04T08:33:17+00:00",
+  "created_utc": "2026-12-03T19:34:57+00:00",
+  "external_assets": [
+    {
+      "added_utc": "2026-12-03T19:34:57+00:00",
+      "contains_text": true,
+      "description": null,
+      "kind": "local_attributions",
+      "location": "kaggle://datasets/anthony73/esa-14-zero-shot-llm-self-explain-external/v1/attributions_local/shap-partition_test_seed30.csv",
+      "sha256": "f56997d3d4bca3ad21d9eb60c149070d1becdff51b17cd695f971273a4c7bc10",
+      "size_bytes": 183185
+    },
+    {
+      "added_utc": "2026-12-03T19:34:57+00:00",
+      "contains_text": true,
+      "description": null,
+      "kind": "local_attributions",
+      "location": "kaggle://datasets/anthony73/esa-14-zero-shot-llm-self-explain-external/v1/attributions_local/shap-partition_validation_seed30.csv",
+      "sha256": "8199ae7a6867250efb999558a2d8afd6839147758e7a46df8d89dadbf7df1df1",
+      "size_bytes": 174997
+    },
+    {
+      "added_utc": "2026-12-03T19:34:57+00:00",
+      "contains_text": false,
+      "description": null,
+      "kind": "other",
+      "location": "kaggle://datasets/anthony73/esa-14-zero-shot-llm-self-explain-external/v1/auxiliary/model_record.json",
+      "sha256": "f8387cd37a3e1cf3de2a71fdd1740c374d1b43abadc2193d61eb5ca10f2fde61",
+      "size_bytes": 766
+    },
+    {
+      "added_utc": "2026-12-03T19:34:57+00:00",
+      "contains_text": false,
+      "description": null,
+      "kind": "other",
+      "location": "kaggle://datasets/anthony73/esa-14-zero-shot-llm-self-explain-external/v1/plots/diagnostics_test.png",
+      "sha256": "a220fd1ac78ceaa089419a5d2cfbe00487f0f4be13b589439a54aa1d86345251",
+      "size_bytes": 185110
+    },
+    {
+      "added_utc": "2026-12-03T19:34:57+00:00",
+      "contains_text": true,
+      "description": null,
+      "kind": "predictions_with_text",
+      "location": "kaggle://datasets/anthony73/esa-14-zero-shot-llm-self-explain-external/v1/predictions/predictions_test.csv",
+      "sha256": "68159e3f90794c87bce960663df521642ca78ecdfdf9ac14e63d955cedfd03e1",
+      "size_bytes": 134252
+    },
+    {
+      "added_utc": "2026-12-03T19:34:57+00:00",
+      "contains_text": true,
+      "description": null,
+      "kind": "predictions_with_text",
+      "location": "kaggle://datasets/anthony73/esa-14-zero-shot-llm-self-explain-external/v1/predictions/predictions_validation.csv",
+      "sha256": "607a5c112bf7d97fa5ef1dd440eb3573107b1f0f91e64b48d64624aa12f872a4",
+      "size_bytes": 137425
+    },
+    {
+      "added_utc": "2026-12-03T19:34:57+00:00",
+      "contains_text": true,
+      "description": null,
+      "kind": "other",
+      "location": "kaggle://datasets/anthony73/esa-14-zero-shot-llm-self-explain-external/v1/self_explanations/self_explanations_test.csv",
+      "sha256": "732e59149538119764bdea3e6ed0a90ef126302a1af61b2215e86667a0014ae4",
+      "size_bytes": 22770
+    }
+  ],
+  "run_id": "14_ZERO-SHOT-LLM_SELF-EXPLAIN_20261203T170617Z",
+  "source": {
+    "git_commit": "631d0b0d5a8721d7af30351cc1369de60c8d6194",
+    "kaggle_notebook": "https://www.kaggle.com/code/anthony73/esa-v2-14-zero-shot-llm-self-explain",
+    "kaggle_version": 1,
+    "notes": "Run on dataset v2 and split v2. It replaces the run on split v1, which is at git tag results-labels-v1."
+  },
+  "technique": "14_ZERO-SHOT-LLM_SELF-EXPLAIN"
+}

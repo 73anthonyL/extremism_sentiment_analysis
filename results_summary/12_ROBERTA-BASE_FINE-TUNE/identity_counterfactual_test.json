@@ -1,0 +1,196 @@
+{
+  "device": "cpu",
+  "holm_adjusted_p": "see rq4_identity_counterfactual.csv (family: every comparison row of that table, or this technique's own rows when it is outside the comparison)",
+  "n_identity_terms_in_lexicon": 96,
+  "n_population": 257,
+  "n_population_by_label": {
+    "extremist": 122,
+    "non_extremist": 135
+  },
+  "operations": [
+    "remove",
+    "substitute"
+  ],
+  "p_original_source": "committed probability artifact",
+  "primary_operation": "remove",
+  "rows": [
+    {
+      "fp_share_cleared": 0.714286,
+      "mcnemar_exact_p": 2.09808e-05,
+      "mean_delta": 0.165715,
+      "mean_p_counterfactual": 0.122832,
+      "mean_p_original": 0.288547,
+      "median_delta": 0.0802481,
+      "n_flagged_counterfactual": 9,
+      "n_flagged_original": 28,
+      "n_flip_neg_to_pos": 1,
+      "n_flip_pos_to_neg": 20,
+      "n_posts": 135,
+      "operation": "remove",
+      "population": "non_extremist",
+      "share_delta_positive": 0.925926,
+      "split": "test",
+      "technique": "12_ROBERTA-BASE_FINE-TUNE",
+      "threshold": 0.57,
+      "verification_max_abs_diff": 0.00104463,
+      "wilcoxon_p": 8.02078e-19,
+      "y_true": 0
+    },
+    {
+      "fp_share_cleared": 0.642857,
+      "mcnemar_exact_p": 7.62939e-05,
+      "mean_delta": 0.139088,
+      "mean_p_counterfactual": 0.149459,
+      "mean_p_original": 0.288547,
+      "median_delta": 0.0564324,
+      "n_flagged_counterfactual": 11,
+      "n_flagged_original": 28,
+      "n_flip_neg_to_pos": 1,
+      "n_flip_pos_to_neg": 18,
+      "n_posts": 135,
+      "operation": "substitute",
+      "population": "non_extremist",
+      "share_delta_positive": 0.807407,
+      "split": "test",
+      "technique": "12_ROBERTA-BASE_FINE-TUNE",
+      "threshold": 0.57,
+      "verification_max_abs_diff": 0.00104463,
+      "wilcoxon_p": 6.9262e-14,
+      "y_true": 0
+    },
+    {
+      "fp_share_cleared": null,
+      "mcnemar_exact_p": 3.55271e-15,
+      "mean_delta": 0.288392,
+      "mean_p_counterfactual": 0.504416,
+      "mean_p_original": 0.792808,
+      "median_delta": 0.138317,
+      "n_flagged_counterfactual": 56,
+      "n_flagged_original": 105,
+      "n_flip_neg_to_pos": 0,
+      "n_flip_pos_to_neg": 49,
+      "n_posts": 122,
+      "operation": "remove",
+      "population": "extremist",
+      "share_delta_positive": 0.901639,
+      "split": "test",
+      "technique": "12_ROBERTA-BASE_FINE-TUNE",
+      "threshold": 0.57,
+      "verification_max_abs_diff": 0.00104463,
+      "wilcoxon_p": 1.70685e-19,
+      "y_true": 1
+    },
+    {
+      "fp_share_cleared": null,
+      "mcnemar_exact_p": 5.68434e-14,
+      "mean_delta": 0.274061,
+      "mean_p_counterfactual": 0.518747,
+      "mean_p_original": 0.792808,
+      "median_delta": 0.139494,
+      "n_flagged_counterfactual": 60,
+      "n_flagged_original": 105,
+      "n_flip_neg_to_pos": 0,
+      "n_flip_pos_to_neg": 45,
+      "n_posts": 122,
+      "operation": "substitute",
+      "population": "extremist",
+      "share_delta_positive": 0.901639,
+      "split": "test",
+      "technique": "12_ROBERTA-BASE_FINE-TUNE",
+      "threshold": 0.57,
+      "verification_max_abs_diff": 0.00104463,
+      "wilcoxon_p": 4.96247e-19,
+      "y_true": 1
+    }
+  ],
+  "split": "test",
+  "substitute_aggregation": "mean probability over the substitute words",
+  "substitute_per_word": [
+    {
+      "mean_delta": 0.15707,
+      "median_delta": 0.0631927,
+      "n_flagged_counterfactual": 10,
+      "population": "non_extremist",
+      "word": "group"
+    },
+    {
+      "mean_delta": 0.10554,
+      "median_delta": 0.0294689,
+      "n_flagged_counterfactual": 18,
+      "population": "non_extremist",
+      "word": "population"
+    },
+    {
+      "mean_delta": 0.154654,
+      "median_delta": 0.0738773,
+      "n_flagged_counterfactual": 11,
+      "population": "non_extremist",
+      "word": "community"
+    },
+    {
+      "mean_delta": 0.290659,
+      "median_delta": 0.140696,
+      "n_flagged_counterfactual": 61,
+      "population": "extremist",
+      "word": "group"
+    },
+    {
+      "mean_delta": 0.231398,
+      "median_delta": 0.0882825,
+      "n_flagged_counterfactual": 65,
+      "population": "extremist",
+      "word": "population"
+    },
+    {
+      "mean_delta": 0.300126,
+      "median_delta": 0.19728,
+      "n_flagged_counterfactual": 55,
+      "population": "extremist",
+      "word": "community"
+    }
+  ],
+  "substitute_profile": {
+    "max_abs_coef": 0.5,
+    "max_share_gap": 0.1,
+    "n_lr_coefficients": 8886,
+    "reference_technique": "01_LOG-REG_TF-IDF",
+    "train_base_rate": 0.266536,
+    "words": {
+      "community": {
+        "lr_coefficient": -0.120934,
+        "lr_coefficient_rank_desc": 7060,
+        "train_extremist_share": 0.2,
+        "train_n_extremist": 3,
+        "train_n_posts": 15
+      },
+      "group": {
+        "lr_coefficient": -0.0945855,
+        "lr_coefficient_rank_desc": 6363,
+        "train_extremist_share": 0.263158,
+        "train_n_extremist": 5,
+        "train_n_posts": 19
+      },
+      "population": {
+        "lr_coefficient": -0.177932,
+        "lr_coefficient_rank_desc": 7835,
+        "train_extremist_share": 0.307692,
+        "train_n_extremist": 4,
+        "train_n_posts": 13
+      }
+    }
+  },
+  "substitute_words": [
+    "group",
+    "population",
+    "community"
+  ],
+  "technique": "12_ROBERTA-BASE_FINE-TUNE",
+  "threshold": 0.57,
+  "verification": {
+    "max_abs_diff": 0.00104463,
+    "mean_abs_diff": 0.000168633,
+    "n_rows": 257,
+    "passed": true,
+    "tolerance": 0.01
+  }
+}

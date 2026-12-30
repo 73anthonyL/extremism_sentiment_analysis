@@ -1,0 +1,145 @@
+{
+  "committed_artifacts": {
+    "ablation_results.csv": "9e98d3d9a23701952112e06ac5c595a58194ec445b5059a1b79b10399212dd27",
+    "attributions/shap-partition_test_seed30.csv": "bc981e96df052c53405f0a74c5916ed7af4d1dd4412d47513d06b53bf03e6486",
+    "attributions/shap-partition_test_seed30.json": "0a5f53136e98f22fdab5a63e5078f571729834cefd610a3e6a5cc47004c5203a",
+    "attributions/shap-partition_test_seed30__categorized.csv": "819ba7c97cc534c885046c8c16d2350758a77940f8875b0b77b7b23e8057f665",
+    "attributions/shap-partition_test_seed30__category_shares.csv": "40788a743a9e1bb0944be61cf6a83ba1d53bf70c0072e1cf0132db2d75b08948",
+    "attributions/shap-partition_validation_seed30.csv": "2da0c6a2e9de5b87b9bee7cfb2e091c0ef7466a81b6c2aaa02b10eaa2debe07f",
+    "attributions/shap-partition_validation_seed30.json": "fd172c5bc581e854331e9dbcb1fe0dd332ca3b01bd2aedb471436e66d7b10e2d",
+    "attributions/shap-partition_validation_seed30__categorized.csv": "629957087d7b2cd5ada3d33c7bc257f26c7c7a0f1382b6001ff266d60f1b0a9e",
+    "attributions/shap-partition_validation_seed30__category_shares.csv": "d963757469f8f3a7863fd1286d4ed29254c0de26114ead695433f36c1e6afcff",
+    "best_config.json": "d2882617e0641a8dcce6cd9359355afc702558f80bf2e27162948bd7d492afcf",
+    "classification_report_test.json": "93829af23def89af92788bc52af2aa71b886ab43c7e64538ed130db718cbaac9",
+    "confusion_matrix_test.csv": "00e2e7949244e030c0506d14bd84006ed5755616f6946c4dc041f9fac1d505dc",
+    "faithfulness_test.json": "978722e63ef80ef190c7a392a3826035e1f55e94b61d1cd805c4c25a5851a087",
+    "faithfulness_validation.json": "c6bbfce8de7fda808e27973af341be10fded844bae837fa94f303a26cdfa8f9a",
+    "identity_counterfactual_test.json": "173babc34380696d3bada78b8cc461eaafeca168a3f62aaad5b5d19c79d6a91d",
+    "identity_fpr_terms_test.csv": "6e95b5ae818dc9c7719743b8b6e61a346621385c3bdb2f77f7db541be3f1618b",
+    "identity_fpr_test.json": "655aaa9f391c6aa8806f718dbd9dcf24e0f47b5417350a5e0dc0ab747d511add",
+    "identity_swap_test.json": "ff02961e323ce00da432650cf64adb3ed760ecb463b85c6ee79684c1869c0c3a",
+    "metrics_test.json": "1a42f34069ab3a1585938bc6f1e1d98dbaeec2ba902eec7757e5c02008a2bcdb",
+    "metrics_validation.json": "37cee0ee974f23a4ee232d49e6a6e7ec50e051321df82fe5a98518545c5cc236",
+    "threshold_sweep_validation.csv": "702a535530d465d09d8cd2ad055ab6f81107e21443a3e1fcc3430e7c8b29a359"
+  },
+  "committed_hashed_utc": "2026-12-04T08:33:17+00:00",
+  "created_utc": "2026-12-03T09:22:04+00:00",
+  "external_assets": [
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": true,
+      "description": null,
+      "kind": "local_attributions",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/attributions_local/shap-partition_test_seed30.csv",
+      "sha256": "1b1ef91fa0b388e7f630def04a41232ca8a34090773775a3c387206441165ae9",
+      "size_bytes": 182767
+    },
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": true,
+      "description": null,
+      "kind": "local_attributions",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/attributions_local/shap-partition_validation_seed30.csv",
+      "sha256": "18edd08406daf6bf8454217774c3ed39807fbc01b5e043d3a138f820cda9bd2c",
+      "size_bytes": 175561
+    },
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": false,
+      "description": null,
+      "kind": "other",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/auxiliary/gradient_x_embedding_words_test.csv",
+      "sha256": "a9dde3b437c9ae39760e564d92de99f065e67aeec23e0734dd51d631090dbced",
+      "size_bytes": 76286
+    },
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": false,
+      "description": null,
+      "kind": "other",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/plots/diagnostics_test.png",
+      "sha256": "5027c40bab4bea4af03d93909a47c122d20ffbd41ab8f1bade9faa0f02d483d5",
+      "size_bytes": 172011
+    },
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": true,
+      "description": null,
+      "kind": "predictions_with_text",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/predictions/predictions_test.csv",
+      "sha256": "c34d9d2346178fde1481bcd71ed78075ac1fe6ff5f15952d32353434440a90ae",
+      "size_bytes": 135766
+    },
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": true,
+      "description": null,
+      "kind": "predictions_with_text",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/predictions/predictions_validation.csv",
+      "sha256": "059f3e11ad96db34244da826a4fdba5281e4c75a4d38bee1cf031dd6d290fff9",
+      "size_bytes": 139452
+    },
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": false,
+      "description": null,
+      "kind": "tokenizer",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/tokenizer/tokenizer.json",
+      "sha256": "db25aa8145ce0699a2457cf774766707f474768f6e4e0390e94c383dc386b097",
+      "size_bytes": 3558895
+    },
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": false,
+      "description": null,
+      "kind": "tokenizer",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/tokenizer/tokenizer_config.json",
+      "sha256": "4903bcd294e8ff8b840eb9c21909d2f910b466d250ac6e298a7438a7da63ef0d",
+      "size_bytes": 359
+    },
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": false,
+      "description": null,
+      "kind": "training_log",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/training_logs/ablation_training_history.csv",
+      "sha256": "fc5f9094968bf3da017d73f999aebb51459cb860120dba4df98ee4d3377621e8",
+      "size_bytes": 1905
+    },
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": false,
+      "description": null,
+      "kind": "training_log",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/training_logs/final_training_history.csv",
+      "sha256": "29678b30a15fab124caaeb5ca69268bcdbe6c297c61ffd60c65bbc55ccdb884b",
+      "size_bytes": 308
+    },
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": false,
+      "description": null,
+      "kind": "weights",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/weights/transformer_model/config.json",
+      "sha256": "7906e479b47ec47a5c42d64c64b2d216ccab42897bccad0918454619e6ab8fee",
+      "size_bytes": 821
+    },
+    {
+      "added_utc": "2026-12-03T09:22:04+00:00",
+      "contains_text": false,
+      "description": null,
+      "kind": "weights",
+      "location": "kaggle://datasets/anthony73/esa-12-roberta-base-fine-tune-external/v1/weights/transformer_model/model.safetensors",
+      "sha256": "04e2f82d5a30f34735e7733d3e4d3223693807ed9ac826fea6a9769de898941b",
+      "size_bytes": 498612800
+    }
+  ],
+  "run_id": "12_ROBERTA-BASE_FINE-TUNE_20261203T075209Z",
+  "source": {
+    "git_commit": "631d0b0d",
+    "kaggle_notebook": "https://www.kaggle.com/code/anthony73/esa-v2-12-roberta-base-fine-tune",
+    "kaggle_version": 1,
+    "notes": "Run on dataset v2 and split v2. It replaces the run on split v1, which is at git tag results-labels-v1."
+  },
+  "technique": "12_ROBERTA-BASE_FINE-TUNE"
+}

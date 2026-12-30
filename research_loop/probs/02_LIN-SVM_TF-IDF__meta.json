@@ -1,14 +1,14 @@
 {
   "artifact_sha256": {
-    "test": "133d725ce65fcf13",
-    "validation": "1d31ef5ec9a965c6"
+    "test": "ae88615186a302cf",
+    "validation": "7ed6b9071302991f"
   },
   "contains_text": false,
-  "dataset_version": "extremism_dataset_clean_v1",
+  "dataset_version": "extremism_dataset_clean_v2",
   "feature_family": "tfidf_word",
   "hyperparameters": {
-    "C": 10.0,
-    "class_weight": null,
+    "C": 3.0,
+    "class_weight": "balanced",
     "max_df": 0.95,
     "max_features": 50000,
     "min_df": 1,
@@ -18,22 +18,22 @@
     ],
     "sublinear_tf": true
   },
-  "kit_version": "1.0.0",
+  "kit_version": "1.1.0",
   "model_family": "calibrated_linear_svm",
   "random_seed": 30,
   "row_counts": {
-    "test": 450,
-    "validation": 450
+    "test": 765,
+    "validation": 765
   },
-  "run_id": "02_LIN-SVM_TF-IDF_20261008T073452Z",
+  "run_id": "02_LIN-SVM_TF-IDF_20261203T071541Z",
   "schema": [
     "row_id",
     "split",
     "y_true",
     "y_prob"
   ],
-  "selected_threshold": 0.485,
-  "split_version": "split_v1_stratified_70_15_15_seed30",
+  "selected_threshold": 0.5,
+  "split_version": "split_v2_keep_v1_extend_70_15_15_seed30",
   "technique": "02_LIN-SVM_TF-IDF",
   "test_set_used_for_selection": false,
   "threshold_metric": "accuracy",

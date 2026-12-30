@@ -9,10 +9,10 @@
     "masker": "\\W+",
     "max_evals": 500
   },
-  "kit_version": "1.0.0",
+  "kit_version": "1.1.0",
   "member": "E_twitter_large",
   "n_posts_explained": 200,
-  "n_words": 1416,
+  "n_words": 1498,
   "run_id": "shap-partition_test_seed30_member-E_twitter_large",
   "seed": 30,
   "split": "test",

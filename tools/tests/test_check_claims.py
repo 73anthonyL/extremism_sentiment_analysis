@@ -1,6 +1,7 @@
 """Behavioural and adversarial tests for tools/check_claims.py on synthetic artifacts."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -117,15 +118,18 @@ def test_changed_prose_number_is_refused(repo):
 
 
 def test_changed_prose_number_in_committed_draft_is_refused(tmp_path):
-    """Adversarial on the real files: 0.873 [C100] changed to 0.973 [C100] in a copy of the draft."""
+    """Adversarial on the real files: the number bound to [C100] is changed in a copy of the draft."""
     if not check_claims.DEFAULT_CLAIMS.is_file():
         pytest.skip("no committed CLAIMS.md")
     text = check_claims.DEFAULT_DRAFT.read_text()
-    assert "0.873 [C100]" in text
+    match = re.search(r"(\d)\.(\d+) \[C100\]", text)
+    assert match, "the committed draft no longer binds C100 to a decimal number"
+    written = f"{match.group(1)}.{match.group(2)}"
+    changed = f"{(int(match.group(1)) + 1) % 10}.{match.group(2)}"
     copy = tmp_path / "RESULTS_DRAFT.md"
-    copy.write_text(text.replace("0.873 [C100]", "0.973 [C100]"))
+    copy.write_text(text.replace(f"{written} [C100]", f"{changed} [C100]"))
     _, failures = run(check_claims.DEFAULT_CLAIMS, copy)
-    assert failures == ["C100 is written '0.973' in RESULTS_DRAFT.md, the claim says '0.873'"]
+    assert failures == [f"C100 is written '{changed}' in RESULTS_DRAFT.md, the claim says '{written}'"]
 
 
 def test_unbound_and_loose_ids_are_refused(repo):
@@ -206,11 +210,51 @@ def test_duplicate_id_is_refused(repo):
         parse_claims(claims)
 
 
-@pytest.mark.parametrize("bad_id", ["C1", "C0001", "X001", "c001"])
+@pytest.mark.parametrize("bad_id", ["C1", "C0001", "C0123", "C10000", "X001", "c001", "C1000a"])
 def test_malformed_id_is_refused(repo, bad_id):
     claims, _ = _write(repo, [GOOD[0].replace("C001", bad_id)])
     with pytest.raises(ClaimError, match="three digits"):
         parse_claims(claims)
+
+
+# --- four-digit ids (the three-digit ids ran out) ------------------------------------------------
+
+FOUR_DIGIT = [
+    _row("C999", CARD, "-", "rq1.test_accuracy", "0.856", 3),
+    _row("C1000", PAIRS, "*", "count()", "3", 0),
+    _row("C9999", PAIRS, "significant_holm=True", "count()", "2", 0),
+]
+
+
+def test_four_digit_ids_verify_and_bind(repo):
+    claims, draft = _write(repo, FOUR_DIGIT)
+    verified, failures = run(claims, draft, root=repo)
+    assert failures == [] and verified == len(FOUR_DIGIT)
+
+
+def test_changed_prose_number_with_a_four_digit_id_is_refused(repo):
+    """Adversarial: a four-digit id must be checked, not skipped as "not an id"."""
+    _fails(repo, FOUR_DIGIT[1:2], "written '4'", draft="There are 4 [C1000] pairs.\n")
+
+
+def test_altered_value_with_a_four_digit_id_is_refused(repo):
+    _fails(repo, [FOUR_DIGIT[1].replace("| 3 |", "| 4 |")], "C1000")
+
+
+def test_loose_and_unknown_four_digit_ids_are_refused(repo):
+    claims, draft = _write(repo, FOUR_DIGIT[1:2], draft="3 [C1000] pairs, see C1000.\n")
+    _, failures = run(claims, draft, root=repo)
+    assert failures == ["1 claim id(s) in DRAFT.md are not written as '<value> [Cnnn]'"]
+    _fails(repo, FOUR_DIGIT[1:2], "C1077 is cited", draft="3 [C1000] and 5 [C1077].\n")
+
+
+def test_a_four_digit_id_is_not_read_as_its_three_digit_prefix(repo):
+    """Adversarial: `[C1000]` must not bind C100, nor count as a loose C100."""
+    rows = [_row("C100", CARD, "-", "rq1.test_accuracy", "0.856", 3), FOUR_DIGIT[1]]
+    claims, draft = _write(repo, rows, draft="0.856 [C100] and 3 [C1000].\n")
+    verified, failures = run(claims, draft, root=repo)
+    assert failures == [] and verified == 2
+    _fails(repo, rows, "C100 is in the claims table but not bound", draft="3 [C1000] only.\n")
 
 
 def test_empty_table_is_refused(tmp_path):

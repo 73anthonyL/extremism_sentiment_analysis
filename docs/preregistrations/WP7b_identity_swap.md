@@ -204,3 +204,26 @@ restored predictors: `rq4_identity_swap.csv`, `rq4_identity_swap_directions.csv`
 and every `identity_swap_test.json` are byte-identical to the first run of
 commit `0ca755d4`, including `swap_map_sha256`. No WP7b result changed at
 any point of the WP3 freeze.
+
+## Dataset v2 (2026-12-03)
+
+The study adopted dataset v2 and split v2 before any model was run on them
+(`docs/RESEARCH_PLAN.md`, section 5). The reading rule, the swap map and the
+operations above are unchanged. Three things follow from the protocol, not
+from a WP7b result:
+
+* The comparison has nine techniques since `12_ROBERTA-BASE_FINE-TUNE` was
+  run, so the Holm family is 9 x 2 x 3 = 54 rows and the secondary family is
+  the 18 swap rows. The reading rule is applied to every technique in the
+  comparison, as the rule's last paragraph already says for the classical
+  ones.
+* The neutral panel is WP7's. Under WP7's panel rule "humans" fails the
+  label-balance check on the dataset v2 training split and "community" takes
+  its place (`docs/RESEARCH_PLAN.md`, WP7). `identity_swap.py` now applies
+  the same panel check as `identity_counterfactual.py`.
+* The gap below which techniques are not ranked is about 19 rows on the
+  765-row test split (it was 14 on the 450-row split).
+
+The population on the dataset v2 test split is 121 posts (50 non-extremist,
+71 extremist). The figures in the amendments above are those of the dataset
+v1 runs, which are at tag `results-labels-v1`.

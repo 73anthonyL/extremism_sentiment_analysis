@@ -1,0 +1,682 @@
+{
+  "artifact_sha256": {
+    "ablation": "649c9566038651e2",
+    "contrasts": "ed2e1a8bcf37c4a6",
+    "probes": "51d8db88aee23ea2"
+  },
+  "auc_ranked_on": "probe log-odds",
+  "base_snapshots": {
+    "GroNLP/hateBERT": {
+      "hub_commit": "ab7a2d40f6c973cb57e63f23bfa2b51d981d028c",
+      "path": "/root/.cache/huggingface/hub/models--GroNLP--hateBERT/snapshots/ab7a2d40f6c973cb57e63f23bfa2b51d981d028c"
+    },
+    "cardiffnlp/twitter-roberta-base-hate-latest": {
+      "hub_commit": "cc56585908cbda6d04ba2e1234d911fd1578c9ab",
+      "path": "/root/.cache/huggingface/hub/models--cardiffnlp--twitter-roberta-base-hate-latest/snapshots/cc56585908cbda6d04ba2e1234d911fd1578c9ab"
+    },
+    "cardiffnlp/twitter-roberta-large-hate-latest": {
+      "hub_commit": "f20e282dd9fad32ade73e452cfe55c263a33aa3c",
+      "path": "/root/.cache/huggingface/hub/models--cardiffnlp--twitter-roberta-large-hate-latest/snapshots/f20e282dd9fad32ade73e452cfe55c263a33aa3c"
+    },
+    "facebook/roberta-hate-speech-dynabench-r4-target": {
+      "hub_commit": "391c99ab8b3f65beb77746a2cf6ddf1ddf9817e6",
+      "path": "/root/.cache/huggingface/hub/models--facebook--roberta-hate-speech-dynabench-r4-target/snapshots/391c99ab8b3f65beb77746a2cf6ddf1ddf9817e6"
+    }
+  },
+  "config": {
+    "bootstrap": {
+      "ci_level": 0.95,
+      "n_resamples": 1000,
+      "seed": 30
+    },
+    "control_task": {
+      "seed": 30
+    },
+    "dataset_version": "extremism_dataset_clean_v2",
+    "error_analysis": {
+      "include_text_preview": false
+    },
+    "external": {
+      "save_hidden_states": false
+    },
+    "identity_direction": {
+      "enabled": true,
+      "layer": "final",
+      "n_random_directions": 10,
+      "random_seed": 30,
+      "screening_threshold": 0.5
+    },
+    "inference": {
+      "batch_size": 64,
+      "use_amp_if_cuda": true
+    },
+    "models": [
+      {
+        "base_id": "base_twitter_roberta_base_identity",
+        "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+        "component": "single",
+        "kind": "fine_tuned",
+        "model_id": "ft_07",
+        "seed": 30,
+        "source": "single",
+        "text_normalization": "identity"
+      },
+      {
+        "base_id": "base_twitter_roberta_base_minimal",
+        "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+        "component": "A_anchor",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_a_anchor_s17",
+        "seed": 17,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "base_id": "base_twitter_roberta_base_minimal",
+        "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+        "component": "A_anchor",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_a_anchor_s30",
+        "seed": 30,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "base_id": "base_twitter_roberta_base_minimal",
+        "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+        "component": "A_anchor",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_a_anchor_s73",
+        "seed": 73,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "base_id": "base_dynabench",
+        "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
+        "component": "B_dynabench",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_b_dynabench_s17",
+        "seed": 17,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "base_id": "base_dynabench",
+        "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
+        "component": "B_dynabench",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_b_dynabench_s30",
+        "seed": 30,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "base_id": "base_dynabench",
+        "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
+        "component": "B_dynabench",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_b_dynabench_s73",
+        "seed": 73,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "base_id": "base_hatebert",
+        "checkpoint": "GroNLP/hateBERT",
+        "component": "C_hatebert",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_c_hatebert_s17",
+        "seed": 17,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "base_id": "base_hatebert",
+        "checkpoint": "GroNLP/hateBERT",
+        "component": "C_hatebert",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_c_hatebert_s30",
+        "seed": 30,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "base_id": "base_hatebert",
+        "checkpoint": "GroNLP/hateBERT",
+        "component": "C_hatebert",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_c_hatebert_s73",
+        "seed": 73,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "base_id": "base_twitter_roberta_large",
+        "checkpoint": "cardiffnlp/twitter-roberta-large-hate-latest",
+        "component": "E_twitter_large",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_e_twitter_large_s17",
+        "seed": 17,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "base_id": "base_twitter_roberta_large",
+        "checkpoint": "cardiffnlp/twitter-roberta-large-hate-latest",
+        "component": "E_twitter_large",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_e_twitter_large_s30",
+        "seed": 30,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "base_id": "base_twitter_roberta_large",
+        "checkpoint": "cardiffnlp/twitter-roberta-large-hate-latest",
+        "component": "E_twitter_large",
+        "kind": "fine_tuned",
+        "model_id": "ft_11_e_twitter_large_s73",
+        "seed": 73,
+        "source": "pool",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+        "kind": "pretrained_base",
+        "model_id": "base_twitter_roberta_base_identity",
+        "paired_with": "ft_07",
+        "text_normalization": "identity"
+      },
+      {
+        "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+        "kind": "pretrained_base",
+        "model_id": "base_twitter_roberta_base_minimal",
+        "paired_with": "ft_11_a_anchor_s30",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
+        "kind": "pretrained_base",
+        "model_id": "base_dynabench",
+        "paired_with": "ft_11_b_dynabench_s30",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "checkpoint": "GroNLP/hateBERT",
+        "kind": "pretrained_base",
+        "model_id": "base_hatebert",
+        "paired_with": "ft_11_c_hatebert_s30",
+        "text_normalization": "minimal_twitter"
+      },
+      {
+        "checkpoint": "cardiffnlp/twitter-roberta-large-hate-latest",
+        "kind": "pretrained_base",
+        "model_id": "base_twitter_roberta_large",
+        "paired_with": "ft_11_e_twitter_large_s30",
+        "text_normalization": "minimal_twitter"
+      }
+    ],
+    "probe": {
+      "c_grid": [
+        0.001,
+        0.01,
+        0.1,
+        1.0
+      ],
+      "cv_folds": 5,
+      "cv_seed": 30,
+      "max_iter": 5000,
+      "pooling": "mean"
+    },
+    "project_name": "extremism_text_classification_comparison",
+    "random_seed": 30,
+    "reproduction_tolerance": 0.01,
+    "role": "probe",
+    "sources": {
+      "pool": "11_MULTI-CHECKPOINT_LOGIT-POOL",
+      "single": "07_TWITTER-ROBERTA_FINE-TUNE"
+    },
+    "split_version": "split_v2_keep_v1_extend_70_15_15_seed30",
+    "technique_name": "13_TRANSFORMER-LAYER-PROBES"
+  },
+  "contains_text": false,
+  "control_task": {
+    "cutoff": 0.5555555555555556,
+    "seed": 30,
+    "train_control_positive_share": 0.25756726457399104,
+    "train_label_positive_share": 0.26653587443946186
+  },
+  "dataset_version": "extremism_dataset_clean_v2",
+  "environment": {
+    "cuda": true,
+    "gpu": "Tesla T4",
+    "joblib": "1.5.3",
+    "numpy": "2.0.2",
+    "pandas": "2.3.3",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.35",
+    "python": "3.12.13",
+    "shap": "0.51.0",
+    "sklearn": "1.6.1",
+    "torch": "2.10.0+cu128",
+    "transformers": "5.0.0"
+  },
+  "holm_family": "identity_probe rows at a locked threshold (07 and 11 pooled)",
+  "identity_test_posts": {
+    "extremist": 122,
+    "non_extremist": 135
+  },
+  "kit_version": "1.1.0",
+  "lexicon": {
+    "n_entries": 96,
+    "path": "/kaggle/input/datasets/anthony73/extremism-repo-tools/data/lexicons/identity_terms.txt",
+    "sha256_16": "4c6eb3cf088d3e47"
+  },
+  "locked_thresholds": {
+    "07_TWITTER-ROBERTA_FINE-TUNE": 0.52,
+    "11_MULTI-CHECKPOINT_LOGIT-POOL": 0.605
+  },
+  "models": {
+    "base_dynabench": {
+      "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
+      "hidden_size": 768,
+      "hub_commit": "391c99ab8b3f65beb77746a2cf6ddf1ddf9817e6",
+      "inference_dtype": "float32",
+      "kind": "pretrained_base",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "Hub snapshot, float32 weights under float16 autocast",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/B_dynabench",
+      "weights_dir": null
+    },
+    "base_hatebert": {
+      "checkpoint": "GroNLP/hateBERT",
+      "hidden_size": 768,
+      "hub_commit": "ab7a2d40f6c973cb57e63f23bfa2b51d981d028c",
+      "inference_dtype": "float32",
+      "kind": "pretrained_base",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "Hub snapshot, float32 weights under float16 autocast",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/C_hatebert",
+      "weights_dir": null
+    },
+    "base_twitter_roberta_base_identity": {
+      "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+      "hidden_size": 768,
+      "hub_commit": "cc56585908cbda6d04ba2e1234d911fd1578c9ab",
+      "inference_dtype": "float32",
+      "kind": "pretrained_base",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "Hub snapshot, float32 weights under float16 autocast",
+      "text_normalization": "identity",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-07-twitter-roberta-fine-tune-external/tokenizer",
+      "weights_dir": null
+    },
+    "base_twitter_roberta_base_minimal": {
+      "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+      "hidden_size": 768,
+      "hub_commit": "cc56585908cbda6d04ba2e1234d911fd1578c9ab",
+      "inference_dtype": "float32",
+      "kind": "pretrained_base",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "Hub snapshot, float32 weights under float16 autocast",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/A_anchor",
+      "weights_dir": null
+    },
+    "base_twitter_roberta_large": {
+      "checkpoint": "cardiffnlp/twitter-roberta-large-hate-latest",
+      "hidden_size": 1024,
+      "hub_commit": "f20e282dd9fad32ade73e452cfe55c263a33aa3c",
+      "inference_dtype": "float32",
+      "kind": "pretrained_base",
+      "max_length": 192,
+      "n_layers": 25,
+      "precision_source": "Hub snapshot, float32 weights under float16 autocast",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/E_twitter_large",
+      "weights_dir": null
+    },
+    "ft_07": {
+      "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+      "hidden_size": 768,
+      "hub_commit": null,
+      "inference_dtype": "float32",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "notebook 07 serves float32 weights under float16 autocast",
+      "text_normalization": "identity",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-07-twitter-roberta-fine-tune-external/tokenizer",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-07-twitter-roberta-fine-tune-external/weights/transformer_model"
+    },
+    "ft_11_a_anchor_s17": {
+      "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+      "hidden_size": 768,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/A_anchor",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-A_anchor-seed17"
+    },
+    "ft_11_a_anchor_s30": {
+      "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+      "hidden_size": 768,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/A_anchor",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-A_anchor-seed30"
+    },
+    "ft_11_a_anchor_s73": {
+      "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+      "hidden_size": 768,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/A_anchor",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-A_anchor-seed73"
+    },
+    "ft_11_b_dynabench_s17": {
+      "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
+      "hidden_size": 768,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/B_dynabench",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-B_dynabench-seed17"
+    },
+    "ft_11_b_dynabench_s30": {
+      "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
+      "hidden_size": 768,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/B_dynabench",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-B_dynabench-seed30"
+    },
+    "ft_11_b_dynabench_s73": {
+      "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
+      "hidden_size": 768,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/B_dynabench",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-B_dynabench-seed73"
+    },
+    "ft_11_c_hatebert_s17": {
+      "checkpoint": "GroNLP/hateBERT",
+      "hidden_size": 768,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/C_hatebert",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-C_hatebert-seed17"
+    },
+    "ft_11_c_hatebert_s30": {
+      "checkpoint": "GroNLP/hateBERT",
+      "hidden_size": 768,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/C_hatebert",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-C_hatebert-seed30"
+    },
+    "ft_11_c_hatebert_s73": {
+      "checkpoint": "GroNLP/hateBERT",
+      "hidden_size": 768,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 13,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/C_hatebert",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-C_hatebert-seed73"
+    },
+    "ft_11_e_twitter_large_s17": {
+      "checkpoint": "cardiffnlp/twitter-roberta-large-hate-latest",
+      "hidden_size": 1024,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 25,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/E_twitter_large",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-E_twitter_large-seed17"
+    },
+    "ft_11_e_twitter_large_s30": {
+      "checkpoint": "cardiffnlp/twitter-roberta-large-hate-latest",
+      "hidden_size": 1024,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 25,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/E_twitter_large",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-E_twitter_large-seed30"
+    },
+    "ft_11_e_twitter_large_s73": {
+      "checkpoint": "cardiffnlp/twitter-roberta-large-hate-latest",
+      "hidden_size": 1024,
+      "hub_commit": null,
+      "inference_dtype": "float16",
+      "kind": "fine_tuned",
+      "max_length": 192,
+      "n_layers": 25,
+      "precision_source": "11_MULTI-CHECKPOINT_LOGIT-POOL best_config.json runs",
+      "text_normalization": "minimal_twitter",
+      "tokenizer_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/tokenizer/E_twitter_large",
+      "weights_dir": "/kaggle/input/datasets/anthony73/esa-11-multi-checkpoint-logit-pool-external/weights/member-E_twitter_large-seed73"
+    }
+  },
+  "pool": {
+    "components": [
+      "A_anchor",
+      "B_dynabench",
+      "C_hatebert",
+      "E_twitter_large"
+    ],
+    "logit_clip_eps": 1e-06,
+    "sigmoid_clip": 40.0,
+    "weights": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ]
+  },
+  "preregistration": "docs/preregistrations/WP9_layer_probes.md",
+  "probe_fit_warnings": {
+    "DeprecationWarning": 17783
+  },
+  "probe_kit_version": "1.1.0",
+  "probe_self_check": {
+    "chosen_c": 0.001,
+    "max_coef_gap_vs_plain_l2": 2.2193167058060306e-05,
+    "seconds": 0.15,
+    "warnings": {
+      "DeprecationWarning": 21
+    }
+  },
+  "random_seed": 30,
+  "run_id": "13_TRANSFORMER-LAYER-PROBES_20261203T195010Z",
+  "split_version": "split_v2_keep_v1_extend_70_15_15_seed30",
+  "tables": {
+    "ablation": {
+      "columns": [
+        "model_id",
+        "source_technique",
+        "seed",
+        "population",
+        "direction",
+        "n_posts",
+        "threshold",
+        "threshold_kind",
+        "mean_p_before",
+        "mean_p_after",
+        "mean_delta",
+        "median_delta",
+        "random_delta_p95",
+        "n_random_directions",
+        "n_flagged_before",
+        "n_flagged_after",
+        "n_flip_pos_to_neg",
+        "n_flip_neg_to_pos",
+        "wilcoxon_p",
+        "mcnemar_p",
+        "wilcoxon_p_holm",
+        "mcnemar_p_holm"
+      ],
+      "file": "rq4_identity_direction_ablation.csv",
+      "rows": 56
+    },
+    "contrasts": {
+      "columns": [
+        "contrast",
+        "model_id",
+        "reference_id",
+        "layer",
+        "task",
+        "split",
+        "n_posts",
+        "difference",
+        "difference_low",
+        "difference_high",
+        "n_boot",
+        "n_boot_valid",
+        "ci_level"
+      ],
+      "file": "rq3_layer_probe_contrasts.csv",
+      "rows": 2358
+    },
+    "probes": {
+      "columns": [
+        "model_id",
+        "model_kind",
+        "source_technique",
+        "component",
+        "checkpoint",
+        "seed",
+        "text_normalization",
+        "n_layers",
+        "hidden_size",
+        "layer",
+        "task",
+        "split",
+        "n_posts",
+        "n_positive",
+        "probe_c",
+        "cv_auc_train",
+        "roc_auc",
+        "roc_auc_low",
+        "roc_auc_high",
+        "accuracy",
+        "accuracy_low",
+        "accuracy_high",
+        "majority_accuracy",
+        "n_saturated",
+        "n_boot",
+        "n_boot_valid",
+        "ci_level"
+      ],
+      "file": "rq3_layer_probes.csv",
+      "rows": 1692
+    }
+  },
+  "target_positive_counts": {
+    "test": {
+      "control_word_type": 211,
+      "extremist_label": 206,
+      "identity_term_present": 257
+    },
+    "train": {
+      "control_word_type": 919,
+      "extremist_label": 951,
+      "identity_term_present": 1216
+    },
+    "validation": {
+      "control_word_type": 197,
+      "extremist_label": 212,
+      "identity_term_present": 272
+    }
+  },
+  "technique": "13_TRANSFORMER-LAYER-PROBES",
+  "test_set_used_for_selection": false,
+  "verification": [
+    {
+      "max_abs_diff": 1.1102230246251565e-16,
+      "mean_abs_diff": 4.446504439158198e-17,
+      "n_rows": 765,
+      "split": "validation",
+      "technique": "07_TWITTER-ROBERTA_FINE-TUNE",
+      "tolerance": 0.01
+    },
+    {
+      "max_abs_diff": 1.1102230246251565e-16,
+      "mean_abs_diff": 4.156958682506187e-17,
+      "n_rows": 765,
+      "split": "validation",
+      "technique": "11_MULTI-CHECKPOINT_LOGIT-POOL",
+      "tolerance": 0.01
+    },
+    {
+      "max_abs_diff": 1.1102230246251565e-16,
+      "mean_abs_diff": 4.512548649926596e-17,
+      "n_rows": 765,
+      "split": "test",
+      "technique": "07_TWITTER-ROBERTA_FINE-TUNE",
+      "tolerance": 0.01
+    },
+    {
+      "max_abs_diff": 1.1102230246251565e-16,
+      "mean_abs_diff": 4.414502759348103e-17,
+      "n_rows": 765,
+      "split": "test",
+      "technique": "11_MULTI-CHECKPOINT_LOGIT-POOL",
+      "tolerance": 0.01
+    }
+  ]
+}

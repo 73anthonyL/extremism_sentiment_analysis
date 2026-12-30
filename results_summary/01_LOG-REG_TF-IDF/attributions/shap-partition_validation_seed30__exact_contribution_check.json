@@ -1,0 +1,44 @@
+{
+  "coefficient_check_by_weight": {
+    "bottom_half": {
+      "n_words": 1270,
+      "sign_agreement": 0.6992,
+      "spearman_shap_vs_coefficient": 0.3527
+    },
+    "median_abs_coefficient": 0.1799,
+    "top_half": {
+      "n_words": 1270,
+      "sign_agreement": 0.9409,
+      "spearman_shap_vs_coefficient": 0.8933
+    }
+  },
+  "explainer": "shap.PartitionExplainer(maskers.Text(r'\\W+'))",
+  "min_words_per_post": 5,
+  "model": {
+    "n_features": 50000,
+    "n_ngram_features": 41114,
+    "share_of_absolute_weight_on_ngrams": 0.7537
+  },
+  "n_post_word_pairs": 12826,
+  "n_post_words_outside_the_model_vocabulary": 1690,
+  "n_posts": 765,
+  "n_posts_scored": 735,
+  "per_post_file_vs_committed_table_max_abs_diff": 4.76e-09,
+  "post_word_sign_agreement": 0.8701,
+  "rule": "diagnostic; the pass rule is the coefficient check of tools/validate_shap.py",
+  "run_id": "shap-partition_validation_seed30",
+  "split": "validation",
+  "technique": "01_LOG-REG_TF-IDF",
+  "within_post_spearman": {
+    "median": 0.9394,
+    "q25": 0.8982,
+    "q75": 0.9649,
+    "share_of_posts_at_least_0_8": 0.9279
+  },
+  "word_level": {
+    "n_words": 2540,
+    "spearman_exact_vs_coefficient": 0.973,
+    "spearman_shap_vs_coefficient": 0.775,
+    "spearman_shap_vs_exact": 0.7869
+  }
+}

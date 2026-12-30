@@ -11,8 +11,8 @@
         30,
         73
       ],
-      "validation_accuracy_at_0_50": 0.86,
-      "validation_correct": 387
+      "validation_accuracy_at_0_50": 0.8901960784313725,
+      "validation_correct": 681
     },
     {
       "admitted": true,
@@ -25,8 +25,8 @@
         30,
         73
       ],
-      "validation_accuracy_at_0_50": 0.8688888888888889,
-      "validation_correct": 391
+      "validation_accuracy_at_0_50": 0.9058823529411765,
+      "validation_correct": 693
     },
     {
       "admitted": true,
@@ -39,8 +39,8 @@
         30,
         73
       ],
-      "validation_accuracy_at_0_50": 0.8466666666666667,
-      "validation_correct": 381
+      "validation_accuracy_at_0_50": 0.8601307189542484,
+      "validation_correct": 658
     },
     {
       "admitted": false,
@@ -53,8 +53,8 @@
         30,
         73
       ],
-      "validation_accuracy_at_0_50": 0.7733333333333333,
-      "validation_correct": 348
+      "validation_accuracy_at_0_50": 0.8156862745098039,
+      "validation_correct": 624
     },
     {
       "admitted": true,
@@ -67,8 +67,8 @@
         30,
         73
       ],
-      "validation_accuracy_at_0_50": 0.86,
-      "validation_correct": 387
+      "validation_accuracy_at_0_50": 0.9058823529411765,
+      "validation_correct": 693
     },
     {
       "admitted": true,
@@ -81,8 +81,8 @@
         30,
         73
       ],
-      "validation_accuracy_at_0_50": 0.8644444444444445,
-      "validation_correct": 389
+      "validation_accuracy_at_0_50": 0.8928104575163399,
+      "validation_correct": 683
     }
   ],
   "anchor_fallback_engaged": false,
@@ -126,7 +126,7 @@
       "note": "primary checkpoint available"
     }
   },
-  "dataset_version": "extremism_dataset_clean_v1",
+  "dataset_version": "extremism_dataset_clean_v2",
   "derived_by": "tools/notebook_kit.py",
   "device": "cuda",
   "drop_log": [],
@@ -136,12 +136,12 @@
   },
   "external_pretraining": "per component, as published: Twitter text then hate-speech data (A, E, F), hate-speech data (B), Reddit abusive-language text (C), general text only (D)",
   "feature_family": "contextual_transformer_logit_probability_pooling",
-  "fit_seconds": 1502.9438133239746,
+  "fit_seconds": 2294.556538581848,
   "gate": {
     "anchor_fallback_engaged": false,
     "passed": true,
-    "rule": "at least 392 of 450 validation rows correct at the locked threshold, and the anchor-only fallback not engaged",
-    "validation_correct": 393
+    "rule": "at least 667 of 765 validation rows correct at the locked threshold, and the anchor-only fallback not engaged",
+    "validation_correct": 700
   },
   "hyperparameters": {
     "component_run_configs": {
@@ -197,7 +197,7 @@
         "gradient_checkpointing": false,
         "label_smoothing": 0.0,
         "layerwise_lr_decay": null,
-        "learning_rate": 3e-05,
+        "learning_rate": 2e-05,
         "max_length": 192,
         "num_epochs": 3,
         "orientation_swap": false,
@@ -267,7 +267,7 @@
     }
   },
   "in_comparison": true,
-  "kit_version": "1.0.0",
+  "kit_version": "1.1.0",
   "members": [
     {
       "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
@@ -278,7 +278,7 @@
         30,
         73
       ],
-      "validation_accuracy_at_0_50": 0.86,
+      "validation_accuracy_at_0_50": 0.8901960784313725,
       "weight": 1.0
     },
     {
@@ -290,19 +290,19 @@
         30,
         73
       ],
-      "validation_accuracy_at_0_50": 0.8688888888888889,
+      "validation_accuracy_at_0_50": 0.9058823529411765,
       "weight": 1.0
     },
     {
       "checkpoint": "GroNLP/hateBERT",
-      "learning_rate": 3e-05,
+      "learning_rate": 2e-05,
       "member": "C_hatebert",
       "seeds": [
         17,
         30,
         73
       ],
-      "validation_accuracy_at_0_50": 0.8466666666666667,
+      "validation_accuracy_at_0_50": 0.8601307189542484,
       "weight": 1.0
     },
     {
@@ -314,7 +314,7 @@
         30,
         73
       ],
-      "validation_accuracy_at_0_50": 0.86,
+      "validation_accuracy_at_0_50": 0.9058823529411765,
       "weight": 1.0
     }
   ],
@@ -326,7 +326,7 @@
   "provenance": "derived_from_probs",
   "random_seed": 30,
   "recomputable": true,
-  "run_id": "11_MULTI-CHECKPOINT_LOGIT-POOL_20261008T093502Z",
+  "run_id": "11_MULTI-CHECKPOINT_LOGIT-POOL_20261203T092149Z",
   "runs": [
     {
       "batch_size": 8,
@@ -342,7 +342,23 @@
       "reused_from_screen": false,
       "seed": 17,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8488888888888889
+      "training_time_validation_accuracy_at_0_50": 0.8993464052287582
+    },
+    {
+      "batch_size": 8,
+      "best_epoch": 2,
+      "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
+      "component": "A_anchor",
+      "epochs_trained": 3,
+      "gradient_accumulation_steps": 2,
+      "gradient_checkpointing": false,
+      "head_policy": "pretrained",
+      "inference_dtype": "float16",
+      "learning_rate": 3e-05,
+      "reused_from_screen": false,
+      "seed": 30,
+      "training_precision": "float16_autocast",
+      "training_time_validation_accuracy_at_0_50": 0.8810457516339869
     },
     {
       "batch_size": 8,
@@ -356,57 +372,9 @@
       "inference_dtype": "float16",
       "learning_rate": 3e-05,
       "reused_from_screen": false,
-      "seed": 30,
-      "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.86
-    },
-    {
-      "batch_size": 8,
-      "best_epoch": 3,
-      "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
-      "component": "A_anchor",
-      "epochs_trained": 3,
-      "gradient_accumulation_steps": 2,
-      "gradient_checkpointing": false,
-      "head_policy": "pretrained",
-      "inference_dtype": "float16",
-      "learning_rate": 3e-05,
-      "reused_from_screen": false,
       "seed": 73,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8644444444444445
-    },
-    {
-      "batch_size": 8,
-      "best_epoch": 3,
-      "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
-      "component": "B_dynabench",
-      "epochs_trained": 3,
-      "gradient_accumulation_steps": 2,
-      "gradient_checkpointing": false,
-      "head_policy": "pretrained",
-      "inference_dtype": "float16",
-      "learning_rate": 3e-05,
-      "reused_from_screen": false,
-      "seed": 17,
-      "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8755555555555555
-    },
-    {
-      "batch_size": 8,
-      "best_epoch": 3,
-      "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
-      "component": "B_dynabench",
-      "epochs_trained": 3,
-      "gradient_accumulation_steps": 2,
-      "gradient_checkpointing": false,
-      "head_policy": "pretrained",
-      "inference_dtype": "float16",
-      "learning_rate": 3e-05,
-      "reused_from_screen": true,
-      "seed": 30,
-      "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8577777777777778
+      "training_time_validation_accuracy_at_0_50": 0.8901960784313725
     },
     {
       "batch_size": 8,
@@ -420,9 +388,73 @@
       "inference_dtype": "float16",
       "learning_rate": 3e-05,
       "reused_from_screen": false,
+      "seed": 17,
+      "training_precision": "float16_autocast",
+      "training_time_validation_accuracy_at_0_50": 0.8967320261437909
+    },
+    {
+      "batch_size": 8,
+      "best_epoch": 1,
+      "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
+      "component": "B_dynabench",
+      "epochs_trained": 2,
+      "gradient_accumulation_steps": 2,
+      "gradient_checkpointing": false,
+      "head_policy": "pretrained",
+      "inference_dtype": "float16",
+      "learning_rate": 3e-05,
+      "reused_from_screen": true,
+      "seed": 30,
+      "training_precision": "float16_autocast",
+      "training_time_validation_accuracy_at_0_50": 0.9058823529411765
+    },
+    {
+      "batch_size": 8,
+      "best_epoch": 3,
+      "checkpoint": "facebook/roberta-hate-speech-dynabench-r4-target",
+      "component": "B_dynabench",
+      "epochs_trained": 3,
+      "gradient_accumulation_steps": 2,
+      "gradient_checkpointing": false,
+      "head_policy": "pretrained",
+      "inference_dtype": "float16",
+      "learning_rate": 3e-05,
+      "reused_from_screen": false,
       "seed": 73,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8533333333333334
+      "training_time_validation_accuracy_at_0_50": 0.9032679738562092
+    },
+    {
+      "batch_size": 8,
+      "best_epoch": 2,
+      "checkpoint": "GroNLP/hateBERT",
+      "component": "C_hatebert",
+      "epochs_trained": 3,
+      "gradient_accumulation_steps": 2,
+      "gradient_checkpointing": false,
+      "head_policy": "fresh",
+      "inference_dtype": "float16",
+      "learning_rate": 2e-05,
+      "reused_from_screen": false,
+      "seed": 17,
+      "training_precision": "float16_autocast",
+      "training_time_validation_accuracy_at_0_50": 0.8679738562091504
+    },
+    {
+      "batch_size": 8,
+      "best_epoch": 3,
+      "checkpoint": "GroNLP/hateBERT",
+      "component": "C_hatebert",
+      "epochs_trained": 3,
+      "gradient_accumulation_steps": 2,
+      "gradient_checkpointing": false,
+      "head_policy": "fresh",
+      "inference_dtype": "float16",
+      "learning_rate": 2e-05,
+      "reused_from_screen": true,
+      "seed": 30,
+      "training_precision": "float16_autocast",
+      "training_time_validation_accuracy_at_0_50": 0.8601307189542484
     },
     {
       "batch_size": 8,
@@ -434,43 +466,11 @@
       "gradient_checkpointing": false,
       "head_policy": "fresh",
       "inference_dtype": "float16",
-      "learning_rate": 3e-05,
-      "reused_from_screen": false,
-      "seed": 17,
-      "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8266666666666667
-    },
-    {
-      "batch_size": 8,
-      "best_epoch": 2,
-      "checkpoint": "GroNLP/hateBERT",
-      "component": "C_hatebert",
-      "epochs_trained": 3,
-      "gradient_accumulation_steps": 2,
-      "gradient_checkpointing": false,
-      "head_policy": "fresh",
-      "inference_dtype": "float16",
-      "learning_rate": 3e-05,
-      "reused_from_screen": true,
-      "seed": 30,
-      "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8377777777777777
-    },
-    {
-      "batch_size": 8,
-      "best_epoch": 2,
-      "checkpoint": "GroNLP/hateBERT",
-      "component": "C_hatebert",
-      "epochs_trained": 3,
-      "gradient_accumulation_steps": 2,
-      "gradient_checkpointing": false,
-      "head_policy": "fresh",
-      "inference_dtype": "float16",
-      "learning_rate": 3e-05,
+      "learning_rate": 2e-05,
       "reused_from_screen": false,
       "seed": 73,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8488888888888889
+      "training_time_validation_accuracy_at_0_50": 0.8496732026143791
     },
     {
       "batch_size": 8,
@@ -486,7 +486,7 @@
       "reused_from_screen": false,
       "seed": 17,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.78
+      "training_time_validation_accuracy_at_0_50": 0.7542483660130719
     },
     {
       "batch_size": 8,
@@ -502,7 +502,7 @@
       "reused_from_screen": true,
       "seed": 30,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.7888888888888889
+      "training_time_validation_accuracy_at_0_50": 0.8366013071895425
     },
     {
       "batch_size": 8,
@@ -518,7 +518,7 @@
       "reused_from_screen": false,
       "seed": 73,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.68
+      "training_time_validation_accuracy_at_0_50": 0.7738562091503268
     },
     {
       "batch_size": 8,
@@ -534,7 +534,23 @@
       "reused_from_screen": false,
       "seed": 17,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8577777777777778
+      "training_time_validation_accuracy_at_0_50": 0.8980392156862745
+    },
+    {
+      "batch_size": 8,
+      "best_epoch": 3,
+      "checkpoint": "cardiffnlp/twitter-roberta-large-hate-latest",
+      "component": "E_twitter_large",
+      "epochs_trained": 3,
+      "gradient_accumulation_steps": 2,
+      "gradient_checkpointing": false,
+      "head_policy": "fresh",
+      "inference_dtype": "float16",
+      "learning_rate": 2e-05,
+      "reused_from_screen": true,
+      "seed": 30,
+      "training_precision": "float16_autocast",
+      "training_time_validation_accuracy_at_0_50": 0.9058823529411765
     },
     {
       "batch_size": 8,
@@ -547,26 +563,10 @@
       "head_policy": "fresh",
       "inference_dtype": "float16",
       "learning_rate": 2e-05,
-      "reused_from_screen": true,
-      "seed": 30,
-      "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8577777777777778
-    },
-    {
-      "batch_size": 8,
-      "best_epoch": 2,
-      "checkpoint": "cardiffnlp/twitter-roberta-large-hate-latest",
-      "component": "E_twitter_large",
-      "epochs_trained": 3,
-      "gradient_accumulation_steps": 2,
-      "gradient_checkpointing": false,
-      "head_policy": "fresh",
-      "inference_dtype": "float16",
-      "learning_rate": 2e-05,
       "reused_from_screen": false,
       "seed": 73,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8511111111111112
+      "training_time_validation_accuracy_at_0_50": 0.8705882352941177
     },
     {
       "batch_size": 8,
@@ -582,7 +582,7 @@
       "reused_from_screen": false,
       "seed": 17,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8622222222222222
+      "training_time_validation_accuracy_at_0_50": 0.8888888888888888
     },
     {
       "batch_size": 8,
@@ -598,11 +598,11 @@
       "reused_from_screen": false,
       "seed": 30,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8622222222222222
+      "training_time_validation_accuracy_at_0_50": 0.8928104575163399
     },
     {
       "batch_size": 8,
-      "best_epoch": 2,
+      "best_epoch": 3,
       "checkpoint": "cardiffnlp/twitter-roberta-base-hate-latest",
       "component": "F_anchor_fgm",
       "epochs_trained": 3,
@@ -614,7 +614,7 @@
       "reused_from_screen": false,
       "seed": 73,
       "training_precision": "float16_autocast",
-      "training_time_validation_accuracy_at_0_50": 0.8688888888888889
+      "training_time_validation_accuracy_at_0_50": 0.8875816993464052
     }
   ],
   "screened_learning_rates": {
@@ -638,7 +638,7 @@
         2e-05,
         3e-05
       ],
-      "selected": 3e-05
+      "selected": 2e-05
     },
     "D_deberta": {
       "candidates": [
@@ -664,10 +664,10 @@
     }
   },
   "selected_config_id": "strategy_primary",
-  "selected_threshold": 0.5,
-  "selection_reason": "Primary retained; the largest challenger gain was 0 correct validation rows, below the required 3.",
+  "selected_threshold": 0.605,
+  "selection_reason": "Primary retained; the largest challenger gain was 2 correct validation rows, below the required 5.",
   "selection_rule": "primary strategy unless a challenger gains the required number of correct validation rows; anchor alone if the selected pool trails it by the fallback margin",
-  "split_version": "split_v1_stratified_70_15_15_seed30",
+  "split_version": "split_v2_keep_v1_extend_70_15_15_seed30",
   "strategies": [
     {
       "components": [
@@ -679,7 +679,7 @@
       "config_id": "strategy_primary",
       "selected": true,
       "status": "evaluated",
-      "validation_correct": 393,
+      "validation_correct": 694,
       "weights": [
         1.0,
         1.0,
@@ -695,10 +695,10 @@
         "E_twitter_large"
       ],
       "config_id": "strategy_C1_anchor_x2",
-      "gain_over_primary": -1,
+      "gain_over_primary": 1,
       "selected": false,
       "status": "evaluated",
-      "validation_correct": 392,
+      "validation_correct": 695,
       "weights": [
         2.0,
         1.0,
@@ -709,14 +709,14 @@
     {
       "components": [
         "B_dynabench",
-        "A_anchor",
-        "E_twitter_large"
+        "E_twitter_large",
+        "A_anchor"
       ],
       "config_id": "strategy_C2_top3",
-      "gain_over_primary": 0,
+      "gain_over_primary": 2,
       "selected": false,
       "status": "evaluated",
-      "validation_correct": 393,
+      "validation_correct": 696,
       "weights": [
         1.0,
         1.0,
@@ -732,10 +732,10 @@
         "F_anchor_fgm"
       ],
       "config_id": "strategy_C3_plus_fgm",
-      "gain_over_primary": -2,
+      "gain_over_primary": 0,
       "selected": false,
       "status": "evaluated",
-      "validation_correct": 391,
+      "validation_correct": 694,
       "weights": [
         1.0,
         1.0,
@@ -751,7 +751,7 @@
       "config_id": "strategy_anchor_only",
       "selected": false,
       "status": "reference",
-      "validation_correct": 387,
+      "validation_correct": 681,
       "weights": [
         1.0
       ]
@@ -762,13 +762,13 @@
   "threshold_metric": "accuracy",
   "threshold_selected_on_split": "validation",
   "threshold_selection": {
-    "challenger_C4_adopted": false,
+    "challenger_C4_adopted": true,
     "fixed_threshold": 0.5,
-    "required_gain": 3,
-    "tuned_gain_correct_validation_rows": 2,
-    "tuned_threshold": 0.42
+    "required_gain": 5,
+    "tuned_gain_correct_validation_rows": 6,
+    "tuned_threshold": 0.605
   },
-  "threshold_strategy": "fixed_0.50_unless_grid_search_on_validation_gains_3_correct_rows",
+  "threshold_strategy": "fixed_0.50_unless_grid_search_on_validation_gains_5_correct_rows",
   "validation_budget_declared": {
     "admission_scores": 6,
     "decision_layer_scores": 5,

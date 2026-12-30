@@ -23,3 +23,12 @@ Local follow-ups: WP3 (HurtLex slurs, `aliens`, freeze and re-run), the
 section 5 wording, the WP7/WP7b reading, the CLAUDE.md checklist, and the
 WP9 and WP10 notebooks. Author actions: run notebook 12, WP9 and WP10 on
 Kaggle. External assets were uploaded on 2026-11-06.
+
+**Decision 5 reopened, 2026-12-04.** The cautious reading rested on the
+dataset v1 result that substituting a neutral group noun did not reproduce
+the transformers' removal effect. On dataset v2 it does, for 07, 11 and 12,
+on posts of both labels (`docs/RESEARCH_PLAN.md`, WP7). The results draft
+states the dataset v2 result and marks the reading with a `TODO(author)`
+in section 8.2. Options: (a) keep the cautious wording; (b) state that for
+all nine techniques the identity term behaves as evidence of extremism,
+with the limits listed in section 8.2. Not yet decided.

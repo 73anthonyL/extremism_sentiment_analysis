@@ -1,0 +1,5 @@
+category,n_words,share_of_words,abs_mass,share_of_abs_mass,positive_mass,share_of_positive_mass
+slur,1,0.02,0.60289956,0.019160093,0.60289956,0.020350192
+extremist_framing,1,0.02,0.4521609,0.014369632,0.4521609,0.015262179
+identity_term,17,0.34,16.966777,0.53920263,16.525491,0.55779922
+topical,31,0.62,13.444583,0.42726764,12.045684,0.40658841

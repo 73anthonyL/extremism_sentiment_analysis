@@ -6,24 +6,31 @@
     "rows_removed_summary": "rows_removed_summary.json",
     "split_assignments": "split_assignments.csv",
     "split_label_distribution": "split_label_distribution.csv",
+    "split_origin_distribution": "split_origin_distribution.csv",
     "text_length_summary": "text_length_summary.csv"
   },
   "committed_split_mirrors_compared": 1,
-  "created_at_utc": "2026-10-08T06:58:21+00:00",
-  "dataset_version": "extremism_dataset_clean_v1",
+  "created_at_utc": "2026-12-03T07:14:18+00:00",
+  "dataset_version": "extremism_dataset_clean_v2",
   "label_col_original": "Extremism_Label",
   "label_counts": {
-    "0": 1870,
-    "1": 1129
+    "0": 3729,
+    "1": 1369
   },
   "label_proportions": {
-    "0": 0.6235411803934645,
-    "1": 0.3764588196065355
+    "0": 0.7314633189486073,
+    "1": 0.2685366810513927
   },
+  "label_version": "v2",
+  "labels_differing_from_file": 443,
+  "labels_file_name": "labels_v2.csv",
+  "labels_file_sha256_16": "36bc416a1a2ba446",
   "negative_class": 0,
   "negative_class_name": "non_extremist",
   "notes": [
     "All model notebooks reuse this processed dataset and split_assignments.csv.",
+    "Labels are label version v2; file_label is the dataset file's own label (v1).",
+    "Rows of split v1 keep their split; rows added since are dealt 70/15/15.",
     "Hyperparameters and thresholds are selected on train and validation only.",
     "The test split is evaluated once per technique."
   ],
@@ -31,32 +38,55 @@
   "positive_class": 1,
   "positive_class_name": "extremist",
   "processed_label_col": "label",
-  "processed_rows": 2999,
+  "processed_rows": 5098,
   "processed_text_col": "text",
   "project_name": "extremism_text_classification_comparison",
   "random_seed": 30,
-  "raw_rows": 3000,
+  "raw_rows": 5099,
+  "rows_dealt_by_split_v2": 2099,
   "rows_removed_summary": {
     "empty_or_missing_text_rows": 0,
-    "initial_rows": 3000,
+    "initial_rows": 5099,
     "rows_removed_total": 1,
     "unmapped_or_missing_label_rows": 1
   },
   "software_environment": {
-    "notebook_kit_version": "1.0.0",
+    "notebook_kit_version": "1.1.0",
     "numpy_version": "2.4.6",
     "pandas_version": "2.3.3",
-    "platform": "Linux-6.18.48+-x86_64-with-glibc2.35",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.35",
     "python_version": "3.12.13"
   },
   "source_data_file_name": "dataset.csv",
-  "source_data_sha256_16": "ea585a13cbdf93c0",
+  "source_data_sha256_16": "84a08f64341107d2",
   "split_counts_actual": {
-    "test": 450,
-    "train": 2099,
-    "validation": 450
+    "test": 765,
+    "train": 3568,
+    "validation": 765
   },
   "split_counts_total_negative_positive": {
+    "test": [
+      765,
+      559,
+      206
+    ],
+    "train": [
+      3568,
+      2617,
+      951
+    ],
+    "validation": [
+      765,
+      553,
+      212
+    ]
+  },
+  "split_ratios_requested": {
+    "test": 0.15,
+    "train": 0.7,
+    "validation": 0.15
+  },
+  "split_v1_counts_total_negative_positive": {
     "test": [
       450,
       280,
@@ -73,11 +103,8 @@
       169
     ]
   },
-  "split_ratios_requested": {
-    "test": 0.15,
-    "train": 0.7,
-    "validation": 0.15
-  },
-  "split_version": "split_v1_stratified_70_15_15_seed30",
+  "split_v1_rows_kept": 2999,
+  "split_v1_version": "split_v1_stratified_70_15_15_seed30",
+  "split_version": "split_v2_keep_v1_extend_70_15_15_seed30",
   "text_col_original": "Original_Message"
 }
