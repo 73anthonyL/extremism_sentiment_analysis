@@ -15,6 +15,7 @@ Out-of-fold (OOF) columns are the mean over repeats of grouped 5-fold cross-vali
 | `stack_r4_xl_ft` | stack | 4 | 0.8823 | 0.0000 | 0.8396 | 0.6877 | 0.9391 | 0.1193 | 0.68 |  |  |  |  | screened out |
 | `stack_r4_concat_ft` | stack | 4 | 0.8806 | 0.0000 | 0.8434 | 0.7371 | 0.9375 | 0.1767 | 0.90 | 0.9020 | 0.8782 | 0.8844 | 0.98 | led earlier |
 | `concat_wide_mlp` | neural net on frozen features | 4 | 0.8805 | 0.0010 | 0.8398 | 0.7063 | 0.9304 | 0.1346 | 0.49 |  |  |  |  | screened out |
+| `ft_deberta_v3_large` | transformer | 4 | 0.8789 | 0.0000 | 0.8413 | 0.7350 | 0.9280 | 0.1609 | 0.01 |  |  |  |  | screened out |
 | `concat_frozen_mlp` | neural net on frozen features | 4 | 0.8774 | 0.0028 | 0.8403 | 0.7420 | 0.9288 | 0.1657 | 0.61 |  |  |  |  | screened out |
 | `stack_r3_wide` | stack | 3 | 0.8761 | 0.0000 | 0.8358 | 0.7140 | 0.9322 | 0.1739 | 1.00 | 0.8837 | 0.8546 | 0.8775 | 1.00 | led earlier |
 | `stack_r3_wide_mlp` | stack | 4 | 0.8756 | 0.0000 | 0.8401 | 0.7592 | 0.9313 | 0.2155 | 0.39 |  |  |  |  | screened out |
