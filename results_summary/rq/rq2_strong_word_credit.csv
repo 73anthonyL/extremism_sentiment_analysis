@@ -1,0 +1,10 @@
+technique,run_id,n_posts,words_in_both_classes,uses_in_extremist,uses_in_non_extremist,credit_ratio,ci_low,ci_high,meets_criterion
+01_LOG-REG_TF-IDF,shap-partition_test_seed30,765,19,190,143,0.821108,0.70813,0.999034,True
+02_LIN-SVM_TF-IDF,shap-partition_test_seed30,765,19,190,143,0.870231,0.748686,1.07807,True
+03_SLP_TF-IDF,shap-partition_test_seed30,765,19,190,143,0.91963,0.795785,1.11835,True
+04_CHAR-TF-IDF_LIN-SVM,shap-partition_test_seed30,765,19,190,143,0.756462,0.622179,1.02681,True
+05_WORD-CHAR-TF-IDF_LIN-SVM,shap-partition_test_seed30,765,19,190,143,0.790847,0.676912,1.00421,True
+06_FASTTEXT-EMB_LOG-REG,shap-partition_test_seed30,765,19,190,143,1.07673,0.856207,1.28106,True
+07_TWITTER-ROBERTA_FINE-TUNE,shap-partition_test_seed30,200,12,60,37,0.7228,0.409904,1.16987,False
+11_MULTI-CHECKPOINT_LOGIT-POOL,shap-partition_test_seed30,200,12,60,37,0.424278,0.220892,0.753309,False
+12_ROBERTA-BASE_FINE-TUNE,shap-partition_test_seed30,200,12,60,37,0.730143,0.458314,1.12932,False

@@ -1,0 +1,35 @@
+# The 31 strong words of WP11. Not a lexicon and not an attribution category.
+# Rule, fixed 2026-12-23: words in 15 or more training posts whose mean SHAP credit toward
+# extremist is at least 0.10 in BOTH techniques 07 and 12, each post explained by a fold
+# model that had not trained on it. Training posts only; no validation or test post was used.
+aliens
+americans
+black
+blacks
+chinese
+criminals
+deportthemall
+filthy
+gay
+genocide
+human
+illegals
+immigrants
+indians
+islam
+jews
+kill
+migrant
+migrants
+muslim
+muslims
+nigger
+race
+refugee
+refugees
+sendthemback
+shithole
+terrorists
+white
+whites
+women

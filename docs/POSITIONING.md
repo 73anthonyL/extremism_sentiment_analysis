@@ -35,6 +35,26 @@ detection, not about SHAP itself:
   the identity counterfactual test (WP7 below) checks whether the identity
   term itself is the cause.
 
+*Added 2026-12-30 (WP11).* Three findings lead C2. Each carries its status,
+because they are not equally well supported:
+
+1. Every technique's errors follow a short list of strong words: false
+   positives where one is present, misses where none is. Preregistered, on
+   test, nine of nine.
+2. The words are good evidence on this dataset, and we found no sign that any
+   technique gives them more weight than the labels justify (the intervals
+   for 07, 11 and 12 are wide). So "the models rely on key words" is
+   a finding, and "the models rely on them too much" is not. Post hoc, on
+   test. Reward training did not reduce the errors either (preregistered, on
+   training posts).
+3. More accurate models clear harmless posts that contain a strong word, but
+   at equal recall they still miss extremist posts without one twice as often
+   as those with one. Exploratory, on training posts.
+
+Whether the claim a post makes is the missing evidence is open. Adding
+answers about target, stance and claim did not raise F1 on test. WP12 tests
+the same idea with language models that are given the written rules.
+
 **C3. Why the task is hard, and what would move it.** This is a section of the
 paper built from evidence the framework produces, not a list of wishes
 (section 4).

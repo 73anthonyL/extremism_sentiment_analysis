@@ -1,0 +1,2 @@
+classifier,n_words,threshold,n_test,accuracy,positive_f1,positive_precision,positive_recall,roc_auc,pr_auc,accuracy_ci_low,accuracy_ci_high,share_of_extremist_posts_with_a_strong_word,share_of_non_extremist_posts_with_a_strong_word
+logistic regression on the presence of the strong words,31,0.365,765,0.781699,0.568475,0.607735,0.533981,0.738971,0.540755,0.750339,0.810067,0.674757,0.220036

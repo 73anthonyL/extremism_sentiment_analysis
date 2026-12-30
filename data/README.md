@@ -15,6 +15,10 @@ This folder contains the source data files used by the repository notebooks.
 | `labels/case_rulings_v1.json` | The annotators' joint rulings on 38 disputed case types: each case, its ruling, and the labels it can justify. No text. |
 | `labels/labels_v2.csv` | The study's labels, label version v2: one line per row with its v1 label, its v2 label, whether it changed and the ruling the change rests on. No text. |
 | `labels/labels_v2_record.json` | How v2 was made, and its counts by part, by frozen split and by ruling. |
+| `agreement/sample_v1.csv` | The 620 posts of the agreement study (WP13): practice, test-split and `pool_v1` posts by id, with their block. Drawn once; never redraw it. No text. |
+| `agreement/labels_v1.csv` | Written by `tools/agreement_study.py score` when both annotators have submitted: each label, the settled label and the rule behind it. No text. |
+| `llm/examples_v1.csv` | The 36 labelled training posts shown to the language models in WP12, by id. No text. |
+| `llm/predictions_v1/<model>__<run>.csv` | Written by `tools/llm_study.py collect`: one line per post with the model's label, stated probability and rule. No text. |
 
 ## Handling rules
 

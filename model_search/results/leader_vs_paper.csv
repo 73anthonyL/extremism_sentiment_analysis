@@ -1,0 +1,5 @@
+model,accuracy,false_alarms_strong_word,false_alarms_no_strong_word,misses_no_strong_word,misses_strong_word,share_of_errors_in_predicted_places,only_leader_right,only_this_right,mcnemar_p
+stack_r4_large_ft,0.9020,0.1789,0.0252,0.4328,0.0935,0.6800,,,
+11_MULTI-CHECKPOINT_LOGIT-POOL,0.9072,0.0894,0.0206,0.4478,0.1511,0.5775,14.0000,18.0000,0.5966
+07_TWITTER-ROBERTA_FINE-TUNE,0.8850,0.1707,0.0413,0.3881,0.1655,0.5341,39.0000,26.0000,0.1360
+12_ROBERTA-BASE_FINE-TUNE,0.8784,0.2358,0.0436,0.4179,0.1223,0.6129,37.0000,19.0000,0.0222

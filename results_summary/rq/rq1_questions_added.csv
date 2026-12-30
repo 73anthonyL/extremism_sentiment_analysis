@@ -1,0 +1,4 @@
+classifier,threshold,n_test,accuracy,positive_f1,roc_auc,false_positive_rate_with_strong_word,false_positive_rate_without,miss_rate_with_strong_word,miss_rate_without,f1_difference,f1_difference_ci_low,f1_difference_ci_high,roc_auc_difference,roc_auc_difference_ci_low,roc_auc_difference_ci_high,only_this_right,only_base_right,mcnemar_p
+12_ROBERTA-BASE_FINE-TUNE,0.57,765,0.878431,0.775904,0.933411,0.235772,0.043578,0.122302,0.41791,,,,,,,,,
+12_ROBERTA-BASE_FINE-TUNE + four questions,0.385,765,0.873203,0.774942,0.944092,0.308943,0.0458716,0.0863309,0.402985,-0.000961619,-0.0304216,0.0294679,0.0106813,0.000937367,0.0216771,21,25,0.658738
+four questions alone,0.625,765,0.85098,0.681564,0.899895,0.130081,0.0321101,0.309353,0.61194,-0.0943394,-0.157025,-0.0385145,-0.033516,-0.05839,-0.0110452,45,66,0.0571636
