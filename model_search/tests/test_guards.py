@@ -220,7 +220,7 @@ def test_row_space_gives_an_l2_model_the_same_probabilities():
 
 
 def test_error_places_puts_each_error_in_its_group():
-    from error_places import has_strong_word, places
+    from error_places import has_strong_word, places, threshold_at_recall
 
     assert has_strong_word(["The ALIENS came", "nothing here"]).tolist() == [True, False]
     strong = np.array([1, 1, 0, 0, 1, 0, 0, 0], bool)
@@ -230,3 +230,5 @@ def test_error_places_puts_each_error_in_its_group():
     assert out["false_alarms_strong_word"] == 0.5 and out["false_alarms_no_strong_word"] == 0
     assert out["misses_no_strong_word"] == pytest.approx(2 / 3) and out["misses_strong_word"] == 0
     assert out["share_of_errors_in_predicted_places"] == 1
+    prob = np.linspace(0, 1, 1001)
+    assert (prob >= threshold_at_recall(prob, np.ones(1001))).mean() == pytest.approx(0.70, abs=0.002)

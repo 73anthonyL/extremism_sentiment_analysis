@@ -39,13 +39,20 @@ it has.
 * **Large fine-tunes add about a point to a stack, not on their own.** The
   gain per round was 1.8, 2.4 and 1.5 points: smaller in the last round, but
   not yet flat. The search does not show that a ceiling has been reached.
-* **Accuracy buys fewer misses, not fewer false alarms on strong words**
-  (`python error_places.py`, `results/error_places.csv`). Over 56 candidates
-  the miss rate falls as accuracy rises (rank correlation -0.93 for extremist
-  posts without a strong word, -0.84 for those with one). The false-alarm
-  rate on harmless posts with a strong word does not (+0.17). The leader's is
-  21.5%, against 2.9% on harmless posts without one; the TF-IDF models of
-  round 1 have 16% to 22%. These two groups of posts, harmless with a strong
-  word and extremist without one, are 27% of the training posts and hold 63%
-  of the leader's errors. Exploratory: the words were chosen on these posts,
-  and the candidates share members, so they are not 56 independent models.
+* **Better candidates clear harmless posts, and keep missing the same
+  extremist ones** (`python error_places.py`, `results/error_places.csv`).
+  Compared where each candidate catches 70% of the extremist posts, from the
+  TF-IDF logistic regression to the leader: false alarms on harmless posts
+  with a strong word fall from 33.7% to 12.1%, and on those without one from
+  8.9% to 1.9%. The miss rate on extremist posts without a strong word stays
+  where it was, 44.9% and 44.0%, against 21.8% and 22.4% on those with one.
+  Over the 55 candidates above 80% accuracy the rank correlation with
+  accuracy is -0.95 for both false-alarm rates and -0.26 for the misses.
+  Exploratory: the words were chosen on these posts, and the candidates share
+  members, so they are not 55 independent models.
+
+**Correction, 2026-12-30.** The first version of these notes said that
+accuracy does not lower false alarms on strong words (rank correlation
++0.17). That compared each candidate at its own threshold. The more accurate
+ones use theirs to catch more extremist posts, which hides the gain. At equal
+recall the false alarms fall.
