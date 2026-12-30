@@ -177,6 +177,7 @@ strong word.
 | Q | questions raise technique 12's F1 on test | -0.001 [-0.030, 0.029] | **no** |
 | R1 | prediction: neither reward arm helps | -0.006 [-0.025, 0.011] and -0.023 [-0.045, 0.004] on posts with a strong word | prediction held |
 | R2 | three words within 0.03 ROC-AUC of the whole post | SHAP -0.053 [-0.064, -0.042], fixed weights -0.049 [-0.062, -0.037] | **no** |
+| 6 | the search's final leader does not beat technique 11, and the gain per round shrinks | 0.902 against 0.907, McNemar p = 0.60; gains of 1.8, 2.4 and 1.5 points, then 0.08 from the last member added | (i) yes; (ii) only from the second round on |
 
 *What this does to the three conclusions.*
 

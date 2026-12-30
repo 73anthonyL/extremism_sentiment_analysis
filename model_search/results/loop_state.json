@@ -55,5 +55,5 @@
   "rounds_without_promotion": 0,
   "stop_reason": "Closed after round 4 as preregistered in WP11: the authors asked for few iterations, and adding the strongest single model to the leading stack gained 0.08 points.",
   "stopped": true,
-  "test_unsealed": false
+  "test_unsealed": true
 }

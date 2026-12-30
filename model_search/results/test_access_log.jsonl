@@ -1,0 +1,10 @@
+{"accuracy": 0.8562091503267973, "at_utc": "2026-12-30T14:07:59Z", "candidate": "tfidf_word_lr", "led_from_round": 1}
+{"accuracy": 0.8549019607843137, "at_utc": "2026-12-30T14:07:59Z", "candidate": "tfidf_wordchar_lr", "led_from_round": 1}
+{"accuracy": 0.8614379084967321, "at_utc": "2026-12-30T14:07:59Z", "candidate": "tfidf_wordchar_svm", "led_from_round": 1}
+{"accuracy": 0.8496732026143791, "at_utc": "2026-12-30T14:07:59Z", "candidate": "emb_mpnet_lr", "led_from_round": 2}
+{"accuracy": 0.8627450980392157, "at_utc": "2026-12-30T14:07:59Z", "candidate": "emb_e5_base_lr", "led_from_round": 2}
+{"accuracy": 0.8784313725490196, "at_utc": "2026-12-30T14:07:59Z", "candidate": "stack_r2_svm_e5", "led_from_round": 2}
+{"accuracy": 0.869281045751634, "at_utc": "2026-12-30T14:07:59Z", "candidate": "ft_bertweet_base", "led_from_round": 3}
+{"accuracy": 0.8875816993464052, "at_utc": "2026-12-30T14:07:59Z", "candidate": "stack_r3_wide", "led_from_round": 3}
+{"accuracy": 0.8993464052287582, "at_utc": "2026-12-30T14:07:59Z", "candidate": "stack_r4_concat_ft", "led_from_round": 4}
+{"accuracy": 0.9019607843137255, "at_utc": "2026-12-30T14:07:59Z", "candidate": "stack_r4_large_ft", "led_from_round": 4}

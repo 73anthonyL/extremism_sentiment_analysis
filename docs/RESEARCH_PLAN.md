@@ -1060,6 +1060,11 @@ answers to four questions about the claim does not raise technique 12's F1 on
 test, -0.001 [-0.030, 0.029] (Q). As predicted, reward training does not help
 (R1).
 
+*Result, model search.* Closed after round 4 with 58 candidates. Its leader
+scores 0.902 on test against 0.907 for technique 11 (McNemar p = 0.60). The
+paper may say we could not do better, not that nothing better exists. The
+candidates have no attribution artifacts, so they take no part in RQ2 to RQ4.
+
 *Post hoc.* 53% of test posts with a strong word are extremist, 13% of those
 without. No technique gives the words more weight than that justifies
 (`rq4_strong_word_justified.csv`). The paper may say that every technique's
