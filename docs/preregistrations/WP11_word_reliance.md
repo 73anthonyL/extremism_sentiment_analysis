@@ -1,0 +1,138 @@
+# WP11 preregistration: does the word-reliance account hold on the test split?
+
+Committed 2026-12-30, before any quantity below was computed on a test post
+and before the two new training jobs (section 5) were started. If a rule has
+to change afterwards, the change is an amendment at the end of this file and
+is stated with the results.
+
+## 1. Where the hypotheses come from
+
+Exploratory work on 2026-12-23 (kept under `external/`, never committed) read
+errors on the 3,568 training posts, scored out of fold, and retrained twenty
+model variants with near-copies held out together. It suggested three
+conclusions. This file fixes the tests that decide whether the paper may
+state them.
+
+* **K1. Words decide.** Whatever the model or the features, a short list of
+  words carries most of the decision.
+* **K2. The words count the same whatever is said with them.** A strong word
+  keeps most of its credit when the post is harmless. That predicts where the
+  errors are: harmless posts that contain a strong word, and extremist posts
+  that contain none.
+* **K3. What is missing is the claim, not more of the same.** More posts,
+  larger encoders and training tricks aimed at the words leave the errors in
+  place; stating who is targeted, what is claimed and whether the author
+  endorses it adds information the classifiers lack.
+
+## 2. What is not blind
+
+* RQ4 already showed on this test split that false positives concentrate on
+  posts that name a group, and 20 or so of the 31 strong words are identity
+  terms. T1 is therefore partly expected. T2, T3, T4 and Q are new.
+* The word tables of the test runs (RQ2) had been read. The strong-word list
+  uses training posts only (`WP11_strong_words.txt`).
+* Validation errors were read on 2026-12-23. Validation is a replication, not
+  a fresh check.
+
+## 3. Tests on the nine frozen techniques
+
+Inputs: the committed test probabilities at the locked thresholds, and the
+per-post values of the committed whole-model test SHAP runs (765 posts for 01
+to 06, 200 for 07, 11 and 12). Nothing is refitted. A post "has a strong
+word" if any of its `\w+` tokens is in the list.
+
+| | Quantity, per technique | Test | Supports the account if |
+|---|---|---|---|
+| T1 | False-positive rate on non-extremist posts with a strong word minus without | Fisher exact, Holm over nine | positive and Holm p < 0.05 |
+| T2 | Miss rate on extremist posts without a strong word minus with | Fisher exact, Holm over nine | positive and Holm p < 0.05 |
+| T3 | Credit ratio: mean SHAP credit of a strong word in non-extremist posts over its mean in extremist posts, same words, weighted by the smaller count | 95% interval, 2,000 draws over near-copy families | lower bound above 0.5 |
+
+T3 on the linear techniques is close to a check of the measure: a linear
+model gives a word the same weight everywhere, so a ratio near 1 is expected
+by construction. The informative rows are 07, 11 and 12.
+
+**T4, word-list classifier.** Logistic regression (C = 1) on the presence of
+the 31 words and nothing else, fitted on the training split, threshold chosen
+on validation by accuracy on the kit's grid, scored once on test. Reported
+beside the nine techniques with accuracy, F1, ROC-AUC. It has no attribution
+artifact, so it takes no part in RQ2 to RQ4. Prediction: ROC-AUC at least
+0.80. No test; descriptive.
+
+**Reading.** K1 and K2 are stated for "all nine techniques" only if every
+technique meets the criterion, and otherwise with the count that does.
+
+## 4. How much near-copies carry (descriptive, no hypothesis test)
+
+A test post has a near-copy if its word set overlaps a training post's by
+Jaccard 0.7 or more (92 of 765 posts, counted before any score was read). For
+the nine techniques: accuracy, F1 and recall on all test posts, on posts
+without a near-copy, and on posts with one, with intervals over near-copy
+families. The locked thresholds are unchanged.
+
+For technique 11 only: test posts that also occur in the public Dynabench
+hate-speech data (word overlap 0.8 or more, posts of five words or more),
+because one of its members was fine-tuned on Dynabench. Accuracy of 07, 11
+and 12 with those posts removed.
+
+## 5. New runs (Kaggle GPU, one session)
+
+Data, folds, families and recipe are those of the 2026-12-23 runs: the 3,568
+training posts in five folds with near-copy families (word overlap 0.5) kept
+together, RoBERTa-base, seed 30. No test post is loaded except in Q.
+
+**Q. Do the four questions add information on test posts?**
+`Qwen/Qwen3-4B-Instruct-2507` answers the same four forced-choice questions
+as before (target, stance, claim, wording; both option orders; same prompt)
+for the 765 test posts. Logistic regression (standardised, C = 1) on
+technique 12's logit plus the sixteen answer log-odds is fitted on the
+training posts, using out-of-fold RoBERTa scores; its threshold and that of
+the comparison are chosen on validation by accuracy; both are scored once on
+test. Comparison: technique 12 as committed. *Primary:* F1 difference, 95%
+paired bootstrap over near-copy families (2,000 draws). *Supports K3 if* the
+interval lies above zero. With 206 extremist posts an effect of the size seen
+in training (+0.035) may not be resolved; an interval that includes zero is
+reported as "not confirmed at this sample size". Secondary, descriptive:
+ROC-AUC difference, McNemar on the decisions, false-positive rate on posts
+with a strong word. The combination has no SHAP run, so it takes no part in
+RQ2 to RQ4.
+
+**R1. Does training on reward instead of likelihood make the classifier read
+context?** Two epochs of the usual recipe, then a third epoch in one of three
+arms: cross-entropy (control); REINFORCE with reward 1 for a right decision
+and 0 for a wrong one; REINFORCE with an extra penalty of 1 for the two errors
+K2 predicts (flagging a harmless post with a strong word, missing an extremist
+post without one; words chosen inside the fold). The policy's own expected
+reward is the baseline. *Primary:* ROC-AUC among held-out posts that contain a
+strong word, reward arm minus control, interval over families. *Helps if* the
+interval is above zero. Prediction: neither arm helps, because with one
+decision per post and a known label the reward is a reweighting of the
+likelihood and brings no new information.
+
+**R2. How few words does the decision need?** A reader (RoBERTa-base) is
+trained on posts with random subsets of their words, so it can score any
+subset. A policy (a second RoBERTa-base with one score per word) is trained by
+REINFORCE to pick k words that make the frozen reader right, with its greedy
+choice as the baseline. On held-out posts the reader scores the k words picked
+by (a) the policy, (b) SHAP on the ordinary classifier, largest absolute
+values, (c) fixed word weights from a TF-IDF logistic regression, which know
+nothing of the post, (d) chance; k = 1, 2, 3, 5 and the whole post. *Supports
+K1 if* three words by (b) or (c) reach a ROC-AUC within 0.03 of the whole
+post. (a) is an upper reference: the policy reads the whole post and can pass
+on what it understood through its choice.
+
+## 6. How good can a classifier of this dataset get?
+
+The model search (`model_search/`, a side track with its own protocol) is
+closed after round 4 whatever that round shows: the authors asked for few
+iterations. Then its leaders are scored on test once, as its protocol says.
+"The committed ensemble is as good as we could get" is supported if (i) the
+final leader does not beat technique 11 on test (McNemar p >= 0.05) and (ii)
+the gain per round is shrinking. Neither proves that no better classifier
+exists, and the paper will not say so.
+
+## 7. Limits stated in advance
+
+SHAP and the deletion measures say what a model uses, not why a post is
+extremist. The questions are answered by another model and were written after
+reading training errors, and they follow the labelling rules, which also
+shaped the labels. One dataset, post-level labels, text only.
