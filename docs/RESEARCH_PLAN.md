@@ -1064,7 +1064,11 @@ test, -0.001 [-0.030, 0.029] (Q). As predicted, reward training does not help
 without. No technique gives the words more weight than that justifies
 (`rq4_strong_word_justified.csv`). The paper may say that every technique's
 errors follow the words. It may not say that the techniques rely on them too
-much.
+much. The same check on the identity lexicon reads the same way (47.5%
+extremist with a term, 16.5% without), so section 8 of the results draft
+should present RQ4's gap as a cost to people who post about these groups, not
+as proof that the techniques overweight the terms. *TODO(author):* section 8
+has not been changed.
 
 ### WP12. Do written rules, or rules and examples, change what an LLM gets right? Ready, not run.
 

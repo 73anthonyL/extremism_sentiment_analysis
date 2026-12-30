@@ -38,7 +38,9 @@ justified    Post hoc. T1 and T2 hold for any imperfect model if posts with a
              score, does a strong word still say anything about the label? The
              coefficient of "has a strong word" in a logistic regression of the
              label on the score's log-odds. Below 0 the model gives strong
-             words more than the labels justify, above 0 less.
+             words more than the labels justify, above 0 less. The same is
+             asked of the frozen identity lexicon, because RQ4's gap in
+             false-positive rates has the same simpler explanation.
 
 Intervals are percentile intervals over 2,000 bootstrap draws of near-copy
 families (connected components at Jaccard >= 0.7 over the whole dataset), so
@@ -346,7 +348,7 @@ def justified_row(technique, y_true, y_prob, strong, families):
 
     y, prob, strong = np.asarray(y_true), np.asarray(y_prob, float), np.asarray(strong, bool)
     row = {"technique": technique}
-    for name, group in (("strong_word", strong), ("no_strong_word", ~strong)):
+    for name, group in (("with", strong), ("without", ~strong)):
         row |= {f"n_{name}": int(group.sum()), f"share_extremist_{name}": y[group].mean(),
                 f"mean_score_{name}": prob[group].mean(), f"roc_auc_{name}": roc_auc_score(y[group], prob[group])}
     point, low, high = families.interval(lambda i: word_term(y[i], prob[i], strong[i]))
@@ -355,12 +357,19 @@ def justified_row(technique, y_true, y_prob, strong, families):
 
 
 def run_justified(frame, draws):
-    rows = []
+    from identity_fpr import identity_matches
+    from lexicons import load_lexicons
+
+    terms, rows = load_lexicons()["identity_term"], []
+    text = frame.set_index("row_id")["text"]
     for technique in comparison_techniques():
         merged, _ = technique_test(technique, frame)
-        rows.append(justified_row(technique, merged["y_true"], merged["y_prob"], merged["strong"],
-                                  Families(merged["family"], draws)))
-    return pd.DataFrame(rows)
+        families = Families(merged["family"], draws)
+        groups = {"strong word": merged["strong"],
+                  "identity term": [bool(m) for m in identity_matches(text.loc[merged["row_id"]].tolist(), terms)]}
+        rows += [{"words": name, **justified_row(technique, merged["y_true"], merged["y_prob"], group, families)}
+                 for name, group in groups.items()]
+    return pd.DataFrame(rows).sort_values(["words", "technique"], ascending=[False, True])
 
 
 def run_word_list(frame, draws):

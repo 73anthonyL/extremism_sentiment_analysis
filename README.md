@@ -356,6 +356,28 @@ RQ3 comparisons are in `results_summary/rq/rq3_reliance_comparison.csv` and
 `rq3_stability.csv`, from each technique's test and validation runs and
 notebook `11`'s per-member runs; they share the RQ2 lexicon caveat.
 
+### Where the errors are, and what they do not show (WP11)
+
+Preregistered tests on the nine techniques
+(`docs/preregistrations/WP11_word_reliance.md`), using 31 "strong words"
+chosen from training posts by their SHAP credit:
+
+* **Every technique's errors follow the words.** False positives concentrate
+  on non-extremist posts that contain a strong word, and misses on extremist
+  posts that contain none, for nine of nine techniques.
+* **That is not over-reliance.** 53% of the test posts with a strong word are
+  extremist, against 13% of those without, and no technique gives the words
+  more weight than that justifies (a post hoc check).
+* **Two of the planned bars were missed.** Three words do not rank posts
+  within 0.03 ROC-AUC of the whole post, and adding a language model's answers
+  about target, stance and claim does not raise F1 on test. Reward training
+  does not help either, as predicted.
+
+In the model search, stronger models raise fewer false alarms on harmless
+posts with a strong word, but at equal recall they still miss extremist posts
+without one twice as often as those with one (exploratory;
+`model_search/rounds/round_04.md`).
+
 ### Curated examples and the SHAP gallery
 
 Alongside the dataset-level tables, 34 hand-written curated texts (17 meant

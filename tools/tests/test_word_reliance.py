@@ -142,4 +142,4 @@ def test_the_word_term_tells_too_much_weight_from_too_little(weight, reading):
     prob = 1 / (1 + np.exp(-(weight * strong + other - 1)))
     row = wr.justified_row("made_up", y, prob, strong, singles(4000, 100))
     assert row["reading"] == reading
-    assert row["share_extremist_strong_word"] > row["share_extremist_no_strong_word"]
+    assert row["share_extremist_with"] > row["share_extremist_without"]

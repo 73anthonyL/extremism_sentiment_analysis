@@ -243,3 +243,9 @@ rewarding the model for ignoring them has not helped. The check is only about
 posts drawn like ours. On HateCheck, whose sentences pair the same words with
 harmless meanings on purpose, no trained variant got more than 22% of
 positive statements about groups right (exploratory, 2026-12-23).
+
+The same holds for the frozen identity lexicon, and so for the gap RQ4
+reports: 47.5% of test posts with an identity term are extremist, against
+16.5% of those without. The term is +0.81 to +1.32 for 01 to 06 (every
+interval above 0), +0.37 [-0.18, 0.97] for 07, -0.13 [-0.83, 0.53] for 11 and
++0.13 [-0.37, 0.67] for 12.
