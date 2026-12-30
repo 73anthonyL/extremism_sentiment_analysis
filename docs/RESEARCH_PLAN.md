@@ -1048,7 +1048,8 @@ nine: false positives concentrate on non-extremist posts with one of 31
 strong words (12: 23.6% against 4.4%; 11: 8.9% against 2.1%) and misses on
 extremist posts without one (11: 44.8% against 15.1%; 12: 41.8% against
 12.2%). T3 (a strong word keeps at least half its credit in harmless posts)
-holds for the six classical techniques; the full runs for 07, 11 and 12 are pending. T4's prediction failed: the 31 words
+holds for eight of nine: the ratio is 0.68 for 07, 0.75 for 12 and 0.47 for
+11, which misses the bar (`rq2_strong_word_credit_full.csv`). T4's prediction failed: the 31 words
 alone give ROC-AUC 0.74, not 0.80. Tables: `rq4_strong_word_errors.csv`,
 `rq2_strong_word_credit.csv`, `rq1_word_list_classifier.csv`,
 `rq1_near_copies.csv`, `rq1_dynabench_overlap.csv`.

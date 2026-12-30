@@ -1,0 +1,4 @@
+technique,n_posts_explained,words_in_both_classes,uses_in_extremist,uses_in_non_extremist,credit_ratio,ci_low,ci_high,meets_criterion,values_shared_with_committed_run,correlation_with_committed_run
+07_TWITTER-ROBERTA_FINE-TUNE,262,19,190,143,0.677839,0.553121,0.914629,True,111,0.999996
+11_MULTI-CHECKPOINT_LOGIT-POOL,262,19,190,143,0.465792,0.362908,0.675378,False,111,0.999998
+12_ROBERTA-BASE_FINE-TUNE,262,19,190,143,0.753357,0.624854,0.974719,True,111,0.999996

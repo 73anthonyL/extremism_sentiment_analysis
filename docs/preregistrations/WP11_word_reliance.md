@@ -165,13 +165,14 @@ committed values of the strong words must correlate above 0.95.
 
 ## Results, 2026-12-30
 
-T3 for 07, 11 and 12 follows below when the runs of amendment 1 are in.
+T3 for 07, 11 and 12 uses the runs of amendment 1, on all 262 test posts with a
+strong word.
 
 | | Criterion | Result | Met |
 |---|---|---|---|
 | T1 | false positives concentrate on posts with a strong word | nine of nine | yes |
 | T2 | misses concentrate on posts without one | nine of nine | yes |
-| T3 | lower bound of the credit ratio above 0.5 | six of six classical techniques | see below |
+| T3 | lower bound of the credit ratio above 0.5 | eight of nine; not 11 | **not for 11** |
 | T4 | the 31 words alone reach ROC-AUC 0.80 | 0.739 | **no** |
 | Q | questions raise technique 12's F1 on test | -0.001 [-0.030, 0.029] | **no** |
 | R1 | prediction: neither reward arm helps | -0.006 [-0.025, 0.011] and -0.023 [-0.045, 0.004] on posts with a strong word | prediction held |
@@ -197,6 +198,16 @@ T3 for 07, 11 and 12 follows below when the runs of amendment 1 are in.
   harmless posts with a strong word (33.7% down to 12.1%, exploratory,
   `model_search/rounds/round_04.md`). What stays is the misses on extremist
   posts without one.
+
+* **K2** (T3, amendment 1). A strong word keeps 0.68 [0.55, 0.92] of its
+  credit in harmless posts for 07, 0.75 [0.63, 0.98] for 12 and 0.47
+  [0.36, 0.68] for 11. The first two meet the bar and 11 does not, so K2 is
+  not claimed for the ensemble. All three intervals end below 1: the
+  transformers do discount the word in harmless posts, and the most accurate
+  technique discounts it most. On the 200-post runs 07 and 12 had missed the
+  bar too. Checks: each restored predictor reproduced its committed test
+  probabilities within 0.007, and the values shared with the committed runs
+  correlate at 1.00. The post hoc check below limits how K2 may be read.
 
 *Limits of R1.* Two reward arms were compared with one control without a
 correction for two tests, and each arm was trained once per fold, so the
