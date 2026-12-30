@@ -1035,6 +1035,48 @@ perturbation stages print SKIP for this technique, as preregistered.
 `report` have produced its card. The card was written on 2026-12-04, once
 the comparison's deletion test had been rerun on one shared set.
 
+### WP11. Does the word-reliance account hold on the test split? Preregistered and run 2026-12-30.
+
+`docs/preregistrations/WP11_word_reliance.md`, committed before any of its
+quantities was computed on a test post. It tests three conclusions suggested
+by exploratory work on training posts: the words decide (K1), they count
+nearly the same whatever is said with them (K2), and what is missing is the
+claim, not more data, size or training tricks (K3).
+
+*Result, tests on the nine frozen techniques.* T1 and T2 hold for nine of
+nine: false positives concentrate on non-extremist posts with one of 31
+strong words (12: 23.6% against 4.4%; 11: 8.9% against 2.1%) and misses on
+extremist posts without one (11: 44.8% against 15.1%; 12: 41.8% against
+12.2%). T3 (a strong word keeps at least half its credit in harmless posts)
+holds for the six classical techniques. T4's prediction failed: the 31 words
+alone give ROC-AUC 0.74, not 0.80. Tables: `rq4_strong_word_errors.csv`,
+`rq2_strong_word_credit.csv`, `rq1_word_list_classifier.csv`,
+`rq1_near_copies.csv`, `rq1_dynabench_overlap.csv`.
+
+<!-- WP11-GPU -->
+
+### WP12. Do written rules, or rules and examples, change what an LLM gets right? Ready, not run.
+
+`docs/preregistrations/WP12_llm_prompting.md` and `tools/llm_study.py`: three
+prompts (a one-sentence definition; the annotation rules; the rules and 36
+labelled training posts), a repeat and a shuffled-words control, for up to
+four Claude models on 1,059 posts. Outside the comparison: a hosted model has
+no attribution artifact.
+
+*Waits for the authors:* (1) an author confirms `docs/annotation_rules/rules.pdf`
+(`llm_study.py confirm-rules`); (2) the authors lift decision 6 for these
+public posts, since they go to a hosted API; (3) credentials. Score it on the
+labels of WP13 first: Claude models helped apply the same rules to labels v2,
+so a score on v2 alone is partly circular.
+
+### WP13. Agreement between the two annotators. Ready, waits for labels.
+
+`docs/preregistrations/WP13_label_agreement.md`, `data/agreement/sample_v1.csv`
+and `tools/agreement_study.py`: both annotators label the same 300 to 600
+posts alone, on a private page, under the written rules. Cohen's kappa with
+its interval, alpha, AC1, PABAK and agreement per label, then a settled label
+per post. The paper has no agreement figure without it.
+
 ### WP6. Write the paper
 
 Sections map one-to-one onto the research questions:
