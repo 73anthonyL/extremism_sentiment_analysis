@@ -271,7 +271,7 @@ def study_frame():
 
 
 def comparison_techniques():
-    from attributions import in_comparison
+    from repo_paths import in_comparison
     from probs_artifact import available_techniques
 
     return [t for t in available_techniques("test") if in_comparison(t)]

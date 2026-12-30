@@ -1,0 +1,19 @@
+technique,test,quantity,n_exposed,errors_exposed,rate_exposed,n_other,errors_other,rate_other,difference,ci_low,ci_high,fisher_p,fisher_p_holm,meets_criterion
+01_LOG-REG_TF-IDF,T1,false positives: with a strong word minus without,123,10,0.0813008,436,7,0.016055,0.0652458,0.0175056,0.119429,0.000905503,0.00362201,True
+02_LIN-SVM_TF-IDF,T1,false positives: with a strong word minus without,123,17,0.138211,436,19,0.043578,0.0946334,0.0321133,0.162575,0.000550172,0.00275086,True
+03_SLP_TF-IDF,T1,false positives: with a strong word minus without,123,25,0.203252,436,47,0.107798,0.0954539,0.0107777,0.185483,0.00892008,0.00892008,True
+04_CHAR-TF-IDF_LIN-SVM,T1,false positives: with a strong word minus without,123,13,0.105691,436,10,0.0229358,0.0827553,0.0287857,0.142686,0.000242897,0.00145738,True
+05_WORD-CHAR-TF-IDF_LIN-SVM,T1,false positives: with a strong word minus without,123,15,0.121951,436,10,0.0229358,0.0990154,0.0420716,0.162318,2.81931e-05,0.000197352,True
+06_FASTTEXT-EMB_LOG-REG,T1,false positives: with a strong word minus without,123,16,0.130081,436,19,0.043578,0.0865033,0.0259551,0.153488,0.0012028,0.00362201,True
+07_TWITTER-ROBERTA_FINE-TUNE,T1,false positives: with a strong word minus without,123,21,0.170732,436,18,0.0412844,0.129447,0.0596588,0.200302,6.12094e-06,4.89675e-05,True
+11_MULTI-CHECKPOINT_LOGIT-POOL,T1,false positives: with a strong word minus without,123,11,0.0894309,436,9,0.0206422,0.0687887,0.0205312,0.12753,0.00105972,0.00362201,True
+12_ROBERTA-BASE_FINE-TUNE,T1,false positives: with a strong word minus without,123,29,0.235772,436,19,0.043578,0.192194,0.116391,0.273841,1.51342e-09,1.36208e-08,True
+01_LOG-REG_TF-IDF,T2,misses: without a strong word minus with,67,44,0.656716,139,63,0.453237,0.203479,0.0183471,0.366546,0.00737214,0.0294886,True
+02_LIN-SVM_TF-IDF,T2,misses: without a strong word minus with,67,32,0.477612,139,42,0.302158,0.175454,0.00515146,0.344119,0.0197011,0.0294886,True
+03_SLP_TF-IDF,T2,misses: without a strong word minus with,67,28,0.41791,139,32,0.230216,0.187695,0.0359663,0.341282,0.00845049,0.0294886,True
+04_CHAR-TF-IDF_LIN-SVM,T2,misses: without a strong word minus with,67,39,0.58209,139,53,0.381295,0.200795,0.0192901,0.372813,0.00737653,0.0294886,True
+05_WORD-CHAR-TF-IDF_LIN-SVM,T2,misses: without a strong word minus with,67,37,0.552239,139,45,0.323741,0.228498,0.0524827,0.391561,0.00230387,0.0115194,True
+06_FASTTEXT-EMB_LOG-REG,T2,misses: without a strong word minus with,67,42,0.626866,139,51,0.366906,0.259959,0.0872343,0.425331,0.000565248,0.00395674,True
+07_TWITTER-ROBERTA_FINE-TUNE,T2,misses: without a strong word minus with,67,26,0.38806,139,23,0.165468,0.222592,0.0778017,0.355383,0.000784649,0.00470789,True
+11_MULTI-CHECKPOINT_LOGIT-POOL,T2,misses: without a strong word minus with,67,30,0.447761,139,21,0.151079,0.296682,0.162987,0.433112,1.0133e-05,8.10638e-05,True
+12_ROBERTA-BASE_FINE-TUNE,T2,misses: without a strong word minus with,67,28,0.41791,139,17,0.122302,0.295608,0.166436,0.430954,3.79369e-06,3.41432e-05,True
