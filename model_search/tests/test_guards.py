@@ -200,3 +200,20 @@ def test_paired_bootstrap_and_mcnemar():
                                               "p_value": pytest.approx(2 * 0.5 ** 10)}
     with pytest.raises(ValueError):
         evaluate.paired_bootstrap(a, b[:50])
+
+
+def test_row_space_gives_an_l2_model_the_same_probabilities():
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    from components.row_space import RowSpace
+
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(160, 900)).astype(np.float32)
+    y = (X[:, :4].sum(1) + rng.normal(size=160) > 0).astype(int)
+    full, reduced = (make_pipeline(StandardScaler(), *extra, LogisticRegression(C=1e-3, tol=1e-9, max_iter=3000)).fit(X[:120], y[:120])
+                     for extra in ([], [RowSpace()]))
+    assert reduced[-1].coef_.shape[1] <= 120
+    np.testing.assert_allclose(full.predict_proba(X[120:]), reduced.predict_proba(X[120:]), atol=1e-5)

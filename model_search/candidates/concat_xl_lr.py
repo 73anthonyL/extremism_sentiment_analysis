@@ -7,6 +7,7 @@ DESCRIPTION = ("Twenty-seven frozen encoders side by side: the thirteen of conca
 REPEATS = 3
 
 from components.feature_bank import FeatureBank
+from components.row_space import RowSpace
 from sklearn.linear_model import LogisticRegressionCV
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -44,7 +45,7 @@ SPECS = [
 
 def build(seed):
     return make_pipeline(
-        FeatureBank(SPECS), StandardScaler(copy=False),
+        FeatureBank(SPECS), StandardScaler(copy=False), RowSpace(),
         LogisticRegressionCV(Cs=[0.00001, 0.00003, 0.0001, 0.0003, 0.001, 0.003], cv=3, scoring="accuracy",
                              max_iter=3000, random_state=seed),
     )
