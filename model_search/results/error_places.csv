@@ -1,4 +1,5 @@
 candidate,family,oof_accuracy,false_alarms_strong_word,false_alarms_no_strong_word,misses_no_strong_word,misses_strong_word,share_of_errors_in_predicted_places,false_alarms_strong_word_at_recall_70,false_alarms_no_strong_word_at_recall_70,misses_no_strong_word_at_recall_70,misses_strong_word_at_recall_70,share_of_errors_in_predicted_places_at_recall_70
+stack_r4_final,stack,0.8921,0.1882,0.0281,0.3392,0.1569,0.6052,0.1180,0.0196,0.4307,0.2271,0.5528
 stack_r4_large_ft,stack,0.8913,0.2153,0.0286,0.3245,0.1405,0.6314,0.1212,0.0186,0.4395,0.2239,0.5639
 concat_xl_lr,frozen features,0.8830,0.1818,0.0325,0.3471,0.1977,0.5552,0.1430,0.0246,0.4022,0.2440,0.5325
 concat_wide_lr,frozen features,0.8829,0.1903,0.0307,0.3520,0.1928,0.5714,0.1595,0.0224,0.4090,0.2397,0.5551
@@ -6,6 +7,7 @@ stack_r4_wide_ft,stack,0.8828,0.1994,0.0251,0.3864,0.1830,0.6124,0.1738,0.0201,0
 stack_r4_xl_ft,stack,0.8823,0.1419,0.0171,0.4277,0.2484,0.5571,0.1595,0.0206,0.4218,0.2337,0.5691
 stack_r4_concat_ft,stack,0.8806,0.2026,0.0246,0.4100,0.1814,0.6244,0.1738,0.0196,0.4277,0.2304,0.5853
 concat_wide_mlp,neural net on frozen features,0.8805,0.1499,0.0266,0.3923,0.2391,0.5326,0.1462,0.0258,0.4002,0.2456,0.5300
+ft_deberta_v3_large,transformer,0.8789,0.1707,0.0367,0.3599,0.2124,0.5301,0.1483,0.0307,0.3864,0.2516,0.5103
 concat_frozen_mlp,neural net on frozen features,0.8774,0.1786,0.0402,0.3373,0.2141,0.5178,0.1457,0.0308,0.3776,0.2576,0.5004
 stack_r3_wide,stack,0.8761,0.1946,0.0241,0.4307,0.2059,0.6063,0.1786,0.0226,0.4454,0.2190,0.5950
 stack_r3_wide_mlp,stack,0.8756,0.2488,0.0296,0.3953,0.1552,0.6532,0.1994,0.0206,0.4513,0.2173,0.6150
