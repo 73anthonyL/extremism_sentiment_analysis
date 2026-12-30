@@ -200,8 +200,8 @@ strong word.
   `model_search/rounds/round_04.md`). What stays is the misses on extremist
   posts without one.
 
-* **K2** (T3, amendment 1). A strong word keeps 0.68 [0.55, 0.92] of its
-  credit in harmless posts for 07, 0.75 [0.63, 0.98] for 12 and 0.47
+* **K2** (T3, amendment 1). A strong word keeps 0.68 [0.55, 0.91] of its
+  credit in harmless posts for 07, 0.75 [0.62, 0.97] for 12 and 0.47
   [0.36, 0.68] for 11. The first two meet the bar and 11 does not, so K2 is
   not claimed for the ensemble. All three intervals end below 1: the
   transformers do discount the word in harmless posts, and the most accurate
@@ -235,8 +235,11 @@ does a strong word still say anything about the label
 | 11 | -0.12 [-0.96, 0.54] | no evidence of either |
 | 12 | +0.20 [-0.36, 0.73] | no evidence of either |
 
-No technique gives strong words more weight than these labels justify, though
-the intervals for the transformers are wide. Within the posts that have a
+We found no sign that any technique gives strong words more weight than these
+labels justify. For the three transformers that is weak evidence: their
+intervals are wide, and 11's reaches -0.96, so a moderate excess is not ruled
+out. (Corrected 2026-12-30: this said that no technique gives them too much
+weight, and three interval ends under K2 were off by 0.01.) Within the posts that have a
 strong word, ROC-AUC runs from 0.85 to 0.94, so the techniques also read more
 than the word. **K2 is not to be written as over-reliance.** On this dataset
 the words are good evidence, which is a likely reason why taking them away or

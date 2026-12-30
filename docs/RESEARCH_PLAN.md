@@ -1066,8 +1066,9 @@ paper may say we could not do better, not that nothing better exists. The
 candidates have no attribution artifacts, so they take no part in RQ2 to RQ4.
 
 *Post hoc.* 53% of test posts with a strong word are extremist, 13% of those
-without. No technique gives the words more weight than that justifies
-(`rq4_strong_word_justified.csv`). The paper may say that every technique's
+without. We found no sign that any technique gives the words more weight than
+that justifies (`rq4_strong_word_justified.csv`; wide intervals for 07, 11 and
+12). The paper may say that every technique's
 errors follow the words. It may not say that the techniques rely on them too
 much. The same check on the identity lexicon reads the same way (47.5%
 extremist with a term, 16.5% without), so section 8 of the results draft

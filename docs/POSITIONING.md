@@ -41,8 +41,9 @@ because they are not equally well supported:
 1. Every technique's errors follow a short list of strong words: false
    positives where one is present, misses where none is. Preregistered, on
    test, nine of nine.
-2. The words are good evidence on this dataset, and no technique gives them
-   more weight than the labels justify. So "the models rely on key words" is
+2. The words are good evidence on this dataset, and we found no sign that any
+   technique gives them more weight than the labels justify (the intervals
+   for 07, 11 and 12 are wide). So "the models rely on key words" is
    a finding, and "the models rely on them too much" is not. Post hoc, on
    test. Reward training did not reduce the errors either (preregistered, on
    training posts).

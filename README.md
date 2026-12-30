@@ -366,8 +366,9 @@ chosen from training posts by their SHAP credit:
   on non-extremist posts that contain a strong word, and misses on extremist
   posts that contain none, for nine of nine techniques.
 * **That is not over-reliance.** 53% of the test posts with a strong word are
-  extremist, against 13% of those without, and no technique gives the words
-  more weight than that justifies (a post hoc check).
+  extremist, against 13% of those without, and we found no sign that any
+  technique gives the words more weight than that justifies (a post hoc check,
+  with wide intervals for the three transformers).
 * **Two of the planned bars were missed.** Three words do not rank posts
   within 0.03 ROC-AUC of the whole post, and adding a language model's answers
   about target, stance and claim does not raise F1 on test. Reward training
