@@ -162,3 +162,40 @@ posts more than any single model does, and the paper will say that.
 *Checks.* Each restored predictor must reproduce its committed test
 probabilities within 0.01. On the posts both runs explain, the new and the
 committed values of the strong words must correlate above 0.95.
+
+## Results, 2026-12-30
+
+T3 for 07, 11 and 12 follows below when the runs of amendment 1 are in.
+
+| | Criterion | Result | Met |
+|---|---|---|---|
+| T1 | false positives concentrate on posts with a strong word | nine of nine | yes |
+| T2 | misses concentrate on posts without one | nine of nine | yes |
+| T3 | lower bound of the credit ratio above 0.5 | six of six classical techniques | see below |
+| T4 | the 31 words alone reach ROC-AUC 0.80 | 0.739 | **no** |
+| Q | questions raise technique 12's F1 on test | -0.001 [-0.030, 0.029] | **no** |
+| R1 | prediction: neither reward arm helps | -0.006 [-0.025, 0.011] and -0.023 [-0.045, 0.004] on posts with a strong word | prediction held |
+| R2 | three words within 0.03 ROC-AUC of the whole post | SHAP -0.053 [-0.064, -0.042], fixed weights -0.049 [-0.062, -0.037] | **no** |
+
+*What this does to the three conclusions.*
+
+* **K1** cannot be stated as "a short list of words decides". Both tests of
+  how far words alone go missed their bar. What the tests support is weaker:
+  the errors of every technique follow the words (T1, T2), and a few words go
+  most of the way (whole post 0.887; three words 0.834 to 0.839; five words
+  chosen by SHAP 0.860; three words chosen by chance 0.733). Fixed word
+  weights that know nothing of the post do as well as SHAP values computed on
+  the post at three words.
+* **K3** loses its positive half. That the missing information is the claim
+  was to be shown by Q, and Q did not show it. The secondary measures point
+  both ways: ROC-AUC rises by 0.011 [0.001, 0.022], and the false-positive
+  rate on harmless posts with a strong word rises too, from 23.6% to 30.9%.
+  The gain of 0.035 in F1 seen on training posts did not repeat. Its negative
+  half stands: reward training did not help either, and in the model search
+  accuracy rises without those false positives falling
+  (`model_search/rounds/round_04.md`; exploratory).
+
+*Limits of R1.* Two reward arms were compared with one control without a
+correction for two tests, and each arm was trained once per fold, so the
+intervals leave out training noise. Plain reward was worse than the control
+on all posts (-0.016 [-0.030, -0.006]).
