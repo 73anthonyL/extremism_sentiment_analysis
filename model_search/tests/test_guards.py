@@ -217,3 +217,16 @@ def test_row_space_gives_an_l2_model_the_same_probabilities():
                      for extra in ([], [RowSpace()]))
     assert reduced[-1].coef_.shape[1] <= 120
     np.testing.assert_allclose(full.predict_proba(X[120:]), reduced.predict_proba(X[120:]), atol=1e-5)
+
+
+def test_error_places_puts_each_error_in_its_group():
+    from error_places import has_strong_word, places
+
+    assert has_strong_word(["The ALIENS came", "nothing here"]).tolist() == [True, False]
+    strong = np.array([1, 1, 0, 0, 1, 0, 0, 0], bool)
+    y = np.array([0, 0, 0, 0, 1, 1, 1, 1])
+    flagged = np.array([1, 0, 0, 0, 1, 0, 0, 1])
+    out = places(flagged, y, strong)
+    assert out["false_alarms_strong_word"] == 0.5 and out["false_alarms_no_strong_word"] == 0
+    assert out["misses_no_strong_word"] == pytest.approx(2 / 3) and out["misses_strong_word"] == 0
+    assert out["share_of_errors_in_predicted_places"] == 1
