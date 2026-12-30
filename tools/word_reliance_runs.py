@@ -8,6 +8,7 @@ written is text-free and holds no row id.
     python3 tools/word_reliance_runs.py questions     # Q: four questions added to technique 12, test split
     python3 tools/word_reliance_runs.py reward        # R1: training on reward instead of likelihood
     python3 tools/word_reliance_runs.py budget        # R2: how few words the decision needs
+    python3 tools/word_reliance_runs.py dynabench     # test posts that are also in Dynabench, which one member of 11 was tuned on
 """
 
 import argparse
@@ -22,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from metrics_core import compute_binary_metrics  # noqa: E402
 from repo_paths import EXTERNAL_DIR, RQ_DIR  # noqa: E402
 from word_reliance import (  # noqa: E402
-    CREDIT_BAR, DEFAULT_DRAWS, Families, WordRelianceError, credit_statistic, read_strong_words, study_frame,
-    technique_test, write_table,
+    CREDIT_BAR, DEFAULT_DRAWS, Families, WordRelianceError, credit_statistic, near_copy_similarity, read_strong_words,
+    study_frame, technique_test, write_table,
 )
 
 WP11_DIR = EXTERNAL_DIR / "wp11" / "output"
@@ -33,6 +34,7 @@ OUTPUTS = {
     "questions": RQ_DIR / "rq1_questions_added.csv",
     "reward": RQ_DIR / "rq3_reward_training.csv",
     "budget": RQ_DIR / "rq2_word_budget.csv",
+    "dynabench": RQ_DIR / "rq1_dynabench_overlap.csv",
 }
 N_FOLDS = 5
 N_QUESTION_COLUMNS = 16
@@ -40,6 +42,10 @@ BUDGETS = (1, 2, 3, 5)
 CLOSE_ENOUGH = 0.03
 MIN_CORRELATION = 0.95
 QUESTION_BASE = "12_ROBERTA-BASE_FINE-TUNE"
+# github.com/bvidgen/Dynamically-Generated-Hate-Speech-Dataset (Vidgen et al. 2021), version 0.2.3
+DYNABENCH_CSV = WP11_DIR.parent / "dynabench" / "v0.2.3.csv"
+DYNABENCH_TECHNIQUES = ("07_TWITTER-ROBERTA_FINE-TUNE", "11_MULTI-CHECKPOINT_LOGIT-POOL", QUESTION_BASE)
+DYNABENCH_OVERLAP, DYNABENCH_MIN_WORDS = 0.8, 5
 
 
 # ------------------------------------------------------------------- reading
@@ -250,7 +256,38 @@ def run_budget(frame, draws):
     return out
 
 
-RUNNERS = {"full-credit": run_full_credit, "questions": run_questions, "reward": run_reward, "budget": run_budget}
+# ---------------------------------------------------------- Dynabench overlap
+def in_other_corpus(texts, corpus, overlap=DYNABENCH_OVERLAP, min_words=DYNABENCH_MIN_WORDS, block=100):
+    """Whether each text of at least `min_words` words shares `overlap` of its words with some corpus text."""
+    texts, corpus = list(texts), list(corpus)
+    best = np.concatenate([near_copy_similarity(texts[i:i + block], corpus).max(1) for i in range(0, len(texts), block)])
+    return (best >= overlap) & np.array([len(t.split()) >= min_words for t in texts])
+
+
+def run_dynabench(frame, draws):
+    corpus = pd.read_csv(DYNABENCH_CSV, usecols=["text", "split"], dtype=str, keep_default_na=False)
+    test = frame[frame["split"] == "test"]
+    found = pd.DataFrame({name: in_other_corpus(test["text"], part["text"]) for name, part in
+                          (("any split", corpus), ("its training split", corpus[corpus["split"] == "train"]))}, index=test["row_id"])
+    rows = []
+    for technique in DYNABENCH_TECHNIQUES:
+        merged, threshold = technique_test(technique, frame)
+        y, families = merged["y_true"].to_numpy(), Families(merged["family"], draws)
+        flagged = (merged["y_prob"] >= threshold).to_numpy()
+        for name in found:
+            hit = found[name].reindex(merged["row_id"]).to_numpy(bool)
+            for posts, mask in (("all", np.ones(len(y), bool)), ("not in Dynabench", ~hit), ("in Dynabench", hit)):
+                accuracy = families.interval(lambda i, m=mask: (flagged[i] == (y[i] == 1))[m[i]].mean())
+                score = families.interval(lambda i, m=mask: f1(y[i][m[i]], flagged[i][m[i]]))
+                rows.append({"technique": technique, "dynabench_part": name, "posts": posts, "n": int(mask.sum()),
+                             "n_extremist": int((y[mask] == 1).sum()),
+                             **dict(zip(("accuracy", "accuracy_ci_low", "accuracy_ci_high"), accuracy)),
+                             **dict(zip(("positive_f1", "positive_f1_ci_low", "positive_f1_ci_high"), score))})
+    return pd.DataFrame(rows)
+
+
+RUNNERS = {"full-credit": run_full_credit, "questions": run_questions, "reward": run_reward, "budget": run_budget,
+           "dynabench": run_dynabench}
 
 
 def main(argv=None):

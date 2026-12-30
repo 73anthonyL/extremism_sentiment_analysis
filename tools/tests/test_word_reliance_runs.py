@@ -84,3 +84,9 @@ def test_shared_values_need_the_same_words():
 def test_the_outputs_are_not_the_committed_wp11_tables():
     from word_reliance import OUTPUTS
     assert not set(runs.OUTPUTS.values()) & set(OUTPUTS.values())
+
+
+def test_a_match_in_another_corpus_needs_enough_shared_words():
+    corpus = ["they want to take our country back now", "hello there"]
+    texts = ["they want to take our country back", "they want to buy a red house", "hello there"]
+    assert runs.in_other_corpus(texts, corpus).tolist() == [True, False, False]
