@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agreement labelling</title>
+<meta name="claude:search" content="A page where two people label the same social media posts, one at a time, as extremist, not extremist or unreadable, with keyboard shortcuts and the written rules below each post. A bright yellow field holds the post. Neither sees the other's labels until both have submitted; then it shows the agreement figures, lets them settle the differences and exports the result.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131313);--ink:light-dark(#141414,#f1efe6);--soft:light-dark(#55534a,#b5b1a2);
+--field:light-dark(#ffe23d,#3b3200);--field-ink:light-dark(#141414,#fff3b0);--rule:light-dark(#d8d5c8,#3d3b33);
+--key:light-dark(#141414,#f1efe6);--key-ink:light-dark(#ffffff,#131313);--alert:light-dark(#a3200f,#ff9c8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1080px;margin-inline:auto}
+header{border-bottom:1px solid var(--rule)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding-block:10px}
+h1{font-size:18px;margin:0;line-height:1.2}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 12px}
+h3{font-size:20px;margin:28px 0 8px;line-height:1.25}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav button{border:0;background:none;padding:10px 12px;border-bottom:3px solid transparent;border-radius:0}
+nav button[aria-current=page]{border-color:var(--ink);font-weight:700}
+#who{margin-left:auto;color:var(--soft);font-size:15px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.field{background:var(--field);color:var(--field-ink)}
+.field .in{padding-block:clamp(20px,4vw,44px)}
+.post{font-size:clamp(22px,2.9vw,34px);line-height:1.32;margin:18px 0 0;min-height:5.3em;overflow-wrap:anywhere;max-width:34em}
+.where{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:15px}
+.bar{flex:1 1 160px;height:8px;border:1px solid var(--field-ink);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--field-ink)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-block:18px 10px}
+.key{border:2px solid var(--key);background:none;border-radius:8px;padding:14px 10px;font-weight:700;font-size:18px;line-height:1.2}
+.key small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:4px}
+.key[aria-pressed=true]{background:var(--key);color:var(--key-ink)}.key[aria-pressed=true] small{color:inherit}
+@media(hover:hover){.key:hover{background:var(--field);color:var(--field-ink)}.key:hover small{color:inherit}.key[aria-pressed=true]:hover{background:var(--key);color:var(--key-ink)}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.plain{border:1px solid var(--soft);background:none;border-radius:8px;padding:8px 16px}
+.main{border:0;background:var(--key);color:var(--key-ink);border-radius:8px;padding:10px 22px;font-weight:700}
+.plain[aria-pressed=true]{background:var(--field);color:var(--field-ink);border-color:var(--field-ink);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+#saved{color:var(--soft);font-size:15px;margin-left:auto}.bad{color:var(--alert)!important;font-weight:700}
+.told{border:2px solid var(--key);border-radius:8px;padding:12px 16px;margin:12px 0 0}
+main section{padding-block:clamp(24px,4vw,44px)}
+#label{padding-block:0}
+p{margin:0 0 12px;max-width:44em}ul,ol{margin:0 0 14px;padding-left:1.3em;max-width:44em}li{margin-bottom:4px}
+.rules{border-top:1px solid var(--rule);margin-top:22px;padding-block:20px 40px;font-size:16px}
+.rules h2{font-size:21px;margin:26px 0 8px}
+.rules blockquote{margin:0 0 14px;padding:14px 18px;background:var(--field);color:var(--field-ink);border-radius:8px}.rules blockquote p{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th{text-align:left;font-weight:700}
+th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 40px}
+.big{font-size:clamp(56px,9vw,104px);line-height:1;font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+.field p{max-width:42em}.field .in>:last-child{margin-bottom:0}
+label.box{display:block;font-weight:700;margin:14px 0 4px}
+input[type=text],select{border:1px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink);padding:9px 12px;min-height:44px;width:100%;max-width:26em}
+.paper{border:1px solid var(--rule);border-radius:8px;padding:14px 18px;user-select:all}
+.fork{border-bottom:1px solid var(--rule);padding-block:18px}.fork p.t{font-size:20px;line-height:1.35;margin-bottom:8px;overflow-wrap:anywhere}
+.fork .row{gap:8px}.fork select{width:auto;flex:1 1 220px}
+@media(max-width:600px){.keys{gap:6px}.key{font-size:16px;padding:12px 4px}.key small{font-size:13px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;font-weight:700}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .15s}}
+</style></head><body>
+<header class="band"><div class="in"><h1>Agreement labelling</h1>
+<nav aria-label="Pages"><button type="button" data-go="label">Label</button><button type="button" data-go="results">Agreement</button><button type="button" data-go="settle">Settle differences</button></nav>
+<span id="who"></span></div></header>
+<main>
+<section id="start" class="band"><div class="in">
+<h2>Two people, the same posts, no peeking</h2>
+<p>You each label the same posts on your own, following the rules at the bottom of this page. The agreement figures stay closed until you have both submitted.</p>
+<ul><li>20 practice posts with the answer shown, then six blocks of 100. The practice posts are not counted.</li>
+<li>Three blocks each (300 posts) is the least that counts. All six gives a much tighter estimate.</li>
+<li>Do not discuss any post until you have both submitted. Talking first would make the figure meaningless.</li>
+<li>Label what the rules say, even where you would have ruled differently.</li>
+<li>Many posts are hateful or violent. Stop whenever you like; every label is saved as you go.</li></ul>
+<p id="wait" role="status">Connecting…</p>
+<div id="claim" hidden><label class="box" for="name">Your name or initials</label><input type="text" id="name" maxlength="40" autocomplete="name">
+<div class="row" id="places" style="margin-top:14px"></div></div>
+</div></section>
+
+<section id="label" hidden>
+<div class="field band"><div class="in"><div class="where"><span id="place"></span><span class="bar" aria-hidden="true"><i id="fill"></i></span><span id="count"></span></div><p class="post" id="post" aria-live="polite"></p></div></div>
+<div class="band"><div class="in">
+<div class="keys" id="keys"><button type="button" class="key" data-l="E">Extremist<small>key E</small></button><button type="button" class="key" data-l="N">Not extremist<small>key N</small></button><button type="button" class="key" data-l="U">Unreadable<small>key U</small></button></div>
+<div class="row"><button type="button" class="plain" id="back">Back (B)</button><button type="button" class="plain" id="unsure" aria-pressed="false">Unsure (S)</button><button type="button" class="plain" id="next" hidden>Next (Enter)</button><span id="saved" role="status"></span></div>
+<div class="told" id="told" role="status" hidden></div>
+<div class="told" id="done" hidden></div>
+</div></div></section>
+
+<section id="results" class="band" hidden><div class="in" id="resultsIn"></div></section>
+<section id="settle" class="band" hidden><div class="in" id="settleIn"></div></section>
+<div class="band"><div class="in rules" id="rules"><!--RULES--></div></div>
+</main>
+<script>
+{
+const D = /*DATA*/null;
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const NAMES = {E: "extremist", N: "not extremist", U: "unreadable"};
+const PLACES = ["a1", "a2"], BLOCKS = [...new Set(D.items.map((i) => i.b))].sort();
+const other = (k) => (k === "a1" ? "a2" : "a1");
+for (const t of $("rules").querySelectorAll("table")) {
+  const w = el("div", null, "scroll"); t.replaceWith(w); w.append(t);
+  const heads = [...t.rows[0].cells].map((c) => c.textContent);
+  if (heads.length > 2) { t.classList.add("stack"); for (const r of [...t.rows].slice(1)) [...r.cells].forEach((c, i) => { c.dataset.l = heads[i]; }); }
+  for (const c of t.querySelectorAll("col")) c.style.width = "";
+}
+
+/* ---- statistics (tools/agreement_study.py computes the committed figures the same way) ---- */
+function stats(a, b, cats) {
+  const k = cats.length, n = a.length, at = Object.fromEntries(cats.map((c, i) => [c, i]));
+  const t = cats.map(() => cats.map(() => 0));
+  for (let i = 0; i < n; i++) t[at[a[i]]][at[b[i]]]++;
+  const row = t.map((r) => r.reduce((x, y) => x + y, 0) / n), col = cats.map((_, j) => t.reduce((s, r) => s + r[j], 0) / n);
+  let po = 0, pe = 0, m2 = 0, g = 0;
+  for (let i = 0; i < k; i++) { const m = (row[i] + col[i]) / 2; po += t[i][i] / n; pe += row[i] * col[i]; m2 += m * m; g += m * (1 - m); }
+  g /= k - 1; const de = 1 - (2 * n * m2 - 1) / (2 * n - 1);
+  const out = {t, raw: po, kappa: (po - pe) / (1 - pe), alpha: 1 - (1 - po) / de, ac1: (po - g) / (1 - g), pabak: (k * po - 1) / (k - 1)};
+  if (k === 2) Object.assign(out, {pos: 2 * t[0][0] / n / (row[0] + col[0]), neg: 2 * t[1][1] / n / (row[1] + col[1]), pi: Math.abs(t[0][0] - t[1][1]) / n, bi: Math.abs(t[0][1] - t[1][0]) / n});
+  return out;
+}
+function random(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function intervals(a, b, cats, draws = 2000) {
+  const point = stats(a, b, cats), r = random(30), keep = {}, n = a.length;
+  for (let d = 0; d < draws; d++) {
+    const x = Array(n), y = Array(n);
+    for (let i = 0; i < n; i++) { const j = (r() * n) | 0; x[i] = a[j]; y[i] = b[j]; }
+    const s = stats(x, y, cats);
+    for (const key in s) if (key !== "t" && Number.isFinite(s[key])) (keep[key] ||= []).push(s[key]);
+  }
+  const ci = {};
+  for (const key in keep) { const v = keep[key].sort((p, q) => p - q); ci[key] = [v[Math.floor(.025 * (v.length - 1))], v[Math.ceil(.975 * (v.length - 1))]]; }
+  return {point, ci};
+}
+const f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : "–"), pc = (x) => (100 * x).toFixed(1) + "%";
+globalThis.agreementStats = {stats, intervals};
+
+/* ---- state ---- */
+let db = null, uid = null, me = null, view = "start", cursor = 0, shownAt = 0, unsure = false, seen = false, queueKey = "", queue = [];
+let people = {}, finals = {}, settled = {}, mine = {}, ready = {people: false, finals: false, mine: false};
+const dirty = new Set(); let writing = false, failed = false;
+const remember = (v) => { try { if (v) localStorage.setItem("agreement-place", v); return localStorage.getItem("agreement-place"); } catch { return null; } };
+const workDoc = (b) => (people[me]?.uid && people[me].uid === uid ? db.doc(`data/users/${uid}/b${b}`) : db.doc(`work/${me}-b${b}`));
+function shuffled(list, seed) { const r = random(seed), a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function buildQueue() {
+  if (queueKey === me) return; queueKey = me;
+  const s = me === "a1" ? 11 : 22;
+  queue = [...D.practice.map((p) => ({...p, b: 0})), ...BLOCKS.flatMap((b) => shuffled(D.items.filter((i) => i.b === b), s * 100 + b))];
+}
+const labelOf = (item) => mine[item.b]?.[item.id];
+const blockDone = (b) => queue.filter((i) => i.b === b).every(labelOf);
+const locked = () => Boolean(finals[me]);
+const bothIn = () => PLACES.every((p) => finals[p]);
+
+/* ---- saving: one write at a time, the whole block document ---- */
+async function flush() {
+  if (writing || !dirty.size) return;
+  writing = true; note("Saving…");
+  while (dirty.size) {
+    const b = [...dirty][0]; dirty.delete(b);
+    try { await workDoc(b).set({labels: {...mine[b]}, updatedAt: new Date().toISOString()}); failed = false; }
+    catch (e) { dirty.add(b); failed = true; break; }
+  }
+  writing = false;
+  if (failed) { note("Not saved yet. Trying again…", true); setTimeout(flush, 4000); }
+  else { note("Saved"); progress(); }
+}
+function note(text, bad) { $("saved").textContent = text; $("saved").classList.toggle("bad", Boolean(bad)); }
+let lastProgress = "", progressBusy = false;
+async function progress() {
+  const done = BLOCKS.filter(blockDone).length, key = `${me}:${done}`;
+  if (!me || progressBusy || key === lastProgress || people[me]?.blocksDone === done) return;
+  progressBusy = true;
+  try { await db.doc(`people/${me}`).update({blocksDone: done}); lastProgress = key; } catch {} progressBusy = false;
+}
+
+/* ---- labelling ---- */
+function firstOpen() { const i = queue.findIndex((x) => !labelOf(x)); return i < 0 ? queue.length : i; }
+function choose(l) {
+  const item = queue[cursor]; if (view !== "label" || !item || locked() || !ready.mine) return;
+  const old = labelOf(item), ms = old ? old[2] : Math.min(Date.now() - shownAt, 120000);
+  (mine[item.b] ||= {})[item.id] = [l, unsure ? 1 : 0, ms]; dirty.add(item.b); flush();
+  if (item.b === 0) { seen = true; drawLabel(); return; }
+  step(1);
+}
+function step(d) { cursor = Math.max(0, Math.min(queue.length, cursor + d)); seen = false; const it = queue[cursor]; unsure = Boolean(it && labelOf(it)?.[1]); shownAt = Date.now(); drawLabel(); }
+function toggleUnsure() { const it = queue[cursor]; if (!it || locked()) return; unsure = !unsure; const l = labelOf(it); if (l) { mine[it.b][it.id] = [l[0], unsure ? 1 : 0, l[2]]; dirty.add(it.b); flush(); } drawLabel(); }
+function drawLabel() {
+  const item = queue[cursor], done = BLOCKS.filter(blockDone).length;
+  $("done").hidden = true; $("told").hidden = true;
+  const at = item ? item.b : BLOCKS.length, part = queue.filter((i) => i.b === at), pos = item ? part.indexOf(item) + 1 : part.length;
+  $("place").textContent = at === 0 ? "Practice, not counted" : `Block ${at} of ${BLOCKS.length}`;
+  $("count").textContent = `${pos} of ${part.length}`;
+  $("fill").style.width = (100 * part.filter(labelOf).length / part.length) + "%";
+  $("post").textContent = item ? item.t : "You have labelled every post.";
+  const mark = item ? labelOf(item) : null;
+  for (const k of $("keys").children) { k.setAttribute("aria-pressed", String(mark?.[0] === k.dataset.l)); k.disabled = !item || locked() || !ready.mine; }
+  $("unsure").setAttribute("aria-pressed", String(unsure)); $("unsure").disabled = !item || locked(); $("back").disabled = cursor === 0;
+  $("next").hidden = !mark;
+  if (item && item.b === 0 && mark && (seen || mark)) {
+    const code = D.codes.find((c) => c[0] === item.c), same = mark[0] === item.l;
+    $("told").hidden = false;
+    $("told").textContent = `${same ? "Same as the study" : "The study says " + NAMES[item.l]}. Rule ${item.c}${code ? ": the post " + (code[1] === "D" ? "is about “" + code[2] + "”" : code[2]) : ""}.`;
+  }
+  if (locked()) finishBox(`You submitted ${finals[me].blocks.length} blocks. Your labels are locked.`, []);
+  else if (done >= D.minBlocks && (!item || part.indexOf(item) === 0)) {
+    finishBox(`${done} of ${BLOCKS.length} blocks are done. ${done < BLOCKS.length ? "Carry on for a tighter estimate, or submit what you have. " : ""}Submitting locks your labels for good. Agree with your partner on how many blocks you will both do.`, [["Submit " + done + " blocks", submit]]);
+  }
+}
+function finishBox(text, buttons) {
+  const d = $("done"); d.replaceChildren(el("p", text)); d.hidden = false;
+  for (const [t, f] of buttons) { const b = el("button", t, "main"); b.type = "button"; b.onclick = () => f(b); d.append(b); }
+}
+let armed = false;
+async function submit(b) {
+  if (!armed) { armed = true; b.textContent = "Press again to lock and submit"; setTimeout(() => { armed = false; if (b.isConnected) b.textContent = "Submit"; }, 5000); return; }
+  if (dirty.size || writing) { note("Still saving. Try again in a moment.", true); return; }
+  b.disabled = true;
+  const blocks = BLOCKS.filter(blockDone), labels = {};
+  for (const x of blocks) Object.assign(labels, mine[x]);
+  try { await db.doc(`final/${me}`).set({labels, blocks, submittedAt: new Date().toISOString()}); go("results"); }
+  catch { b.disabled = false; note("Could not submit. Check your connection and try again.", true); }
+}
+
+/* ---- agreement ---- */
+function pairs() {
+  const blocks = finals.a1.blocks.filter((b) => finals.a2.blocks.includes(b));
+  return {blocks, rows: D.items.filter((i) => blocks.includes(i.b)).map((i) => ({...i, x: finals.a1.labels[i.id], y: finals.a2.labels[i.id]})).filter((r) => r.x && r.y)};
+}
+const nameOf = (p) => people[p]?.name || (p === "a1" ? "Annotator 1" : "Annotator 2");
+const MEANING = [["raw", "Raw agreement", "Share of posts with the same label."], ["kappa", "Cohen’s κ", "Agreement beyond chance. The figure the paper leads with."], ["alpha", "Krippendorff’s α", "The same idea; 0.80 is his bar for firm conclusions, 0.667 for tentative ones."], ["ac1", "Gwet’s AC1", "Less affected when one label is rare."], ["pabak", "PABAK", "κ adjusted for prevalence and bias."], ["pos", "Agreement on extremist", "Of the posts either called extremist, how consistently."], ["neg", "Agreement on not extremist", "The same for the other label."], ["pi", "Prevalence index", "0 when both labels are equally common."], ["bi", "Bias index", "0 when you both use “extremist” equally often."]];
+function table(heads, rows, numeric) {
+  const w = el("div", null, "scroll"), t = el("table"), h = el("thead"), tr = el("tr"), b = el("tbody");
+  heads.forEach((x, i) => tr.append(el("th", x, numeric.includes(i) ? "num" : ""))); h.append(tr);
+  for (const r of rows) { const l = el("tr"); r.forEach((x, i) => l.append(el("td", x, numeric.includes(i) ? "num" : ""))); b.append(l); }
+  t.append(h, b); w.append(t); return w;
+}
+function drawResults() {
+  const box = $("resultsIn"); box.replaceChildren(); $("results").classList.toggle("field", bothIn());
+  if (!bothIn()) {
+    box.append(el("h2", "Closed until you have both submitted"));
+    for (const p of PLACES) box.append(el("p", people[p] ? `${nameOf(p)}: ${finals[p] ? "submitted " + finals[p].blocks.length + " blocks" : (people[p].blocksDone || 0) + " of " + BLOCKS.length + " blocks done"}` : `${p === "a1" ? "First" : "Second"} place: nobody yet`));
+    return;
+  }
+  const {blocks, rows} = pairs(), read = rows.filter((r) => r.x[0] !== "U" && r.y[0] !== "U");
+  if (read.length < 2) { box.append(el("h2", "You share no blocks"), el("p", "You submitted different blocks, so there is nothing to compare.")); return; }
+  const a = read.map((r) => r.x[0]), b = read.map((r) => r.y[0]), s = intervals(a, b, ["E", "N"]), three = stats(rows.map((r) => r.x[0]), rows.map((r) => r.y[0]), ["E", "N", "U"]);
+  const range = (k) => (s.ci[k] ? `${f2(s.ci[k][0])} to ${f2(s.ci[k][1])}` : "–");
+  box.append(el("p", "Cohen’s κ"), el("p", f2(s.point.kappa), "big"), el("p", `95% interval ${range("kappa")}, on the ${read.length} posts you could both read.`));
+  const rest = el("div"); rest.id = "resultsRest"; $("resultsRest")?.remove();
+  const inn = el("div", null, "in"), sec = el("section", null, "band"); rest.append(sec); sec.append(inn); $("results").after(rest);
+  inn.append(el("h3", "Every figure a reviewer may ask for"), table(["Statistic", "Value", "95% interval", "What it says"], MEANING.map(([k, n, m]) => [n, f2(s.point[k]), range(k), m]), [1, 2]));
+  inn.querySelector("table").classList.add("stack"); inn.querySelectorAll("tbody tr").forEach((r) => [...r.cells].forEach((c, i) => { c.dataset.l = ["Statistic", "Value", "95% interval", "Meaning"][i]; }));
+  const two = el("div", null, "two"), l = el("div"), r2 = el("div"); two.append(l, r2); inn.append(two);
+  l.append(el("h3", "Who said what"), table([`${nameOf("a1")} ↓  ${nameOf("a2")} →`, "Extremist", "Not", "Unreadable"], ["E", "N", "U"].map((c, i) => [NAMES[c][0].toUpperCase() + NAMES[c].slice(1), ...three.t[i].map(String)]), [1, 2, 3]));
+  const kappaOf = (rs) => { const q = rs.filter((r) => r.x[0] !== "U" && r.y[0] !== "U"); return q.length > 1 ? stats(q.map((r) => r.x[0]), q.map((r) => r.y[0]), ["E", "N"]) : null; };
+  const lines = [["Posts nobody had labelled before", rows.filter((r) => r.s === "p")], ["Posts from the dataset", rows.filter((r) => r.s === "t")], ["Neither of you was unsure", rows.filter((r) => !r.x[1] && !r.y[1])], ...blocks.map((k) => [`Block ${k}`, rows.filter((r) => r.b === k)])];
+  r2.append(el("h3", "Where you agree more or less"), table(["Posts", "n", "Same label", "κ"], lines.map(([t, rs]) => { const q = kappaOf(rs); return [t, String(rs.length), q ? pc(q.raw) : "–", q ? f2(q.kappa) : "–"]; }), [1, 2, 3]));
+  const mid = (p) => { const v = rows.map((r) => (p === "a1" ? r.x : r.y)[2]).sort((x, y) => x - y); return (v[v.length >> 1] / 1000).toFixed(0); };
+  const differ = rows.filter((r) => r.x[0] !== r.y[0]), done = differ.filter((r) => settled[r.id]).length;
+  inn.append(el("h3", "Sentence for the paper"), el("p", `Two annotators independently labelled the same ${rows.length} posts under the written rules, blind to each other’s labels. They gave the same label to ${pc(s.point.raw)} of the ${read.length} posts both could read (Cohen’s κ = ${f2(s.point.kappa)}, 95% CI ${range("kappa")}; Krippendorff’s α = ${f2(s.point.alpha)}; Gwet’s AC1 = ${f2(s.point.ac1)}). Differences were settled by discussion.`, "paper"));
+  inn.append(el("p", `Median time per post: ${nameOf("a1")} ${mid("a1")} s, ${nameOf("a2")} ${mid("a2")} s. Settled so far: ${done} of ${differ.length} differences.`));
+  const ex = el("button", "Export everything", "main"); ex.type = "button"; ex.onclick = () => save(ex); inn.append(ex);
+}
+async function save(b) {
+  const strip = (p) => ({blocks: finals[p].blocks, labels: finals[p].labels, submittedAt: finals[p].submittedAt});
+  const data = JSON.stringify({kind: "agreement_v1", exportedAt: new Date().toISOString(), annotators: {a1: strip("a1"), a2: strip("a2")}, settled}, null, 1);
+  const d = await claude.use("downloads"); if (!d) { b.textContent = "Export is not available here"; return; }
+  try { await d.save({filename: "agreement_v1.json", data}); b.textContent = "Exported"; } catch { b.textContent = "Export was cancelled. Try again"; }
+}
+
+/* ---- settling ---- */
+function drawSettle() {
+  const box = $("settleIn");
+  if (!bothIn()) { box.replaceChildren(el("h2", "Opens once you have both submitted"), el("p", "Then you go through the posts you labelled differently, together, and pick one label and the rule that decides it.")); return; }
+  const rows = pairs().rows.filter((r) => r.x[0] !== r.y[0]), head = `${rows.filter((r) => settled[r.id]).length} of ${rows.length} settled`;
+  if (box.dataset.n === String(rows.length) && rows.length) { $("settleHead").textContent = head; for (const r of rows) paintFork(r); return; }
+  box.dataset.n = rows.length; box.replaceChildren(el("h2", "Settle the differences together"));
+  const h = el("p", head); h.id = "settleHead"; box.append(el("p", "Who said which is left out on purpose. Pick the rule that decides the post, then the label. This does not change the agreement figures."), h);
+  for (const r of rows) {
+    const f = el("div", null, "fork"); f.id = "fork-" + r.id; f.append(el("p", r.t, "t"), el("p", `One of you: ${NAMES[[r.x[0], r.y[0]].sort()[0]]}. The other: ${NAMES[[r.x[0], r.y[0]].sort()[1]]}.`));
+    const line = el("div", null, "row"), pick = el("select"); pick.id = "code-" + r.id; pick.setAttribute("aria-label", "Rule that decides");
+    pick.append(new Option("Rule that decides…", "")); for (const c of D.codes) pick.append(new Option(`${c[0]}  ${c[2]}`, c[0])); pick.append(new Option("No rule covers it", "OPEN"));
+    line.append(pick);
+    for (const l of ["E", "N", "U"]) { const b = el("button", NAMES[l][0].toUpperCase() + NAMES[l].slice(1), "plain"); b.type = "button"; b.dataset.l = l; b.onclick = () => settle(r.id, l); line.append(b); }
+    const m = el("span"); m.id = "msg-" + r.id; m.setAttribute("role", "status"); line.append(m); f.append(line); box.append(f); paintFork(r);
+  }
+}
+function paintFork(r) {
+  const s = settled[r.id], f = $("fork-" + r.id), pick = $("code-" + r.id); if (!f) return;
+  if (s && document.activeElement !== pick) pick.value = s.code || "";
+  for (const b of f.querySelectorAll("button")) b.setAttribute("aria-pressed", String(s?.final === b.dataset.l));
+}
+async function settle(id, l) {
+  const code = $("code-" + id).value, m = $("msg-" + id); m.className = "";
+  if (!code) { m.textContent = "Pick the rule first."; m.className = "bad"; return; }
+  m.textContent = "Saving…";
+  try { await db.doc(`settled/${id}`).set({final: l, code, at: new Date().toISOString()}); m.textContent = "Saved"; } catch { m.textContent = "Not saved. Try again."; m.className = "bad"; }
+}
+
+/* ---- pages ---- */
+function go(v) { view = me ? v : "start"; draw(); if (v !== "settle") scrollTo(0, 0); }
+function draw() {
+  for (const s of ["start", "label", "results", "settle"]) $(s).hidden = s !== view;
+  if (view !== "results") $("resultsRest")?.remove();
+  for (const b of document.querySelectorAll("nav button")) { b.disabled = !me; b.toggleAttribute("aria-current", false); if (b.dataset.go === view) b.setAttribute("aria-current", "page"); }
+  $("who").textContent = me ? nameOf(me) : "";
+  if (view === "label") drawLabel(); if (view === "results") drawResults(); if (view === "settle") drawSettle();
+}
+function drawPlaces() {
+  if (me || !ready.people) return;
+  const own = PLACES.find((p) => people[p] && ((uid && people[p].uid === uid) || (!people[p].uid && remember() === p)));
+  if (own) return enter(own);
+  $("wait").hidden = true; $("claim").hidden = false;
+  const box = $("places"); box.replaceChildren();
+  for (const p of PLACES) {
+    const t = people[p], b = el("button", t ? (t.uid ? `${t.name} has this place` : `Continue as ${t.name}`) : `Take the ${p === "a1" ? "first" : "second"} place`, t ? "plain" : "main");
+    b.type = "button"; b.disabled = Boolean(t?.uid);
+    b.onclick = async () => {
+      if (t) { remember(p); return enter(p); }
+      const name = $("name").value.trim(); if (!name) { $("name").focus(); return; }
+      b.disabled = true;
+      try { await db.doc(`people/${p}`).set({name, uid: uid || null, blocksDone: 0, claimedAt: new Date().toISOString()}); people[p] = {name, uid: uid || null}; remember(p); enter(p); }
+      catch { b.disabled = false; $("wait").hidden = false; $("wait").textContent = "This place could not be saved. You may only have viewing rights: ask the owner to share the page with you as an Editor or Contributor."; $("wait").className = "bad"; }
+    };
+    box.append(b);
+  }
+}
+function enter(p) {
+  if (me) return; me = p; buildQueue(); view = "label"; note("Loading your labels…"); draw();
+  let waiting = BLOCKS.length + 1;
+  for (const b of [0, ...BLOCKS]) {
+    let first = true;
+    workDoc(b).onSnapshot((s) => {
+      if (s.metadata.fromCache || dirty.has(b) || writing || s.metadata.hasPendingWrites) return;
+      mine[b] = {...(s.exists ? s.data().labels : {})};
+      if (first) { first = false; if (--waiting === 0) { ready.mine = true; cursor = firstOpen(); shownAt = Date.now(); note("Saved"); draw(); } } else if (ready.mine && view === "label") drawLabel();
+    }, () => note("The connection was lost. Reload the page.", true));
+  }
+}
+document.querySelector("nav").onclick = (e) => { const v = e.target.dataset?.go; if (v) go(v); };
+$("keys").onclick = (e) => { const l = e.target.closest("[data-l]")?.dataset.l; if (l) choose(l); };
+$("back").onclick = () => step(-1); $("next").onclick = () => step(1); $("unsure").onclick = toggleUnsure;
+document.addEventListener("keydown", (e) => {
+  if (view !== "label" || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if ("enu".includes(k) && k.length === 1) choose(k.toUpperCase()); else if (k === "s") toggleUnsure(); else if (k === "b") step(-1);
+  else if (k === "enter" && e.target.tagName !== "BUTTON" && !$("next").hidden) step(1); else return;
+  e.preventDefault();
+});
+addEventListener("beforeunload", (e) => { if (dirty.size || writing) e.preventDefault(); });
+(async () => {
+  const slow = setTimeout(() => { $("wait").textContent = "Still connecting. Open this page on claude.ai while signed in."; }, 10000);
+  const cap = globalThis.claude ? await claude.use("db") : null, user = globalThis.claude ? await claude.use("user") : null;
+  if (!cap) { clearTimeout(slow); $("wait").textContent = "Your labels cannot be saved here. Open the page on claude.ai while signed in."; $("wait").className = "bad"; return; }
+  db = cap; uid = (await user?.id()) ?? null;
+  const watch = (path, put, after) => db.collection(path).onSnapshot((s) => { put(Object.fromEntries(s.docs.map((d) => [d.id, d.data()]))); if (!s.metadata.fromCache) { ready[path] = true; clearTimeout(slow); } after(); }, () => { $("wait").textContent = "The connection was lost. Reload the page."; });
+  watch("people", (v) => { people = v; }, () => { drawPlaces(); if (me && view !== "label") draw(); });
+  watch("final", (v) => { finals = v; }, () => { if (me) draw(); });
+  watch("settled", (v) => { settled = v; }, () => { if (me && view !== "label") draw(); });
+})();
+}
+</script></body></html>
