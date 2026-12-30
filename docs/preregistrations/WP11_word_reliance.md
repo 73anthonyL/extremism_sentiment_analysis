@@ -136,3 +136,29 @@ SHAP and the deletion measures say what a model uses, not why a post is
 extremist. The questions are answered by another model and were written after
 reading training errors, and they follow the labelling rules, which also
 shaped the labels. One dataset, post-level labels, text only.
+
+## Amendment 1, 2026-12-30, after T1 to T4 were read
+
+*What was seen.* T1 and T2 met their criterion for nine of nine techniques. T3
+met it for the six classical techniques. For 07, 11 and 12 it did not: ratio
+0.72 [0.41, 1.17], 0.42 [0.22, 0.75] and 0.73 [0.46, 1.13]. Their committed
+runs explain 200 of the 765 test posts, 97 uses of a strong word in all. T4's
+prediction failed: ROC-AUC 0.74, not 0.80.
+
+*What is added.* The same explainer (`nk.explain`, 500 evaluations, seed 30)
+on every test post that contains a strong word (262 posts: 123 non-extremist,
+139 extremist), for 07, 11 and 12, with their restored frozen predictors. A
+post without a strong word contributes nothing to the ratio, so this is the
+ratio on the whole test split. The criterion stays as it was: lower bound
+above 0.5, 2,000 draws over the families of all 765 test posts. There are no
+further posts to add, so there is no second extension.
+
+*How it is read.* These rows replace the 200-post rows as the T3 result for
+07, 11 and 12, and both are reported. If a technique still misses the bar, K2
+is not claimed for it. For 11 the 200-post estimate is itself below 0.5, so
+the likely reading is that the ensemble discounts a strong word in harmless
+posts more than any single model does, and the paper will say that.
+
+*Checks.* Each restored predictor must reproduce its committed test
+probabilities within 0.01. On the posts both runs explain, the new and the
+committed values of the strong words must correlate above 0.95.
