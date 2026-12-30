@@ -1048,12 +1048,22 @@ nine: false positives concentrate on non-extremist posts with one of 31
 strong words (12: 23.6% against 4.4%; 11: 8.9% against 2.1%) and misses on
 extremist posts without one (11: 44.8% against 15.1%; 12: 41.8% against
 12.2%). T3 (a strong word keeps at least half its credit in harmless posts)
-holds for the six classical techniques. T4's prediction failed: the 31 words
+holds for the six classical techniques; the full runs for 07, 11 and 12 are pending. T4's prediction failed: the 31 words
 alone give ROC-AUC 0.74, not 0.80. Tables: `rq4_strong_word_errors.csv`,
 `rq2_strong_word_credit.csv`, `rq1_word_list_classifier.csv`,
 `rq1_near_copies.csv`, `rq1_dynabench_overlap.csv`.
 
-<!-- WP11-GPU -->
+*Result, new runs.* Two of three bars were missed. Three words reach ROC-AUC
+0.834 to 0.839 against 0.887 for the whole post, not within 0.03 (R2). Adding
+answers to four questions about the claim does not raise technique 12's F1 on
+test, -0.001 [-0.030, 0.029] (Q). As predicted, reward training does not help
+(R1).
+
+*Post hoc.* 53% of test posts with a strong word are extremist, 13% of those
+without. No technique gives the words more weight than that justifies
+(`rq4_strong_word_justified.csv`). The paper may say that every technique's
+errors follow the words. It may not say that the techniques rely on them too
+much.
 
 ### WP12. Do written rules, or rules and examples, change what an LLM gets right? Ready, not run.
 

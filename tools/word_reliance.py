@@ -2,13 +2,15 @@
 
 The hypotheses, the word list and every rule below were fixed in
 docs/preregistrations/WP11_word_reliance.md before this tool was run on a test
-post. Four commands, each writing one text-free table under
+post, except `justified`, which was added after the results were read and is
+marked post hoc there. Five commands, each writing one text-free table under
 results_summary/rq/:
 
     python3 tools/word_reliance.py errors       # T1, T2: rq4_strong_word_errors.csv
     python3 tools/word_reliance.py credit       # T3:     rq2_strong_word_credit.csv
     python3 tools/word_reliance.py word-list    # T4:     rq1_word_list_classifier.csv
     python3 tools/word_reliance.py near-copies  # part 4: rq1_near_copies.csv
+    python3 tools/word_reliance.py justified    # post hoc: rq4_strong_word_justified.csv
     python3 tools/word_reliance.py all
 
 "Strong words" are the 31 words of WP11_strong_words.txt, chosen from training
@@ -30,6 +32,13 @@ word-list    Logistic regression on the presence of the 31 words and nothing
              once. No attribution artifact, so it takes no part in RQ2 to RQ4.
 near-copies  Each technique's test metrics on posts with and without a
              near-copy in train (word-set Jaccard >= 0.7).
+justified    Post hoc. T1 and T2 hold for any imperfect model if posts with a
+             strong word are extremist more often, so they do not show that a
+             model leans on the words too much. This asks that: at equal model
+             score, does a strong word still say anything about the label? The
+             coefficient of "has a strong word" in a logistic regression of the
+             label on the score's log-odds. Below 0 the model gives strong
+             words more than the labels justify, above 0 less.
 
 Intervals are percentile intervals over 2,000 bootstrap draws of near-copy
 families (connected components at Jaccard >= 0.7 over the whole dataset), so
@@ -58,6 +67,7 @@ ALPHA = 0.05
 OUTPUTS = {
     "errors": RQ_DIR / "rq4_strong_word_errors.csv",
     "credit": RQ_DIR / "rq2_strong_word_credit.csv",
+    "justified": RQ_DIR / "rq4_strong_word_justified.csv",
     "word-list": RQ_DIR / "rq1_word_list_classifier.csv",
     "near-copies": RQ_DIR / "rq1_near_copies.csv",
 }
@@ -317,6 +327,42 @@ def run_credit(frame, draws):
     return pd.DataFrame(rows)
 
 
+def word_term(y_true, y_prob, strong):
+    """Log-odds of the extremist label that a strong word adds at equal model score."""
+    y, prob = np.asarray(y_true, float), np.clip(np.asarray(y_prob, float), 1e-4, 1 - 1e-4)
+    x = np.column_stack([np.ones(len(y)), np.log(prob / (1 - prob)), np.asarray(strong, float)])
+    beta = np.zeros(3)
+    for _ in range(50):
+        fitted = 1 / (1 + np.exp(-x @ beta))
+        step = np.linalg.solve((x * (fitted * (1 - fitted))[:, None]).T @ x + 1e-9 * np.eye(3), x.T @ (y - fitted))
+        beta += step
+        if np.abs(step).max() < 1e-8:
+            return float(beta[2])
+    raise WordRelianceError("the fit did not converge")
+
+
+def justified_row(technique, y_true, y_prob, strong, families):
+    from sklearn.metrics import roc_auc_score
+
+    y, prob, strong = np.asarray(y_true), np.asarray(y_prob, float), np.asarray(strong, bool)
+    row = {"technique": technique}
+    for name, group in (("strong_word", strong), ("no_strong_word", ~strong)):
+        row |= {f"n_{name}": int(group.sum()), f"share_extremist_{name}": y[group].mean(),
+                f"mean_score_{name}": prob[group].mean(), f"roc_auc_{name}": roc_auc_score(y[group], prob[group])}
+    point, low, high = families.interval(lambda i: word_term(y[i], prob[i], strong[i]))
+    reading = "too much weight" if high < 0 else "too little weight" if low > 0 else "no evidence of either"
+    return row | {"word_term": point, "ci_low": low, "ci_high": high, "reading": reading}
+
+
+def run_justified(frame, draws):
+    rows = []
+    for technique in comparison_techniques():
+        merged, _ = technique_test(technique, frame)
+        rows.append(justified_row(technique, merged["y_true"], merged["y_prob"], merged["strong"],
+                                  Families(merged["family"], draws)))
+    return pd.DataFrame(rows)
+
+
 def run_word_list(frame, draws):
     from notebook_kit import select_threshold
     from sklearn.linear_model import LogisticRegression
@@ -352,7 +398,8 @@ def run_near_copies(frame, draws):
     return pd.DataFrame(rows)
 
 
-RUNNERS = {"errors": run_errors, "credit": run_credit, "word-list": run_word_list, "near-copies": run_near_copies}
+RUNNERS = {"errors": run_errors, "credit": run_credit, "justified": run_justified, "word-list": run_word_list,
+           "near-copies": run_near_copies}
 
 
 def main(argv=None):

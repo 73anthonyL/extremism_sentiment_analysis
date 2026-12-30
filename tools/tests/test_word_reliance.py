@@ -130,3 +130,16 @@ def test_a_table_that_carries_a_row_or_text_is_not_written(frame, tmp_path):
     with pytest.raises(wr.WordRelianceError):
         wr.write_table(frame, tmp_path / "out.csv")
     assert not (tmp_path / "out.csv").exists()
+
+
+@pytest.mark.parametrize("weight, reading", [(3.0, "too much weight"), (1.0, "no evidence of either"), (-1.0, "too little weight")])
+def test_the_word_term_tells_too_much_weight_from_too_little(weight, reading):
+    """The label depends on a strong word (log-odds 1) and on something else; a score that gives
+    the word three times its due, or the wrong sign, must be told from one that gives it its due."""
+    rng = np.random.default_rng(1)
+    strong, other = rng.random(4000) < 0.4, rng.normal(size=4000)
+    y = (rng.random(4000) < 1 / (1 + np.exp(-(strong + other - 1)))).astype(int)
+    prob = 1 / (1 + np.exp(-(weight * strong + other - 1)))
+    row = wr.justified_row("made_up", y, prob, strong, singles(4000, 100))
+    assert row["reading"] == reading
+    assert row["share_extremist_strong_word"] > row["share_extremist_no_strong_word"]

@@ -190,12 +190,45 @@ T3 for 07, 11 and 12 follows below when the runs of amendment 1 are in.
   was to be shown by Q, and Q did not show it. The secondary measures point
   both ways: ROC-AUC rises by 0.011 [0.001, 0.022], and the false-positive
   rate on harmless posts with a strong word rises too, from 23.6% to 30.9%.
-  The gain of 0.035 in F1 seen on training posts did not repeat. Its negative
-  half stands: reward training did not help either, and in the model search
-  accuracy rises without those false positives falling
-  (`model_search/rounds/round_04.md`; exploratory).
+  The gain of 0.035 in F1 seen on training posts did not repeat. Of its
+  negative half, "training tricks leave the errors in place" stands for reward
+  training (R1). "Larger encoders leave them in place" does not: at equal
+  recall the search's better candidates raise far fewer false alarms on
+  harmless posts with a strong word (33.7% down to 12.1%, exploratory,
+  `model_search/rounds/round_04.md`). What stays is the misses on extremist
+  posts without one.
 
 *Limits of R1.* Two reward arms were compared with one control without a
 correction for two tests, and each arm was trained once per fold, so the
 intervals leave out training noise. Plain reward was worse than the control
 on all posts (-0.016 [-0.030, -0.006]).
+
+## Post hoc check, 2026-12-30: is the reliance too strong?
+
+Not preregistered. Thought of after T1 and T2 were read, because they have a
+simpler explanation than K2: 53.1% of test posts with a strong word are
+extremist, against 13.3% of those without. Any imperfect model that knows
+this will put its false alarms on the first group and its misses on the
+second. T1 and T2 therefore show where the errors are, not that the words are
+given too much weight.
+
+`word_reliance.py justified` asks the second question: at equal model score,
+does a strong word still say anything about the label
+(`rq4_strong_word_justified.csv`)? A negative term means too much weight.
+
+| | Term for a strong word at equal score | Reading |
+|---|---|---|
+| 01 to 06 | +0.77 to +1.26, every interval above 0 | too little weight |
+| 07 | +0.41 [-0.21, 0.96] | no evidence of either |
+| 11 | -0.12 [-0.96, 0.54] | no evidence of either |
+| 12 | +0.20 [-0.36, 0.73] | no evidence of either |
+
+No technique gives strong words more weight than these labels justify, though
+the intervals for the transformers are wide. Within the posts that have a
+strong word, ROC-AUC runs from 0.85 to 0.94, so the techniques also read more
+than the word. **K2 is not to be written as over-reliance.** On this dataset
+the words are good evidence, which is a likely reason why taking them away or
+rewarding the model for ignoring them has not helped. The check is only about
+posts drawn like ours. On HateCheck, whose sentences pair the same words with
+harmless meanings on purpose, no trained variant got more than 22% of
+positive statements about groups right (exploratory, 2026-12-23).
